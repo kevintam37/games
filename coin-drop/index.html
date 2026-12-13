@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coin Drop</title>
+<script src="../mpe-theme.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#161038;color:#fff;text-align:center;padding:8px}
+#wrap{max-width:380px;margin:auto}#top{display:flex;justify-content:space-between;align-items:center;font-size:14px}#home{color:#9fd8ff}
+h1{font-size:22px;margin:4px 0}button{font:inherit;font-weight:900;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:#fff;color:#26304A}
+#mover{display:flex;align-items:center;gap:6px;margin:0 0 8px}#aim{flex:1;height:30px;accent-color:#ffd23f}canvas{touch-action:pan-y;cursor:pointer;width:100%;max-width:320px;display:block;margin:6px auto;border-radius:16px}
+#drop{width:100%;font-size:21px;background:linear-gradient(#ffe45c,#ffab1f);box-shadow:0 4px 0 #b06a00}#drop:disabled{opacity:.5}
+#msg{min-height:22px;font-weight:800;margin:5px 0;font-size:15px}#row{display:flex;gap:6px;justify-content:center;margin-top:6px}
+#names button{margin:5px;min-width:120px;font-size:17px}
+#shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#shelf div{background:#2b2266;border-radius:10px;padding:6px 2px;font-size:26px;border:2px solid}
+#wares>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#wares button{background:#2b2266;color:#fff;font-size:26px;padding:7px 2px;border:2px solid #4a3fa0}#wares button small{display:block;font-size:10px}#wares button.on{border-color:#ffe45c;background:#4a3a9c}#wares button.no{opacity:.45}#cash{font-size:20px;font-weight:900;margin:8px 0;color:#7dff9b}
+#shelf small{display:block;font-size:9px;line-height:1.2}h3{margin:10px 0 6px}.hide{display:none!important}
+</style></head><body><div id="wrap">
+<div id="top"><a id="home" href="../">← Games home</a><span id="stat"></span></div>
+<h1>🪙 Coin Drop</h1>
+<div id="pick"><p>Who is playing?</p><div id="names"></div></div>
+<div id="game" class="hide"><canvas id="c" width="680" height="880"></canvas><div id="msg"></div>
+<div id="mover">⬅️<input id="aim" type="range" min="0" max="8" step="1" value="4" aria-label="Move the coin slot">➡️</div>
+<button id="drop">PUT IN A COIN 🪙</button><div id="row"><button id="openShop">🛒 Shop</button><button id="openShelf">🎁 Prizes</button><button id="swap">👤 Players</button></div></div>
+<div id="col" class="hide"><button id="back">← Back to the machine</button><div id="list"></div></div>
+<div id="shop" class="hide"><button id="back2">← Back to the machine</button><div id="cash"></div><div id="wares"></div></div>
+</div>
+<script>
+var PLAYERS=['Levin','Evelyn','Winston','Haylen','Elaine','Kevin'];
+var R=[['Common','#b8c4d8',1],['Uncommon','#4fd67a',2],['Rare','#42a5ff',3],['Epic','#c36bff',5],['Legendary','#ffcf2e',10]];
+var P=[
+'🍬 Candy,🍪 Cookie,🎈 Balloon,✏️ Pencil,🖍️ Crayon,🧦 Fuzzy Socks,🍭 Lollipop,🔔 Bell,🧩 Puzzle Piece,🍎 Apple,📎 Paper Clip,🪀 Yo-Yo,🍩 Donut,🧃 Juice Box,🌼 Daisy,🍇 Grapes,🍌 Banana,🍓 Strawberry,🍉 Watermelon,🍒 Cherries,🥕 Carrot,🌽 Corn,🥨 Pretzel,🧁 Cupcake,🍿 Popcorn,🥛 Milk,🧀 Cheese,🌻 Sunflower,🌷 Tulip,🍀 Lucky Clover,🍁 Maple Leaf,🐚 Seashell,🪨 Cool Rock,🪶 Feather,📏 Ruler,✂️ Scissors,🖊️ Pen,📓 Notebook,🧼 Soap,🪥 Toothbrush,🥄 Spoon,🧤 Mittens,🔑 Key,🎀 Ribbon,🪙 Lucky Penny',
+'⚽ Soccer Ball,🏀 Basketball,🧸 Teddy Bear,🪁 Kite,🎨 Paint Set,📚 Book Stack,🕶️ Cool Shades,🧢 Cap,🍕 Pizza,🍦 Ice Cream,🐠 Fish,🎲 Lucky Dice,🎾 Tennis Ball,⚾ Baseball,🏈 Football,🏐 Volleyball,🏓 Ping Pong,🥏 Flying Disc,🎳 Bowling,🛼 Roller Skate,🥁 Drum,🎺 Trumpet,🎹 Keyboard,🎻 Violin,📷 Camera,🔦 Flashlight,⌚ Watch,🎒 Backpack,👟 Sneakers,🌂 Umbrella,🍔 Burger,🌮 Taco,🍟 Fries,🥞 Pancakes,🐞 Ladybug,🐝 Busy Bee,🦋 Butterfly,🐙 Octopus,🐹 Hamster,🪅 Pinata',
+'🛹 Skateboard,🎸 Guitar,🤖 Robot,🚁 Helicopter,🎧 Headphones,🔭 Telescope,🐢 Turtle,🦖 Dino,🛴 Scooter,🎂 Giant Cake,🚲 Bike,🏄 Surfboard,⛺ Tent,🛶 Canoe,🚜 Tractor,🚒 Fire Truck,🚓 Police Car,🚂 Train,⛵ Sailboat,🔬 Microscope,🧲 Giant Magnet,🪐 Planet,☄️ Comet,🦜 Parrot,🦒 Giraffe,🐘 Elephant,🐬 Dolphin,🦉 Wise Owl,🦘 Kangaroo,🐨 Koala',
+'🚀 Rocket,🏰 Castle,🦄 Unicorn,🎮 Game Controller,🏎️ Race Car,🛸 Flying Saucer,🐉 Dragon,🪄 Magic Wand,✈️ Jet Plane,🚤 Speed Boat,🎡 Ferris Wheel,🎢 Roller Coaster,🎠 Carousel,🏝️ Private Island,🌋 Volcano,🦈 Mega Shark,🐳 Blue Whale,🦚 Peacock,🐅 Tiger,🦣 Mammoth,🛰️ Satellite,👾 Space Invader,🧞 Genie,🧜 Mermaid,🧙 Wizard',
+'👑 Golden Crown,💎 Mega Diamond,🏆 Champion Trophy,🌈 Rainbow,🌟 Super Star,🔮 Crystal Ball,🥇 Gold Medal,💍 Royal Ring,🌠 Shooting Star,🌌 Whole Galaxy'
+].map(function(s){return s.split(',').map(function(t){var i=t.indexOf(' ');return [t.slice(0,i),t.slice(i+1)]})});
+var CASH=[1,2,5,10,25];
+/* kind, icon or colour, name, price */
+var SHOP={coins:['🪙 More coins',[['🪙','5 coins',5],['💰','15 coins',12],['🏦','40 coins',30]]],
+coin:['✨ Coin styles',[['#ffd23f','Gold coin',0,'★'],['#d8e2f0','Silver coin',15,'●'],['#ff8fc0','Heart coin',25,'♥'],['#5fe08a','Clover coin',35,'♣'],['#6fc8ff','Snow coin',45,'❄'],['#ff7a45','Fire coin',60,'🔥'],['#c58bff','Moon coin',80,'☾'],['#7ff4ff','Diamond coin',150,'💎']]],
+theme:['🎨 Machine colors',[['#3a2a8c','Purple',0],['#b02a6b','Pink',30],['#0f6f8c','Ocean',40],['#1d6b3a','Jungle',50],['#9c2f1f','Lava',75],['#101018','Midnight',100],['#8a6a10','Gold Palace',250]]],
+pet:['🐾 Machine buddies',[['🐶','Puppy',20],['🐱','Kitty',20],['🐰','Bunny',30],['🐸','Froggy',40],['🐼','Panda',60],['🦊','Fox',75],['🐧','Penguin',90],['🦁','Lion',120],['🦄','Unicorn',200],['🐲','Baby Dragon',300]]]};
+var TIER=[4,3,2,1,0,1,2,3,4],ROWS=8,W=340,SW=W/9;
+function $(i){return document.getElementById(i)}
+var MEM={},who=null,d=null,slots=[],coin=null,win=null,clock=0,bits=[];
+function load(k){try{var s=localStorage.getItem(k);if(s)return JSON.parse(s)}catch(e){}return MEM[k]?JSON.parse(MEM[k]):null}
+function save(){var s=JSON.stringify(d),k='coindrop_'+who;MEM[k]=s;try{localStorage.setItem(k,s)}catch(e){}}
+function total(){return P.reduce(function(a,b){return a+b.length},0)}
+function fill(i){var t=TIER[i],l=P[t],fresh=l.filter(function(q){return !d.have[q[1]]});var from=fresh.length&&Math.random()<.9?fresh:l;slots[i]=from[Math.random()*from.length|0]}
+function stat(){if(!who)return;$('stat').textContent='🪙 '+d.coins+'  💵 $'+d.cash+'  🎁 '+Object.keys(d.have).length+'/'+total();$('drop').textContent=d.coins>0?'PUT IN A COIN 🪙':'GET 10 FREE COINS ✨';$('drop').disabled=!!coin;$('aim').disabled=!!coin}
+function say(t,c){$('msg').textContent=t;$('msg').style.color=c||'#fff'}
+PLAYERS.forEach(function(n){var b=document.createElement('button');b.textContent=n;b.id='p_'+n;b.onclick=function(){who=n;d=load('coindrop_'+n)||{coins:20,have:{},drops:0};d.cash=d.cash||0;d.own=d.own||{'Gold coin':1,'Purple':1};d.use=d.use||{coin:'Gold coin',theme:'Purple',pet:''};for(var i=0;i<9;i++)fill(i);coin=win=null;bits=[];$('pick').classList.add('hide');$('game').classList.remove('hide');$('aim').value=4;say('Move the coin slot, then put in a coin!');stat()};$('names').appendChild(b)});
+function pegX(col){return W/2+col*SW/2}
+function aimCol(){return 2*$('aim').value-8}
+function moveTo(e){if(coin)return;var r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;$('aim').value=Math.max(0,Math.min(8,Math.floor(x/SW)));win=null}
+$('c').onpointerdown=moveTo;$('c').onpointermove=function(e){if(e.buttons)moveTo(e)};$('aim').oninput=function(){win=null}
+$('drop').onclick=function(){if(coin)return;if(d.coins<1){d.coins=10;save();say('10 free coins! 🎉');stat();return}
+ d.coins--;d.drops++;save();win=null;
+ /* the coin starts where you put it; pegs push it a bit toward the middle, with a small lucky chance to reach a Legendary side */
+ var start=aimCol(),lucky=Math.random()<.018?(start>0?1:start<0?-1:Math.random()<.5?-1:1):0;
+ var col=start,path=[[pegX(start),18],[pegX(start),70]];for(var r=0;r<ROWS;r++){var step;
+  if(col===8)step=-1;else if(col===-8)step=1;else if(lucky)step=lucky;else if(col===0)step=Math.random()<.5?-1:1;else step=(Math.random()<.65?-1:1)*(col>0?1:-1);
+  col+=step;path.push([pegX(col),70+(r+1)*30])}
+ var slot=(col+ROWS)/2;path.push([pegX(col),372]);coin={path:path,t:0,slot:slot};say('Dropping...');stat()};
+function land(){var i=coin.slot,t=TIER[i],pr=slots[i],r=R[t],had=d.have[pr[1]]||0;coin=null;d.have[pr[1]]=had+1;d.cash+=CASH[t];
+ if(had){d.coins+=r[2];say('Another '+pr[1]+'! +$'+CASH[t]+' and +'+r[2]+' 🪙',r[1])}else say('NEW '+pr[0]+' '+pr[1]+'! +$'+CASH[t],r[1]);
+ save();win={i:i,p:pr,t:t,age:0};for(var k=0;k<20+t*20;k++)bits.push({x:(i+.5)*SW,y:380,vx:(Math.random()-.5)*220,vy:-Math.random()*260,l:1,c:t?r[1]:'#fff'});fill(i);stat()}
+$('openShelf').onclick=function(){var h='';for(var t=4;t>=0;t--){h+='<h3 style="color:'+R[t][1]+'">'+R[t][0]+'</h3><div id="shelf">';P[t].forEach(function(q){var n=d.have[q[1]];h+='<div style="border-color:'+(n?R[t][1]:'#3d3480')+'">'+(n?q[0]:'❔')+'<small>'+(n?q[1]+(n>1?' ×'+n:''):'???')+'</small></div>'});h+='</div>'}$('list').innerHTML=h;$('game').classList.add('hide');$('col').classList.remove('hide')};
+$('back').onclick=function(){$('col').classList.add('hide');$('game').classList.remove('hide')};
+function item(kind,name){return SHOP[kind][1].filter(function(q){return q[1]===name})[0]}
+function shop(note){$('cash').textContent=(note?note+'  ':'')+'💵 $'+d.cash;var w=$('wares');w.innerHTML='';Object.keys(SHOP).forEach(function(k){var h=document.createElement('h3');h.textContent=SHOP[k][0];w.appendChild(h);var box=document.createElement('div');w.appendChild(box);
+ SHOP[k][1].forEach(function(q){var name=q[1],mine=d.own[name],on=d.use[k]===name,b=document.createElement('button');b.dataset.n=name;
+  var icon=k==='coin'?'<span style="display:inline-block;width:32px;height:32px;line-height:32px;font-size:18px;border-radius:50%;color:#4a2d00;background:'+q[0]+'">'+q[3]+'</span>':k==='theme'?'<span style="display:inline-block;width:32px;height:32px;border-radius:8px;border:2px solid #fff;background:'+q[0]+'"></span>':q[0];
+  b.innerHTML=icon+'<small>'+name+'<br>'+(on?'✔ Using':mine?'Tap to use':'$'+q[2])+'</small>';if(on)b.className='on';else if(!mine&&d.cash<q[2])b.className='no';
+  b.onclick=function(){if(k==='coins'){if(d.cash<q[2])return shop('Need more cash!');d.cash-=q[2];d.coins+=parseInt(name,10);save();stat();return shop('+'+name+'!')}
+   if(!d.own[name]){if(d.cash<q[2])return shop('Need more cash!');d.cash-=q[2];d.own[name]=1;d.use[k]=name}else d.use[k]=(k==='pet'&&d.use[k]===name)?'':name;save();stat();shop()};
+  box.appendChild(b)})})}
+$('openShop').onclick=function(){if(coin)return;shop();$('game').classList.add('hide');$('shop').classList.remove('hide')};
+$('back2').onclick=function(){$('shop').classList.add('hide');$('game').classList.remove('hide')};
+$('swap').onclick=function(){if(coin)return;who=null;$('stat').textContent='';$('game').classList.add('hide');$('pick').classList.remove('hide')};
+var g=$('c').getContext('2d');g.scale(2,2);
+function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function text(t,x,y,s,c){g.font='900 '+s+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=c||'#fff';g.fillText(t,x,y)}
+function drawCoin(x,y,spin){var w=Math.max(.25,Math.abs(Math.cos(spin))),k=item('coin',d.use.coin);g.save();g.translate(x,y);g.scale(w,1);disc(0,0,12,k[0]);disc(0,0,12,'rgba(0,0,0,.3)');disc(0,0,10,k[0]);disc(-2,-3,5,'rgba(255,255,255,.45)');text(k[3],0,.5,11,'#4a2d00');g.restore()}
+function draw(){var q=g.createLinearGradient(0,0,0,440);q.addColorStop(0,item('theme',d.use.theme)[0]);q.addColorStop(1,'#17103d');g.fillStyle=q;g.fillRect(0,0,340,440);
+ for(var b=0;b<17;b++){disc(10+b*20,8,3.5,(b+(clock*4|0))%2?'#ffe45c':'#ff5ca8')}
+ var ax=pegX(aimCol());g.fillStyle='#0d0826';g.fillRect(ax-17,18,34,12);g.strokeStyle='#ffe45c';g.lineWidth=2;g.strokeRect(ax-17,18,34,12);text('▼',ax,48+Math.sin(clock*5)*2,14,'#ffe45c');
+ g.strokeStyle='#e6e9ff';g.lineWidth=3;g.strokeRect(2,66,336,262);
+ for(var r=0;r<ROWS;r++)for(var k=-8+r%2;k<=8;k+=2){var x=pegX(k),y=82+r*30;disc(x,y+2,5,'rgba(0,0,0,.35)');disc(x,y,5,'#cfd6ee');disc(x-1.5,y-1.5,1.8,'#fff')}
+ for(var i=0;i<9;i++){var t=TIER[i],c=R[t][1],sx=i*SW,on=win&&win.i===i&&win.age<1.2&&(clock*8|0)%2;
+  g.fillStyle=on?'#fff':c;g.globalAlpha=on?1:.28;g.fillRect(sx+2,350,SW-4,64);g.globalAlpha=1;g.fillStyle=c;g.fillRect(sx+2,410,SW-4,6);
+  g.fillStyle='#e6e9ff';g.fillRect(sx,344,2,74);if(i===8)g.fillRect(338,344,2,74);
+  text(slots[i]?slots[i][0]:'❔',sx+SW/2,390,23)}
+ ['L','E','R','U','C','U','R','E','L'].forEach(function(l,i){text(l,(i+.5)*SW,428,11,R[TIER[i]][1])});
+ if(coin){var n=coin.path.length-1,s=Math.min(n-1,coin.t|0),f=Math.min(1,coin.t-s),a=coin.path[s],z=coin.path[s+1];
+  drawCoin(a[0]+(z[0]-a[0])*f,a[1]+(z[1]-a[1])*f*f-Math.sin(f*Math.PI)*(s?11:0),clock*14)}
+ else if(!win)drawCoin(pegX(aimCol()),16+Math.sin(clock*3)*3,clock*3);
+ if(d.use.pet){var hop=win&&win.age<1.5?Math.abs(Math.sin(clock*10))*14:Math.sin(clock*3)*3;text(item('pet',d.use.pet)[0],aimCol()<0?298:42,42-hop,36)}
+ bits.forEach(function(p){g.globalAlpha=Math.max(0,p.l);disc(p.x,p.y,3,p.c)});g.globalAlpha=1;
+ if(win&&win.age<2.6){var s2=Math.min(1,win.age*4),rc=R[win.t];g.save();g.translate(170,200);g.scale(s2,s2);g.fillStyle='rgba(10,6,35,.94)';g.fillRect(-100,-72,200,144);g.strokeStyle=rc[1];g.lineWidth=5;g.strokeRect(-100,-72,200,144);text(rc[0].toUpperCase(),0,-50,16,rc[1]);text(win.p[0],0,0,54);text(win.p[1],0,48,16);g.restore()}}
+var last=0;function tick(ms){var dt=Math.min(.05,(ms-last)/1000||0);last=ms;clock+=dt;
+ if(coin){coin.t+=dt*(coin.t<1?3:5.2);if(coin.t>=coin.path.length-1)land()}
+ if(win)win.age+=dt;bits.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt});bits=bits.filter(function(p){return p.l>0});
+ if(who)draw();requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+</script></body></html>

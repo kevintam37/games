@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monster Packs</title>
+<script src="../mpe-theme.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#14103a;color:#fff;text-align:center;padding:8px;user-select:none;-webkit-user-select:none}
+#wrap{max-width:420px;margin:auto}#top{display:flex;justify-content:space-between;font-size:14px}#home{color:#c9b8ff}
+h1{font-size:23px;margin:4px 0}button{font:inherit;font-weight:900;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:#fff;color:#2a1f6b;touch-action:manipulation}
+button:disabled{opacity:.45}.hide{display:none!important}
+#names button{margin:5px;min-width:110px;font-size:17px}
+#tabs{display:flex;gap:6px;margin:6px 0}#tabs button{flex:1;padding:9px 2px;font-size:13px;background:#2d2563;color:#fff}#tabs button.on{background:#ffd45c;color:#3a2a00}
+.big{width:100%;font-size:19px;background:linear-gradient(#ffd45c,#ff9d1f);box-shadow:0 4px 0 #b06a00;margin-top:8px;color:#3a2a00}
+.big.alt{background:linear-gradient(#8fd0ff,#4a8fe8);box-shadow:0 4px 0 #1f4f9a;color:#fff}
+/* pack */
+#packstage{min-height:330px;display:flex;align-items:center;justify-content:center;gap:14px}
+#side{text-align:left;font-size:13px;font-weight:900;min-width:150px}#side h4{margin:0 0 6px;font-size:13px;color:#ffd45c}#side div{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;margin:3px 0;border-radius:8px;background:#2d2563}#side div b{color:#ffe58a}#side div.sir{background:linear-gradient(90deg,#8a6200,#e0a800);color:#fff}#side small{display:block;font-weight:700;opacity:.8;margin-top:6px;font-size:11px}
+.pack{position:relative;width:170px;height:270px;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;background:var(--pg);color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.pack:before,.pack:after{content:'';position:absolute;left:0;right:0;height:16px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 5px,rgba(0,0,0,.25) 5px 10px)}.pack:before{top:0}.pack:after{bottom:0}
+.pack .pt{position:absolute;top:34px;left:0;right:0;font-weight:900;font-size:22px;letter-spacing:1px}.pack .ps{position:absolute;top:92px;left:0;right:0;font-size:12px;opacity:.95;font-weight:900}
+.pack .pe{position:absolute;top:122px;left:0;right:0;font-size:60px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}.pack .pb{position:absolute;bottom:34px;left:0;right:0;font-size:13px;font-weight:900}
+.pack:hover{transform:rotate(-2deg) scale(1.03)}.pack.shake{animation:shk .6s}.pack.gone{animation:gone .5s forwards}
+@keyframes shk{0%,100%{transform:rotate(0)}15%{transform:rotate(-8deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-10deg) scale(1.05)}60%{transform:rotate(10deg) scale(1.08)}80%{transform:rotate(-4deg) scale(1.1)}}
+@keyframes gone{to{transform:scale(1.6);opacity:0;filter:brightness(4)}}
+#openbtns{width:100%}#msg{min-height:20px;font-weight:700;color:#ffd45c;margin:6px 0}
+/* cards */
+.card{--w:150px;position:relative;width:var(--w);height:calc(var(--w)*1.4);font-size:calc(var(--w)*.067);border-radius:calc(var(--w)*.06);padding:calc(var(--w)*.035);background:var(--fr,#bbb);color:#222;box-shadow:0 3px 8px rgba(0,0,0,.4);overflow:hidden;text-align:left;flex:none}
+.card .in{position:relative;height:100%;border-radius:calc(var(--w)*.035);background:var(--bg,#fff);overflow:hidden;display:flex;flex-direction:column}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:.5em .7em .2em;font-weight:900;z-index:2;position:relative}.ch .nm{font-size:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch .hp{white-space:nowrap;font-size:1.05em}.ch .hp small{font-size:.6em;margin-right:.2em}
+.art{margin:0 .6em;border-radius:.5em;overflow:hidden;position:relative;aspect-ratio:200/150;background:var(--ab,#cde)}.art svg{display:block;width:100%;height:100%}
+.lbl{font-size:.8em;font-style:italic;padding:.3em .8em 0;opacity:.8;font-weight:700}
+.atk{display:flex;justify-content:space-between;margin:.3em .8em;padding:.45em .1em;border-top:1px solid rgba(0,0,0,.2);font-weight:900;font-size:1.05em;position:relative;z-index:2}
+.ft{margin-top:auto;display:flex;justify-content:space-between;padding:.3em .8em .5em;font-size:.8em;font-weight:900;opacity:.85;position:relative;z-index:2}
+.card.t-common{--fr:#b9b9c4;--bg:#f4f4f7}.card.t-uncommon{--fr:#7fb3a0;--bg:#eef8f3}.card.t-rare{--fr:#e8c34a;--bg:#fff8dc}
+.card.t-v{--fr:linear-gradient(135deg,#dfe6f5,#8794b8,#dfe6f5);--bg:#e7ecfa}.card.t-vstar{--fr:linear-gradient(135deg,#ffe58a,#d99a1a,#ffe58a);--bg:#fff1c4}
+.card.full .art{position:absolute;inset:0;margin:0;border-radius:0;aspect-ratio:auto}.card.full .in{background:#000}
+.card.full .ch,.card.full .atk,.card.full .ft{color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}.card.full .ch{background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.card.full .atk{margin-top:auto;border-top:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);margin-bottom:0;padding-left:.8em;padding-right:.8em;margin-left:0;margin-right:0}.card.full .ft{margin-top:0}.card.full .lbl{display:none}
+.card.t-vmax{--fr:linear-gradient(135deg,#ff4d6d,#6a2cff,#00d4ff,#ff4d6d)}.card.t-ir{--fr:linear-gradient(135deg,#ffb3e6,#b8d4ff,#ffe6a8)}.card.t-sir{--fr:linear-gradient(135deg,#fff3a0,#e0a800,#fff3a0,#c78a00)}
+.card.foil .in:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:conic-gradient(from 0deg at 50% 50%,rgba(255,0,150,.35),rgba(255,230,0,.35),rgba(0,255,150,.35),rgba(0,150,255,.35),rgba(180,0,255,.35),rgba(255,0,150,.35));mix-blend-mode:overlay;animation:holo 5s linear infinite}
+@keyframes holo{to{filter:hue-rotate(360deg)}}
+.card.foil .in:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.8) 36%,rgba(255,120,255,.45) 45%,rgba(110,255,255,.5) 55%,transparent 72%);background-size:300% 100%;animation:shine 3.2s linear infinite;mix-blend-mode:screen}
+.card.t-sir .in:after{background:linear-gradient(115deg,transparent 22%,rgba(255,236,150,.65) 40%,rgba(255,255,255,.7) 48%,rgba(255,200,60,.5) 56%,transparent 70%);background-size:300% 100%}
+i.sp{position:absolute;z-index:6;font-style:normal;color:#fff;text-shadow:0 0 5px #fff,0 0 10px #ffd45c;font-size:1.4em;animation:tw 1.7s ease-in-out infinite;pointer-events:none}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(45deg)}}
+.glare{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.75),rgba(255,255,255,0) 50%);mix-blend-mode:soft-light}.tilting .glare{opacity:1}
+.pack .sheen{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:300% 100%;animation:shine 2.6s linear infinite;mix-blend-mode:screen;pointer-events:none}
+#packpick{display:flex;gap:6px;margin:4px 0 8px}#packpick button{flex:1;padding:8px 2px;font-size:12px;line-height:1.2;background:#2d2563;color:#fff;border:3px solid transparent}#packpick button.on{border-color:#ffd45c;background:#463b99}#packpick span{display:block;font-size:22px}
+@keyframes shine{from{background-position:150% 0}to{background-position:-150% 0}}
+.card .cnt{position:absolute;right:.4em;top:.4em;z-index:9;background:#ff4d6d;color:#fff;border-radius:1em;padding:.1em .5em;font-size:1em;font-weight:900}
+.card .new{position:absolute;left:.4em;top:2.2em;z-index:9;background:#2fd36b;color:#fff;border-radius:.5em;padding:.1em .5em;font-weight:900;font-size:.95em;transform:rotate(-8deg)}
+/* reveal */
+#reveal{min-height:360px}#rvtop{display:flex;justify-content:space-between;align-items:center;margin:4px 0;font-weight:900}
+#rvarea{display:flex;justify-content:center;perspective:900px;min-height:300px;cursor:pointer;position:relative}
+.flipper{--w:210px;width:var(--w);height:calc(var(--w)*1.4);perspective:900px}.flipper .fl{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}.flipper.flipped .fl{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.face.front{transform:rotateY(180deg)}.flipper .card{--w:210px}
+.back{border-radius:12px;background:repeating-linear-gradient(45deg,#3a2f8f 0 10px,#2a2070 10px 20px);border:6px solid #6a5be0;display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.slidein{animation:sl .35s}@keyframes sl{from{transform:translateX(90px) rotate(8deg);opacity:0}}
+#rvhint{font-size:13px;opacity:.85;margin:6px 0}#tray{display:flex;gap:4px;overflow-x:auto;padding:6px 2px;min-height:78px}#tray .card{--w:52px;flex:none}
+#sumgrid,.gridc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+#sumgrid .card{--w:96px}#grid .card,#grid .slot,#shopgrid .card{--w:100px}
+.slot{width:var(--w);height:calc(var(--w)*1.4);border-radius:8px;background:#221a55;border:2px dashed #4b3fa8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#8b7fd0;font-weight:900;flex:none}.slot b{font-size:26px;opacity:.4}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:50;animation:fxa 1.7s forwards;display:flex;align-items:center;justify-content:center}
+@keyframes fxa{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.fx .bn{font-size:34px;font-weight:900;text-shadow:0 3px 8px #000,0 0 18px currentColor;animation:pop .6s;padding:0 8px}@keyframes pop{from{transform:scale(.2) rotate(-12deg)}60%{transform:scale(1.25)}to{transform:scale(1)}}
+.fx.v{background:radial-gradient(circle,rgba(90,160,255,.55),transparent 70%);color:#9fd0ff}.fx.rare{background:radial-gradient(circle,rgba(255,220,100,.3),transparent 65%);color:#ffe58a}
+.fx.vstar{background:radial-gradient(circle,rgba(255,220,90,.7),transparent 70%);color:#ffe58a}.fx.vmax{background:radial-gradient(circle,rgba(255,60,110,.6),rgba(90,30,200,.4) 50%,transparent 75%);color:#ff9dc0}
+.fx.god{background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,210,60,.7) 40%,rgba(255,60,200,.4) 65%,transparent 80%);color:#fff;animation-duration:2.8s}.fx.god .bn{font-size:40px}
+.pack.godpack{animation:glow .5s infinite alternate;box-shadow:0 0 40px 12px #ffd45c}@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.8) saturate(1.5)}}
+.fx.ir{background:radial-gradient(circle,rgba(255,170,230,.65),transparent 70%);color:#ffc2ef}.fx.sir{background:radial-gradient(circle,rgba(255,240,150,.95),rgba(255,190,40,.55) 50%,transparent 78%);color:#fff2a8}
+.conf{position:fixed;top:-20px;font-size:26px;z-index:51;pointer-events:none;animation:fall 2s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#filters,#shopfilters{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:6px 0}.filters button{padding:5px 8px;font-size:12px;background:#2d2563;color:#fff}.filters button.on{background:#ffd45c;color:#3a2a00}
+#ov{position:fixed;inset:0;background:rgba(5,3,25,.92);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}#ov .card{--w:250px}
+#pager{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0;font-weight:900}#pager button{padding:6px 12px}
+.card .price{position:absolute;left:.4em;bottom:3.2em;z-index:9;background:#2fd36b;color:#fff;border-radius:.6em;padding:.15em .6em;font-weight:900;font-size:1em;box-shadow:0 1px 3px rgba(0,0,0,.5)}.card .price.no{background:#8a84b8}
+table{margin:8px auto;border-collapse:collapse;font-size:13px}td,th{padding:4px 8px;border-bottom:1px solid #3a2f8f;text-align:left}
+</style></head><body><div id="wrap">
+<div id="top"><a id="home" href="../">← Games home</a><span id="stat"></span></div>
+<h1>✨ Monster Packs</h1>
+<div id="pick"><p>Who is opening packs?</p><div id="names"></div></div>
+<div id="game" class="hide">
+<div id="tabs"><button id="tOpen" class="on">📦 Open</button><button id="tBook">📖 Binder</button><button id="tShop">🛒 Shop</button><button id="tOdds">ℹ️ Odds</button></div>
+<div id="openv">
+ <div id="packpick"></div>
+ <div id="packstage"><div class="pack" id="pack"><div class="pt">MONSTER<br>PACKS</div><div class="ps">STARLIGHT SET</div><div class="pe">✨</div><div class="pb">10 CARDS</div><div class="sheen"></div></div><div id="side"></div></div>
+ <div id="msg"></div>
+ <div id="openbtns"><button class="big" id="buy">📦 Open a pack — FREE!</button></div>
+ <div id="reveal" class="hide"><div id="rvtop"><span id="rvn"></span><button id="rvall">⏩ Skip to summary</button></div><div id="rvarea"></div><div id="rvhint"></div><div id="tray"></div></div>
+ <div id="sum" class="hide"><h2 id="sumt"></h2><p id="sumi"></p><div id="sumgrid"></div><button class="big" id="again">📦 Open another pack</button><button class="big alt" id="sellsum">💰 Sell extras</button><button class="big alt" id="tobook">📖 See my binder</button></div>
+</div>
+<div id="bookv" class="hide"><p id="bookinfo"></p><div id="filters" class="filters"></div><button id="sellall" style="margin:4px">💰 Sell all extra copies</button><div id="grid" class="gridc"></div></div>
+<div id="pager" class="hide"></div>
+<div id="shopv" class="hide"><p id="shopinfo"></p><div id="shopfilters" class="filters"></div><div id="shopgrid" class="gridc"></div></div>
+<div id="oddsv" class="hide"></div>
+<button id="swap" style="margin-top:10px">👤 Players</button>
+</div>
+<div id="ov" class="hide"></div>
+</div>
+<script>
+var PLAYERS=['Levin','Michael','Winston','Evelyn','Haylen','Elaine','Kevin'],START=0,PAGE=48;
+var TYPES=[{n:'Fire',c:'#ff7a45',e:'🔥'},{n:'Water',c:'#4aa8ff',e:'💧'},{n:'Leaf',c:'#58c46a',e:'🍃'},{n:'Spark',c:'#ffd23f',e:'⚡'},{n:'Mind',c:'#c46bff',e:'🔮'},{n:'Shadow',c:'#7a68b8',e:'🌙'},{n:'Dragon',c:'#ff5c8a',e:'🐉'},{n:'Fairy',c:'#ff9ad5',e:'✨'},{n:'Steel',c:'#9aa9b8',e:'⚙️'}];
+var ATK=[['Ember Spin','Flare Dash','Hot Pounce'],['Splash Hit','Bubble Beam','Wave Rush'],['Leaf Whip','Vine Snap','Petal Dance'],['Zap Tail','Spark Burst','Volt Pounce'],['Mind Pulse','Dream Beam','Star Gaze'],['Shade Claw','Night Dash','Moon Bite'],['Scale Slam','Sky Roar','Drake Dive'],['Glitter Gust','Wish Wave','Sparkle Kiss'],['Gear Smash','Iron Roll','Bolt Punch']];
+var LIST={
+common:[['Emberpup',0],['Cindertail',0],['Blazefin',0],['Puddlet',1],['Splishling',1],['Tidepaw',1],['Mosslet',2],['Sproutle',2],['Fernfox',2],['Zappit',3],['Voltbug',3],['Sparkcub',3],['Dreamoth',4],['Mistbun',4],['Hushowl',4],['Dusksprite',5],['Gloomkit',5],['Scalepup',6],['Wyrmlet',6],['Fluttergem',7],['Pixipuff',7],['Boltnut',8],['Cogmouse',8],['Tinkerbug',8]],
+uncommon:[['Emberhound',0],['Magmaroo',0],['Wavecrest',1],['Bubblebeak',1],['Thornback',2],['Mossbear',2],['Thunderhorn',3],['Staticat',3],['Moonlynx',4],['Dreamstag',4],['Nightfang',5],['Shadeowl',5],['Drakeling',6],['Stormwyrm',6],['Glimmerdeer',7],['Bloomsprite',7],['Ironclaw',8],['Gearbeak',8]],
+rare:[['Infernix',0],['Magmara',0],['Aquarion',1],['Glaciora',1],['Verdantis',2],['Sylphine',2],['Voltaris',3],['Solaris',4],['Umbrex',5],['Obsidar',5],['Ferrox',8],['Zenithra',6]],
+v:[['Pyrovane',0],['Tidalor',1],['Floraxe',2],['Zephyron',3],['Mindrake',4],['Nocturn',5],['Drakonyx',6],['Faelyn',7]],
+vstar:[['Pyrovane',0],['Tidalor',1],['Floraxe',2],['Zephyron',3],['Nocturn',5],['Drakonyx',6]],
+vmax:[['Pyrovane',0],['Tidalor',1],['Floraxe',2],['Mindrake',4],['Faelyn',7],['Drakonyx',6]],
+ir:[['Emberpup',0],['Puddlet',1],['Mosslet',2],['Zappit',3],['Dreamoth',4],['Dusksprite',5],['Scalepup',6],['Fluttergem',7],['Cogmouse',8],['Hushowl',4]],
+sir:[['Faelyn',7],['Drakonyx',6],['Nocturn',5],['Pyrovane',0],['Tidalor',1]]};
+var TIERS=['common','uncommon','rare','v','vstar','vmax','ir','sir'];
+var TI={common:{l:'Common',s:'●',sell:5,f:'●'},uncommon:{l:'Uncommon',s:'◆',sell:10,f:'◆'},rare:{l:'Rare Holo',s:'★',sell:25,f:'Rare'},v:{l:'V',s:'V',sell:60,f:'V'},vstar:{l:'VSTAR',s:'V★',sell:100,f:'VSTAR'},vmax:{l:'VMAX',s:'VMAX',sell:130,f:'VMAX'},ir:{l:'Illustration Rare',s:'IR',sell:120,f:'IR'},sir:{l:'Gold Illustration Rare (SIR)',s:'SIR',sell:600,f:'SIR'}};
+var HP={common:[40,70],uncommon:[70,100],rare:[100,140],v:[200,230],vstar:[250,280],vmax:[300,340],ir:[90,170],sir:[170,290]};
+var DMG={common:[10,30],uncommon:[30,60],rare:[60,110],v:[110,180],vstar:[170,240],vmax:[220,330],ir:[40,120],sir:[100,260]};
+var BUY={common:15,uncommon:30,rare:60,v:150,vstar:250,vmax:330,ir:300,sir:1200};
+var TARGET={common:300,uncommon:250,rare:150,v:80,vstar:50,vmax:50,ir:80,sir:40};
+var GODCHANCE=.004,GOD=[['rare',32],['v',24],['ir',18],['vstar',12],['vmax',9],['sir',5]];
+var SLOT9=[['rare',88],['v',8],['ir',4]],SLOT10=[['rare',44],['v',24],['ir',14],['vstar',9],['vmax',7],['sir',2]];
+var CARDS=[],BYID={},curPack=0,USED={};
+var PACKS=[{name:'EMBER STORM',sub:'Fire · Dragon · Spark',e:'🔥',types:[0,6,3],pg:'linear-gradient(160deg,#ffb12e,#ff4d6d 55%,#7a2cff)'},{name:'TIDE SURGE',sub:'Water · Leaf · Fairy',e:'🌊',types:[1,2,7],pg:'linear-gradient(160deg,#3be0a0,#2f8cff 55%,#7a5cff)'},{name:'NIGHT MOON',sub:'Mind · Shadow · Steel',e:'🌙',types:[4,5,8],pg:'linear-gradient(160deg,#9a7bff,#3a2a9a 55%,#0f0a3a)'}];
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hstr(s){var h=2166136261;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
+for(var tt in LIST)LIST[tt].forEach(function(e){USED[e[0]]=1});
+var NA='Ash Bram Cinder Dew Flick Glim Hob Ivy Jolt Kelp Lum Mop Nib Oak Pip Quill Rune Snow Tum Umber Vex Wisp Yar Zin Bol Crum Dax Fen Gus Hux Jinx Kip Lop Mox Nox Pom Rok Sprig Tink Vim Wob Zap Blip Clank Drift Fizz Gloop Hum Fuzz Pebble Maple Thistle Cobble Dapple Frost Gust Marsh Nectar Ripple Sable Tansy Burr Clover Dune Elm Fig Grub Heath Iris Juniper Knot Lichen Moss Nettle Olive Plum Reed Sorrel Twig Vale Willow'.split(' '),
+ NB='pup kit fin claw tail wing horn moth bun owl bug fox bear deer newt finch mole crab seal lynx wolf toad hawk slug ram boar mink stag wren mouse drake sprite gem puff pod bean snail otter gecko hare badger vole crane koi lark ferret pony yak lemur'.split(' '),
+ NC='Pyro Aqua Terra Zeph Lumi Umbra Draco Fae Cryo Volt Astra Rune Nova Sylva Ferro Mythra Oro Gale Tempo Solar Vortex Cinder Mira Zeno Kyro Thal Orin Vela Brin Cael Aero Boreal Crimson Dusk Echo Flora Glacio Helio Ignis Jade Kairo Lyra'.split(' '),
+ ND='vane lor axe ron drake nyx lyn dar thor ion ix on ara eth os ent ule ina ark oth ael ora ume yth iel oan urn ilo esk ova'.split(' ');
+function genSet(si){var r=rng(20261211+si*7919),L={},P=PACKS[si],t;TIERS.forEach(function(k){L[k]=[]});
+ if(si===0)for(t in LIST)LIST[t].forEach(function(e){L[t].push([e[0],e[1]])});
+ function ty(){return r()<.6?P.types[Math.floor(r()*3)]:Math.floor(r()*9)}
+ function mk(big){for(var k=0;k<20000;k++){var n=big?NC[Math.floor(r()*NC.length)]+ND[Math.floor(r()*ND.length)]:NA[Math.floor(r()*NA.length)]+NB[Math.floor(r()*NB.length)];if(!USED[n]){USED[n]=1;return n}}return'Mon'+si+Math.floor(r()*1e6)}
+ function fill(k,big){while(L[k].length<TARGET[k])L[k].push([mk(big),ty()])}
+ function reuse(k,src,rev,from){var have={};L[k].forEach(function(e){have[e[0]]=1});var a=L[src].slice();if(rev)a.reverse();a.forEach(function(e){if(L[k].length<TARGET[k]&&!have[e[0]]){have[e[0]]=1;L[k].push([e[0],e[1]])}})}
+ fill('common');fill('uncommon');fill('rare',true);fill('v',true);
+ reuse('vstar','v');reuse('vmax','v',true);reuse('ir','common');reuse('ir','uncommon');reuse('sir','v');return L}
+PACKS.forEach(function(P,si){var L=genSet(si),num=0;P.pool={};TIERS.forEach(function(t){P.pool[t]=[];L[t].forEach(function(e){num++;var r=rng(hstr(e[0]+t+(si||''))),nm=e[0]+(t==='v'?' V':t==='vstar'?' VSTAR':t==='vmax'?' VMAX':''),h=HP[t],dm=DMG[t],c={id:(si?'s'+si+'_':'')+t+'_'+e[0],set:si,base:e[0],name:nm,type:e[1],tier:t,num:num,hp:Math.round((h[0]+r()*(h[1]-h[0]))/10)*10,atk:ATK[e[1]][Math.floor(r()*3)],dmg:Math.round((dm[0]+r()*(dm[1]-dm[0]))/10)*10};CARDS.push(c);BYID[c.id]=c;P.pool[t].push(c)})})});
+var SETN=960;
+function $(i){return document.getElementById(i)}
+var MEM={},who=null,d=null,PK=null,tab='open',filt='all',uid=0,busy=false;
+function newData(){return{coins:START,cards:{},packs:0,pity:0,free:0,best:0}}
+function load(k){try{var s=localStorage.getItem(k);if(s)return JSON.parse(s)}catch(e){}return MEM[k]?JSON.parse(MEM[k]):null}
+function save(){var s=JSON.stringify(d),k='monsterpacks_'+who;MEM[k]=s;try{localStorage.setItem(k,s)}catch(e){}}
+function mig(x){var n=newData();if(!x)return n;for(var k in n)if(x[k]===undefined)x[k]=n[k];return x}
+function owned(){var n=0;CARDS.forEach(function(c){if(d.cards[c.id])n++});return n}
+function stat(){$('stat').textContent=who?'🪙 '+d.coins+' · 📖 '+owned()+'/'+CARDS.length+' · 📦 '+d.packs:''}
+/* ---------- art ---------- */
+function shade(hex,a){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return'rgb('+r+','+g+','+b+')'}
+function tint(hex,dh,ds,dl){var n=parseInt(hex.slice(1),16),R=(n>>16)/255,G=(n>>8&255)/255,B=(n&255)/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,h=0,sa=0,dd=mx-mn;
+ if(dd){sa=l>.5?dd/(2-mx-mn):dd/(mx+mn);h=mx===R?(G-B)/dd+(G<B?6:0):mx===G?(B-R)/dd+2:(R-G)/dd+4;h*=60}
+ h=(h+dh+360)%360;sa=Math.max(.2,Math.min(1,sa+ds));l=Math.max(.25,Math.min(.75,l+dl));var q=l<.5?l*(1+sa):l+sa-l*sa,p=2*l-q;
+ function f(t){t=((t%360)+360)%360/360;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p}
+ return'#'+[f(h+120),f(h),f(h-120)].map(function(v){return Math.round(v*255).toString(16).padStart(2,'0')}).join('')}
+function creature(c,sc){var r=rng(hstr(c.base)),T=TYPES[c.type],tc=tint(T.c,(r()-.5)*44,(r()-.5)*.3,(r()-.5)*.16),body=shade(tc,r()*.2-.1),dark=shade(tc,-.4),light=shade(tc,.6),belly=shade(tc,.7),bw=30+r()*10,bh=26+r()*8,hr=25+r()*5,ear=Math.floor(r()*4),s='';
+ s+='<g transform="translate(100 130) scale('+sc+') translate(-100 -130)">';
+ if(c.tier==='vmax')s+='<circle cx="100" cy="85" r="62" fill="'+light+'" opacity=".35"/>';
+ /* tail / wings behind */
+ if(c.type===0)s+='<path d="M128 108 Q165 100 158 62 Q150 82 138 84 Q146 62 132 52 Q132 90 120 98Z" fill="#ffb02e"/><path d="M130 106 Q152 98 152 76 Q144 90 134 92Z" fill="#fff0a0"/>';
+ else if(c.type===3)s+='<path d="M126 100 L152 92 L140 80 L166 66 L136 76 L146 88 L122 92Z" fill="#ffd23f" stroke="#c99a00" stroke-width="2"/>';
+ else if(c.type===6||c.type===7||c.type===5)s+='<g opacity="'+(c.type===7?.8:1)+'"><path d="M72 92 Q30 50 40 100 Q56 98 72 108Z" fill="'+(c.type===7?light:dark)+'"/><path d="M128 92 Q170 50 160 100 Q144 98 128 108Z" fill="'+(c.type===7?light:dark)+'"/></g>';
+ else s+='<path d="M126 112 Q170 120 160 84 Q150 100 128 100Z" fill="'+dark+'"/>';
+ /* body */
+ s+='<ellipse cx="100" cy="100" rx="'+bw+'" ry="'+bh+'" fill="'+body+'"/><ellipse cx="100" cy="106" rx="'+(bw*.62)+'" ry="'+(bh*.6)+'" fill="'+belly+'"/>';
+ if(c.type===8)s+='<rect x="86" y="94" width="28" height="20" rx="4" fill="#cfd6de" stroke="#7a8896" stroke-width="2"/><circle cx="90" cy="98" r="2" fill="#7a8896"/><circle cx="110" cy="98" r="2" fill="#7a8896"/><circle cx="90" cy="110" r="2" fill="#7a8896"/><circle cx="110" cy="110" r="2" fill="#7a8896"/>';
+ s+='<ellipse cx="82" cy="127" rx="11" ry="6" fill="'+dark+'"/><ellipse cx="118" cy="127" rx="11" ry="6" fill="'+dark+'"/><ellipse cx="68" cy="98" rx="7" ry="11" fill="'+body+'" transform="rotate(20 68 98)"/><ellipse cx="132" cy="98" rx="7" ry="11" fill="'+body+'" transform="rotate(-20 132 98)"/>';
+ var mk=r(),eyeK=r(),fang=r(),whisk=r();
+ if(mk<.35)s+='<circle cx="88" cy="98" r="6" fill="'+dark+'" opacity=".3"/><circle cx="112" cy="104" r="5" fill="'+dark+'" opacity=".3"/><circle cx="100" cy="116" r="4" fill="'+dark+'" opacity=".3"/>';else if(mk<.6)s+='<path d="M76 90 L90 82M74 100 L92 92M108 82 L124 90M108 92 L126 100" stroke="'+dark+'" stroke-width="4" opacity=".3" stroke-linecap="round"/>';
+ /* ears or horns behind head */
+ if(ear===0)s+='<polygon points="78,48 68,16 94,40" fill="'+body+'"/><polygon points="122,48 132,16 106,40" fill="'+body+'"/><polygon points="78,44 73,26 88,40" fill="'+light+'"/><polygon points="122,44 127,26 112,40" fill="'+light+'"/>';
+ else if(ear===1)s+='<circle cx="76" cy="40" r="11" fill="'+body+'"/><circle cx="124" cy="40" r="11" fill="'+body+'"/><circle cx="76" cy="40" r="6" fill="'+light+'"/><circle cx="124" cy="40" r="6" fill="'+light+'"/>';
+ else if(ear===2)s+='<ellipse cx="74" cy="30" rx="8" ry="22" fill="'+body+'" transform="rotate(-18 74 30)"/><ellipse cx="126" cy="30" rx="8" ry="22" fill="'+body+'" transform="rotate(18 126 30)"/><ellipse cx="74" cy="32" rx="4" ry="14" fill="'+light+'" transform="rotate(-18 74 32)"/><ellipse cx="126" cy="32" rx="4" ry="14" fill="'+light+'" transform="rotate(18 126 32)"/>';
+ else s+='<path d="M80 44 Q62 26 70 10 Q82 26 92 38Z" fill="'+light+'"/><path d="M120 44 Q138 26 130 10 Q118 26 108 38Z" fill="'+light+'"/>';
+ /* head */
+ s+='<circle cx="100" cy="62" r="'+hr+'" fill="'+body+'"/>';
+ if(c.type===2)s+='<ellipse cx="92" cy="34" rx="6" ry="13" fill="#3fae54" transform="rotate(-30 92 34)"/><ellipse cx="108" cy="34" rx="6" ry="13" fill="#58c46a" transform="rotate(30 108 34)"/>';
+ if(c.type===0)s+='<path d="M92 42 Q90 26 100 18 Q110 26 108 42Z" fill="#ffb02e"/><path d="M96 42 Q96 32 100 28 Q104 32 104 42Z" fill="#fff0a0"/>';
+ if(c.type===1)s+='<path d="M100 40 Q92 26 100 14 Q108 26 100 40Z" fill="'+light+'"/><path d="M74 62 Q62 56 62 70 Q70 70 76 72Z" fill="'+light+'"/><path d="M126 62 Q138 56 138 70 Q130 70 124 72Z" fill="'+light+'"/>';
+ if(c.type===4)s+='<polygon points="100,38 94,46 100,54 106,46" fill="#ff5ccf" stroke="#fff" stroke-width="1.5"/>';
+ if(c.type===6)s+='<polygon points="94,40 100,22 106,40" fill="'+light+'"/>';
+ if(c.type===7)s+='<path d="M92 40 Q88 24 82 20M108 40 Q112 24 118 20" stroke="'+dark+'" stroke-width="2" fill="none"/><circle cx="82" cy="19" r="4" fill="#fff6a0"/><circle cx="118" cy="19" r="4" fill="#fff6a0"/>';
+ if(c.type===8)s+='<rect x="88" y="38" width="24" height="7" rx="3" fill="#cfd6de" stroke="#7a8896" stroke-width="1.5"/>';
+ var glow=c.type===5;
+ s+='<ellipse cx="90" cy="62" rx="6" ry="7.5" fill="'+(glow?'#ffe45c':'#fff')+'"/><ellipse cx="110" cy="62" rx="6" ry="7.5" fill="'+(glow?'#ffe45c':'#fff')+'"/><circle cx="91" cy="63" r="3.6" fill="#1b1230"/><circle cx="109" cy="63" r="3.6" fill="#1b1230"/><circle cx="92.2" cy="61.5" r="1.3" fill="#fff"/><circle cx="110.2" cy="61.5" r="1.3" fill="#fff"/>';
+ s+='<circle cx="80" cy="73" r="5" fill="#ff8aa8" opacity=".55"/><circle cx="120" cy="73" r="5" fill="#ff8aa8" opacity=".55"/><path d="M94 73 Q100 79 106 73" stroke="#3a1f40" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ if(fang<.25)s+='<polygon points="96,75 99,75 97.5,80" fill="#fff"/><polygon points="101,75 104,75 102.5,80" fill="#fff"/>';
+ if(whisk<.3)s+='<path d="M76 70 L62 66M76 74 L62 76M124 70 L138 66M124 74 L138 76" stroke="'+dark+'" stroke-width="1.5"/>';
+ if(eyeK<.15)s+='<path d="M83 56 L97 56 M103 56 L117 56" stroke="'+body+'" stroke-width="9"/><path d="M83 56 L97 56 M103 56 L117 56" stroke="'+dark+'" stroke-width="1.6"/>';
+ if(c.tier==='vstar')s+='<polygon points="100,2 104,12 115,12 106,19 110,30 100,23 90,30 94,19 85,12 96,12" fill="#ffe45c" stroke="#b07a00" stroke-width="1.5"/>';
+ s+='</g>';return s}
+function scene(c,id){var T=TYPES[c.type],k='g'+id,s='<defs><linearGradient id="'+k+'" x1="0" y1="0" x2="0" y2="1">',tp={0:['#2b0f2e','#ff7a45'],1:['#ff9d6b','#2a6fd6'],2:['#bdf0c2','#2f8f4a'],3:['#2d2f5e','#7a6fd6'],4:['#150f3f','#6b4fd6'],5:['#0b0a24','#3d3480'],6:['#ffb36b','#6a4fa8'],7:['#ffd6f0','#b9a2ff'],8:['#7f8ea0','#2a3340']}[c.type];
+ s+='<stop offset="0" stop-color="'+tp[0]+'"/><stop offset="1" stop-color="'+tp[1]+'"/></linearGradient></defs><rect width="200" height="150" fill="url(#'+k+')"/>';
+ var q=c.type;
+ if(q===0)s+='<polygon points="10,150 80,50 150,150" fill="#3a1a26"/><polygon points="80,50 66,70 94,70" fill="#ff5a20"/><circle cx="170" cy="30" r="10" fill="#ffd9a0"/>';
+ if(q===1)s+='<circle cx="150" cy="60" r="22" fill="#fff1a8" opacity=".9"/><path d="M0 100 Q25 90 50 100 T100 100 T150 100 T200 100V150H0Z" fill="#2a8fe0"/><path d="M0 120 Q25 110 50 120 T100 120 T150 120 T200 120V150H0Z" fill="#1c6bb8"/>';
+ if(q===2)s+='<polygon points="20,150 40,60 60,150" fill="#1f6a35"/><polygon points="150,150 175,40 200,150" fill="#1a5a2e"/><polygon points="80,150 96,76 112,150" fill="#2f8f4a"/><circle cx="40" cy="30" r="8" fill="#fff6b0"/>';
+ if(q===3)s+='<ellipse cx="50" cy="30" rx="40" ry="16" fill="#555a8c"/><ellipse cx="150" cy="24" rx="36" ry="14" fill="#4a4f80"/><path d="M110 30 L96 70 L112 68 L98 108" stroke="#ffe45c" stroke-width="5" fill="none"/>';
+ if(q===4)s+='<circle cx="156" cy="34" r="16" fill="#f4e9ff"/><circle cx="148" cy="30" r="14" fill="#150f3f"/><circle cx="30" cy="30" r="2" fill="#fff"/><circle cx="60" cy="18" r="1.5" fill="#fff"/><circle cx="90" cy="40" r="2" fill="#fff"/><circle cx="40" cy="70" r="1.5" fill="#fff"/><circle cx="170" cy="80" r="2" fill="#fff"/>';
+ if(q===5)s+='<circle cx="150" cy="40" r="22" fill="#ffe9a8"/><path d="M0 120 Q50 90 100 115 T200 110V150H0Z" fill="#0f0d2e"/><circle cx="30" cy="26" r="1.5" fill="#fff"/><circle cx="80" cy="20" r="1.5" fill="#fff"/>';
+ if(q===6)s+='<polygon points="0,150 50,60 100,150" fill="#5a3f8a"/><polygon points="70,150 130,40 200,150" fill="#4a2f7a"/><polygon points="130,40 118,62 142,62" fill="#fff"/><circle cx="40" cy="30" r="12" fill="#fff0c0"/>';
+ if(q===7)s+='<path d="M0 118 Q50 100 100 118 T200 112V150H0Z" fill="#7bd9a0"/><circle cx="30" cy="124" r="5" fill="#ff7ac8"/><circle cx="60" cy="132" r="5" fill="#fff"/><circle cx="150" cy="126" r="5" fill="#ffd45c"/><circle cx="176" cy="136" r="5" fill="#ff7ac8"/><circle cx="40" cy="30" r="3" fill="#fff"/><circle cx="150" cy="30" r="3" fill="#fff"/>';
+ if(q===8)s+='<rect x="10" y="70" width="30" height="80" fill="#3a4350"/><rect x="50" y="44" width="26" height="106" fill="#2f3844"/><rect x="140" y="60" width="34" height="90" fill="#3a4350"/><rect x="180" y="84" width="20" height="66" fill="#2f3844"/><circle cx="110" cy="30" r="14" fill="#cfe2ff" opacity=".8"/>';
+ return s}
+function artSvg(c,id){var sc=c.tier==='vmax'?1.28:c.tier==='v'||c.tier==='vstar'?1.12:c.tier==='sir'?1.05:c.tier==='ir'?.78:1,bg='';
+ if(c.tier==='ir'||c.tier==='sir')bg=scene(c,id);
+ else if(c.tier==='vmax')bg='<defs><radialGradient id="g'+id+'"><stop offset="0" stop-color="#6a2cff"/><stop offset="1" stop-color="#12082e"/></radialGradient></defs><rect width="200" height="150" fill="url(#g'+id+')"/><circle cx="30" cy="25" r="2" fill="#fff"/><circle cx="170" cy="40" r="2" fill="#fff"/><circle cx="150" cy="120" r="1.5" fill="#fff"/><circle cx="50" cy="110" r="1.5" fill="#fff"/>';
+ else{var T=TYPES[c.type],dk=c.tier==='v'||c.tier==='vstar';bg='<defs><radialGradient id="g'+id+'" cx=".5" cy=".6"><stop offset="0" stop-color="'+(dk?shade(T.c,.2):shade(T.c,.75))+'"/><stop offset="1" stop-color="'+(dk?shade(T.c,-.45):shade(T.c,.25))+'"/></radialGradient></defs><rect width="200" height="150" fill="url(#g'+id+')"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(0,0,0,.18)"/>'}
+ if(c.tier==='sir')bg+='<text x="20" y="30" font-size="16" fill="#fff3a0">✦</text><text x="165" y="60" font-size="12" fill="#fff3a0">✦</text><text x="150" y="20" font-size="10" fill="#fff3a0">✦</text><text x="30" y="110" font-size="12" fill="#fff3a0">✦</text>';
+ return '<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">'+bg+creature(c,sc)+'</svg>'}
+function cardEl(c,o){o=o||{};var e=document.createElement('div'),full=c.tier==='vmax'||c.tier==='ir'||c.tier==='sir',foil=c.tier!=='common'&&c.tier!=='uncommon'||o.rev;
+ e.className='card t-'+c.tier+(full?' full':'')+(foil?' foil':'');if(o.w)e.style.setProperty('--w',o.w+'px');
+ var T=TYPES[c.type],lbl=c.tier==='v'?'V Monster':c.tier==='vstar'?'VSTAR Monster':c.tier==='vmax'?'VMAX Monster':'Basic Monster',nm=PACKS[c.set].e+' '+String(c.num).padStart(3,'0')+'/'+SETN;
+ e.innerHTML='<div class="in"><div class="ch"><span class="nm">'+c.name+'</span><span class="hp"><small>HP</small>'+c.hp+' '+T.e+'</span></div><div class="art">'+artSvg(c,++uid)+'</div><div class="lbl">'+lbl+'</div><div class="atk"><span>'+c.atk+'</span><b>'+c.dmg+'</b></div><div class="ft"><span>'+nm+'</span><span>'+TI[c.tier].f+'</span></div></div>';
+ if(foil){var inn=e.querySelector('.in'),ns={rare:3,v:6,vstar:7,vmax:8,ir:7,sir:12}[c.tier]||3,gl=document.createElement('div');gl.className='glare';inn.appendChild(gl);var sq=rng(hstr(c.id));for(var q=0;q<ns;q++){var sp=document.createElement('i');sp.className='sp';sp.textContent=c.tier==='sir'?'✦':'✧';sp.style.left=(6+sq()*86)+'%';sp.style.top=(8+sq()*80)+'%';sp.style.animationDelay=(sq()*1.7)+'s';inn.appendChild(sp)}}
+ if(o.count>1){var n=document.createElement('span');n.className='cnt';n.textContent='x'+o.count;e.appendChild(n)}
+ if(o.price){var pr=document.createElement('span');pr.className='price'+(d.coins<o.price?' no':'');pr.textContent='🪙 '+o.price;e.appendChild(pr)}
+ if(o.isNew){var w=document.createElement('span');w.className='new';w.textContent='NEW!';e.appendChild(w)}
+ return e}
+/* ---------- pulling ---------- */
+function pickT(t){var s=0,r;t.forEach(function(x){s+=x[1]});r=Math.random()*s;for(var i=0;i<t.length;i++){r-=t[i][1];if(r<0)return t[i][0]}return t[0][0]}
+function pickC(t){var p=PACKS[curPack].pool[t];return p[Math.floor(Math.random()*p.length)]}
+function rollPack(){var out=[],i,t;
+ if(Math.random()<GODCHANCE){for(i=0;i<10;i++)out.push({c:pickC(pickT(GOD))});out.sort(function(a,b){return TIERS.indexOf(a.c.tier)-TIERS.indexOf(b.c.tier)});out.god=true;return out}
+for(i=0;i<4;i++)out.push({c:pickC('common')});for(i=0;i<3;i++)out.push({c:pickC('uncommon')});
+ out.push({c:pickC(Math.random()<.7?'common':'uncommon'),rev:true});out.push({c:pickC(pickT(SLOT9))});
+ t=pickT(SLOT10);out.push({c:pickC(t)});return out}
+function openPack(){if(busy)return;busy=true;$('msg').textContent='';
+ var cards=rollPack();cards.forEach(function(x){x.isNew=!d.cards[x.c.id];d.cards[x.c.id]=(d.cards[x.c.id]||0)+1});
+ d.packs++;save();stat();
+ var p=$('pack');if(cards.god){p.classList.add('godpack');$('msg').textContent='🌟 Whoa... this pack is GLOWING! 🌟'}p.classList.add('shake');setTimeout(function(){p.classList.add('gone');setTimeout(function(){p.classList.remove('shake','gone','godpack');$('msg').textContent='';startReveal(cards)},450)},cards.god?1500:620)}
+/* ---------- reveal ---------- */
+function startReveal(cards){PK={cards:cards,i:0,flipped:false};if(cards.god)effect('god');$('packstage').classList.add('hide');$('openbtns').classList.add('hide');$('sum').classList.add('hide');$('reveal').classList.remove('hide');$('tray').innerHTML='';nextBack()}
+function nextBack(){var c=PK.cards[PK.i],a=$('rvarea');a.innerHTML='';var f=document.createElement('div');f.className='flipper slidein';f.id='flip';var fl=document.createElement('div');fl.className='fl';
+ var bk=document.createElement('div');bk.className='face back';bk.textContent='✨';var fr=document.createElement('div');fr.className='face front';fr.appendChild(cardEl(c.c,{rev:c.rev,w:210}));fl.appendChild(bk);fl.appendChild(fr);f.appendChild(fl);a.appendChild(f);
+ PK.flipped=false;$('rvn').textContent='Card '+(PK.i+1)+' / 10';$('rvhint').textContent='Tap the card to flip it!'}
+function effect(t){var cls=t==='rare'?'rare':t,msg={god:'🌟 GOD PACK!!! 🌟',rare:'Rare Holo!',v:'V!',vstar:'⭐ VSTAR! ⭐',vmax:'🔥 VMAX!! 🔥',ir:'🎨 ILLUSTRATION RARE! 🎨',sir:'✨ GOLD SIR!!! ✨'}[t];if(!msg)return;
+ var f=document.createElement('div');f.className='fx '+cls;f.innerHTML='<div class="bn">'+msg+'</div>';document.body.appendChild(f);setTimeout(function(){f.remove()},1800);
+ var n={god:70,rare:0,v:8,vstar:16,vmax:26,ir:22,sir:44}[t],em={god:['🌟','👑','✨','🪙','💎'],v:['💙','✦'],vstar:['⭐','✨'],vmax:['🔥','💜','⭐'],ir:['🌸','🎨','💖'],sir:['🌟','✨','🪙','👑']}[t]||['✨'];
+ for(var i=0;i<n;i++){var s=document.createElement('span');s.className='conf';s.textContent=em[i%em.length];s.style.left=Math.random()*96+'%';s.style.animationDelay=Math.random()*.8+'s';s.style.fontSize=(18+Math.random()*20)+'px';document.body.appendChild(s);(function(x){setTimeout(function(){x.remove()},3200)})(s)}}
+function rvTap(){if(!PK||PK.done)return;var c=PK.cards[PK.i];
+ if(!PK.flipped){$('flip').classList.add('flipped');PK.flipped=true;effect(c.c.tier);var m=cardEl(c.c,{w:52,rev:c.rev});$('tray').appendChild(m);$('tray').scrollLeft=9999;$('rvhint').textContent=(c.isNew?'🆕 New card! ':'')+TI[c.c.tier].l+' · '+c.c.name+(PK.i<9?'   (tap for next)':'   (tap to finish)')}
+ else{PK.i++;if(PK.i>=10)summary();else nextBack()}}
+function summary(){PK.done=true;$('reveal').classList.add('hide');var cs=PK.cards,best=cs[0].c,nw=0,val=0;cs.forEach(function(x){if(TIERS.indexOf(x.c.tier)>TIERS.indexOf(best.tier))best=x.c;if(x.isNew)nw++});
+ $('sumt').textContent='Pack opened! 🎉';$('sumi').innerHTML='Best pull: <b>'+best.name+'</b> ('+TI[best.tier].l+')<br>'+nw+' new card'+(nw===1?'':'s')+' · Collection '+owned()+'/'+CARDS.length;
+ var g=$('sumgrid');g.innerHTML='';cs.forEach(function(x){g.appendChild(cardEl(x.c,{isNew:x.isNew,rev:x.rev}))});$('sum').classList.remove('hide');busy=false;refreshSum()}
+function extras(){var n=0,v=0;CARDS.forEach(function(c){var k=d.cards[c.id]||0;if(k>1){n+=k-1;v+=(k-1)*TI[c.tier].sell}});return{n:n,v:v}}
+function refreshSum(){var e=extras();$('sellsum').textContent=e.n?'💰 Sell '+e.n+' extra card'+(e.n===1?'':'s')+' (🪙 '+e.v+')':'💰 No extra cards to sell';$('sellsum').disabled=!e.n}
+function sellExtras(){var e=extras();CARDS.forEach(function(c){if((d.cards[c.id]||0)>1)d.cards[c.id]=1});d.coins+=e.v;save();stat();return e.v}
+var PGS=['linear-gradient(160deg,#ff5cc8,#7a5cff 50%,#35c8ff)','linear-gradient(160deg,#ffb12e,#ff4d6d 55%,#7a2cff)','linear-gradient(160deg,#3be0a0,#2f8cff 55%,#7a5cff)','linear-gradient(160deg,#ffe45c,#ff8a2e 50%,#e03a6a)'];
+function backToPack(){PK=null;setPack(curPack);$('sum').classList.add('hide');$('reveal').classList.add('hide');$('packstage').classList.remove('hide');$('openbtns').classList.remove('hide');refreshBtns()}
+function sideOdds(){var h='<h4>🎯 Hit slot chances</h4>';SLOT10.forEach(function(x){h+='<div class="'+x[0]+'"><span>'+TI[x[0]].l.replace('Gold Illustration Rare (SIR)','Gold SIR').replace('Illustration Rare','Illus. Rare')+'</span><b>'+x[1]+'%</b></div>'});$('side').innerHTML=h+'<small>Rare slot: V 8% · IR 4%<br>1000 '+PACKS[curPack].name+' cards to collect!</small><div style="background:linear-gradient(90deg,#ff4d9d,#ffd45c,#4dd2ff);color:#1a1040;margin-top:8px"><span>🌟 GOD PACK</span><b style="color:#1a1040">0.4%</b></div><small>God Pack: all 10 cards are hits!</small>'}
+function setPack(i){curPack=i;var P=PACKS[i],pk=$('pack');pk.style.setProperty('--pg',P.pg);pk.querySelector('.ps').textContent=P.name;pk.querySelector('.pe').textContent=P.e;pk.querySelector('.pb').textContent=P.sub;Array.prototype.forEach.call($('packpick').children,function(b,k){b.className=k===i?'on':''});sideOdds()}
+PACKS.forEach(function(P,i){var b=document.createElement('button');b.innerHTML='<span>'+P.e+'</span>'+P.name;b.onclick=function(){if(!busy)setPack(i)};$('packpick').appendChild(b)});
+function refreshBtns(){$('buy').disabled=busy}
+/* ---------- binder and shop ---------- */
+var FIL=[['all','All']].concat(TIERS.map(function(t){return[t,TI[t].s]})),pages={book:0,shop:0},filts={book:'all',shop:'all'},sets={book:'all',shop:'all'};
+function showCard(c){var n=d.cards[c.id]||0,o=$('ov');o.innerHTML='';o.appendChild(cardEl(c,{w:250}));var p=document.createElement('p');p.innerHTML='<b>'+TI[c.tier].l+'</b> · '+TYPES[c.type].n+' type<br>'+(n?'You have <b>'+n+'</b>':'You do not have this card yet');o.appendChild(p);
+ function refresh(){stat();if(tab==='book')renderGrid('book');if(tab==='shop')renderGrid('shop')}
+ if(n>=1){var b=document.createElement('button'),last=n===1,armed=false;b.textContent=last?'💰 Sell this card for 🪙 '+TI[c.tier].sell:'💰 Sell 1 extra for 🪙 '+TI[c.tier].sell;
+  b.onclick=function(e){e.stopPropagation();if(last&&!armed){armed=true;b.textContent='⚠️ Last copy! Tap again to sell';b.style.background='#ff9d9d';return}d.cards[c.id]--;if(!d.cards[c.id])delete d.cards[c.id];d.coins+=TI[c.tier].sell;save();showCard(c);refresh()};o.appendChild(b)}
+ if(!n){var pr=BUY[c.tier],by=document.createElement('button');by.textContent='🛒 Buy for 🪙 '+pr;by.disabled=d.coins<pr;by.style.background=d.coins>=pr?'#2fd36b':'';by.style.color=d.coins>=pr?'#fff':'';by.onclick=function(e){e.stopPropagation();if(d.coins<pr)return;d.coins-=pr;d.cards[c.id]=1;save();showCard(c);refresh()};o.appendChild(by);if(d.coins<pr){var m=document.createElement('div');m.style.cssText='font-size:13px;color:#ffd45c';m.textContent='You need 🪙 '+(pr-d.coins)+' more. Sell extra cards to get coins!';o.appendChild(m)}}
+ var x=document.createElement('button');x.textContent='Close';x.onclick=function(){o.classList.add('hide')};o.appendChild(x);o.classList.remove('hide')}
+function renderGrid(mode){var shop=mode==='shop',g=$(shop?'shopgrid':'grid'),f=$(shop?'shopfilters':'filters'),fl=filts[mode],info=owned(),list;g.innerHTML='';f.innerHTML='';
+ var sf=sets[mode];list=CARDS.filter(function(c){return(sf==='all'||c.set===sf)&&(fl==='all'||c.tier===fl)&&(!shop||!d.cards[c.id])});
+ var np=Math.max(1,Math.ceil(list.length/PAGE));if(pages[mode]>=np)pages[mode]=np-1;
+ if(shop)$('shopinfo').innerHTML='🛒 Buy cards you are missing!<br>You have 🪙 <b>'+d.coins+'</b> · Missing <b>'+(CARDS.length-info)+'</b> cards';
+ else{var per=PACKS.map(function(P,k){var n=0;CARDS.forEach(function(c){if(c.set===k&&d.cards[c.id])n++});return P.e+' '+n+'/1000'}).join(' · ');$('bookinfo').innerHTML='Collection: <b>'+info+' / '+CARDS.length+'</b> ('+(info/CARDS.length*100).toFixed(1)+'%)<br><small>'+per+'</small>';var e=extras();$('sellall').textContent='💰 Sell '+e.n+' extra cop'+(e.n===1?'y':'ies')+' (🪙 '+e.v+')';$('sellall').disabled=!e.n}
+ [['all','All sets']].concat(PACKS.map(function(P,k){return[k,P.e]})).forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.className=sf===x[0]?'on':'';b.onclick=function(){sets[mode]=x[0];pages[mode]=0;renderGrid(mode)};f.appendChild(b)});
+ var br=document.createElement('div');br.style.width='100%';f.appendChild(br);
+ FIL.forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.className=fl===x[0]?'on':'';b.onclick=function(){filts[mode]=x[0];pages[mode]=0;renderGrid(mode)};f.appendChild(b)});
+ list.slice(pages[mode]*PAGE,(pages[mode]+1)*PAGE).forEach(function(c){var n=d.cards[c.id]||0,e;
+  if(shop){e=cardEl(c,{price:BUY[c.tier]});e.onclick=function(){showCard(c)}}
+  else if(n){e=cardEl(c,{count:n});e.onclick=function(){showCard(c)}}
+  else{e=document.createElement('div');e.className='slot';e.innerHTML='<b>?</b>'+PACKS[c.set].e+String(c.num).padStart(3,'0')+'<br>'+TI[c.tier].s}
+  g.appendChild(e)});
+ var pg=$('pager');pg.innerHTML='';
+ var pv=document.createElement('button');pv.textContent='◀';pv.disabled=pages[mode]===0;pv.onclick=function(){pages[mode]--;renderGrid(mode);window.scrollTo(0,0)};
+ var nx=document.createElement('button');nx.textContent='▶';nx.disabled=pages[mode]>=np-1;nx.onclick=function(){pages[mode]++;renderGrid(mode);window.scrollTo(0,0)};
+ var tx=document.createElement('span');tx.textContent='Page '+(pages[mode]+1)+' / '+np;pg.appendChild(pv);pg.appendChild(tx);pg.appendChild(nx);
+ if(!list.length)g.innerHTML='<p>'+(shop?'🎉 You have every card in this group!':'No cards here.')+'</p>'}
+$('sellall').onclick=function(){var b=$('sellall');if(!b.getAttribute('data-ok')){b.setAttribute('data-ok','1');b.textContent='Tap again to sell all extras';setTimeout(function(){b.removeAttribute('data-ok');if(tab==='book')renderGrid('book')},2500);return}
+ var v=sellExtras();b.removeAttribute('data-ok');renderGrid('book');$('msg').textContent='Sold extras for 🪙 '+v+'!'}
+$('sellsum').onclick=function(){var v=sellExtras();refreshSum();$('sumi').innerHTML+='<br>💰 Sold extras for 🪙 '+v+'!'}
+function renderOdds(){var rows='',sl10={};SLOT10.forEach(function(x){sl10[x[0]]=x[1]});
+ TIERS.forEach(function(t){rows+='<tr><td>'+TI[t].l.replace('Gold Illustration Rare (SIR)','Gold SIR')+'</td><td>'+PACKS[curPack].pool[t].length+'</td><td>'+(sl10[t]?sl10[t]+'%':'-')+'</td><td>🪙 '+TI[t].sell+'</td><td>🪙 '+BUY[t]+'</td></tr>'});
+ $('oddsv').innerHTML='<h3>Packs are FREE and never run out!</h3><p style="font-size:13px">3 packs × 1000 cards = <b>3000 cards</b> to collect. Odds shown for <b>'+PACKS[curPack].e+' '+PACKS[curPack].name+'</b>.</p><p style="font-size:13px">Every pack has 10 cards: 4 Commons · 3 Uncommons · 1 shiny extra · 1 Rare slot · 1 <b>HIT</b> slot</p><table><tr><th>Card</th><th>In set</th><th>Hit slot</th><th>Sell</th><th>Buy</th></tr>'+rows+'</table><p style="font-size:12px;opacity:.85">Get coins by selling extra copies. Spend coins in the 🛒 Shop to buy cards you are missing.<br>The Rare slot is a Rare Holo 88% of the time, but it can also be a V (8%) or an Illustration Rare (4%)!<br>A 🌟 <b>GOD PACK</b> (0.4% of packs) makes all 10 cards Rare Holo or better, with a chance of V, VSTAR, VMAX, Illustration Rares and even Gold SIRs!<br>Every pack is pure luck. Gold SIRs are super rare, so keep opening!</p>'}
+/* ---------- tabs and players ---------- */
+function setTab(t){tab=t;['open','book','shop','odds'].forEach(function(k){$(k+'v').classList.toggle('hide',k!==t);$('t'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('on',k===t)});$('pager').classList.toggle('hide',t!=='book'&&t!=='shop');if(t==='book'){$('bookv').appendChild($('pager'));renderGrid('book')}if(t==='shop'){$('shopv').appendChild($('pager'));renderGrid('shop')}if(t==='odds')renderOdds();if(t==='open')refreshBtns()}
+$('tOpen').onclick=function(){setTab('open')};$('tBook').onclick=function(){setTab('book')};$('tShop').onclick=function(){setTab('shop')};$('tOdds').onclick=function(){setTab('odds')};
+$('buy').onclick=function(){openPack()};$('rvarea').onclick=rvTap;
+function tilt(box,el){box.addEventListener('pointermove',function(ev){var f=el();if(!f)return;var r=f.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;f.style.transform='perspective(700px) rotateY('+(x*26)+'deg) rotateX('+(-y*26)+'deg)';f.querySelectorAll('.card').forEach(function(c){c.style.setProperty('--gx',(x+.5)*100+'%');c.style.setProperty('--gy',(y+.5)*100+'%');c.classList.add('tilting')})});
+ box.addEventListener('pointerleave',function(){var f=el();if(!f)return;f.style.transform='';f.querySelectorAll('.card').forEach(function(c){c.classList.remove('tilting')})})}
+tilt($('rvarea'),function(){return $('flip')});tilt($('ov'),function(){return $('ov').querySelector('.card')});
+$('rvall').onclick=function(){if(PK&&!PK.done){var best=PK.cards[9].c;PK.i=9;PK.done=false;summary();effect(best.tier)}};
+$('again').onclick=function(){backToPack();openPack()};$('tobook').onclick=function(){backToPack();setTab('book')};
+$('ov').onclick=function(e){if(e.target===$('ov'))$('ov').classList.add('hide')};
+PLAYERS.forEach(function(n){var b=document.createElement('button');b.textContent=n;b.id='p_'+n;b.onclick=function(){who=n;d=mig(load('monsterpacks_'+n));busy=false;PK=null;$('pick').classList.add('hide');$('game').classList.remove('hide');backToPack();setTab('open');stat()};$('names').appendChild(b)});
+$('swap').onclick=function(){who=null;stat();$('game').classList.add('hide');$('pick').classList.remove('hide')};
+</script></body></html>

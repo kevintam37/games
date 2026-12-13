@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claw Machine</title>
+<style>
+:root{--bg:#FBF7EC;--ink:#26304A;--card:#fff;--line:#E4DCC9;--indigo:#2B3A67}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}}
+:root[data-theme="dark"]{--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.w{max-width:540px;margin:0 auto;padding:52px 6px 30px}
+a{color:var(--ink);font-size:14px}h1{color:var(--indigo);margin:6px 0}
+button{font-family:inherit;font-weight:800;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-size:15px;cursor:pointer;touch-action:manipulation}
+button.on{background:#F4C95D;border-color:#F4C95D;color:#26304A}
+#who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}#who b{width:100%}
+canvas{box-sizing:border-box;width:100%;height:auto;display:block;margin:0 auto;border-radius:18px;border:6px solid #E8457C;touch-action:none}
+#views{display:flex;gap:6px;margin:6px 0}#views button{flex:1;padding:6px 2px}
+#ctl{display:flex;gap:6px;margin-top:8px}#ctl button{width:52px;padding:12px 0;font-size:22px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+#ctl #go{flex:1;width:auto;font-size:20px;background:#E8457C;border-color:#E8457C;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+#msg{min-height:26px;font-size:18px;font-weight:800;margin:8px 0}
+#shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;overflow-wrap:anywhere}
+#shelf div{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:6px 2px;font-weight:700}#shelf span{display:block;font-size:32px}
+</style>
+<script src="../mpe-theme.js"></script></head>
+<body><div class="w">
+<a id="home" href="../">← Games home</a>
+<h1>🕹️ Claw Machine</h1>
+<div id="who"><b id="ask">Who is playing?</b></div>
+<div id="game" hidden>
+<div id="views"><button data-v="0">Front</button><button data-v="90">Right</button><button data-v="180">Back</button><button data-v="270">Left</button></div>
+<canvas id="c" width="360" height="480" aria-label="3D claw machine. Drag to look around."></canvas>
+<div id="ctl"><button id="lf" aria-label="Move left">◀</button><button id="bk" aria-label="Move away">▲</button><button id="fw" aria-label="Move closer">▼</button><button id="rt" aria-label="Move right">▶</button><button id="go">⬇ DROP</button></div>
+<div id="msg" role="status"></div>
+<p><b id="count"></b></p>
+<div id="shelf" aria-label="Your prizes"></div>
+</div>
+</div>
+<script>
+/* Free to play, game prizes only. Prizes are saved in this browser. */
+var PLAYERS=['Levin','Winston','Evelyn','Haylen','Elaine','Kevin'];
+/* face, name, rarity colour, how often it shows up */
+var PRIZES=[['🧸','Teddy','#7A8294',14],['🐸','Froggy','#7A8294',14],['🐰','Bunny','#7A8294',14],['🐤','Chick','#7A8294',14],['🐼','Panda','#1E9E4A',9],['🐙','Octo','#1E9E4A',9],['🐧','Penguin','#1E9E4A',9],
+ ['🦊','Foxy','#2F6FDE',6],['🐨','Koala','#2F6FDE',6],['🤖','Robot','#2F6FDE',6],['🦖','Dino','#7B3FC4',4],['👽','Alien','#7B3FC4',4],['🦄','Unicorn','#C99400',2],['🐉','Dragon','#C99400',2],['💎','Giant Gem','#D62839',1],
+ ['🐶','Puppy','#7A8294',14],['🐱','Kitty','#7A8294',14],['🐷','Piggy','#7A8294',14],['🐮','Moo Cow','#7A8294',14],['🐭','Mousey','#7A8294',14],['🐹','Hammy','#7A8294',14],['🐢','Turtle','#7A8294',14],['🐝','Buzzy','#7A8294',14],['🐠','Fishy','#7A8294',14],['🦆','Ducky','#7A8294',14],['🐵','Monkey','#1E9E4A',9],['🦉','Owl','#1E9E4A',9],['🐺','Wolf','#1E9E4A',9],['🐻','Bear','#1E9E4A',9],['🦝','Bandit','#1E9E4A',9],['🦔','Spiky','#1E9E4A',9],['🐬','Dolphin','#1E9E4A',9],['🦩','Flamingo','#1E9E4A',9],['🐯','Tiger','#2F6FDE',6],['🦁','Lion','#2F6FDE',6],['🐘','Elephant','#2F6FDE',6],['🦒','Giraffe','#2F6FDE',6],['🦈','Sharky','#2F6FDE',6],['🐊','Croc','#2F6FDE',6],['🚀','Rocket','#2F6FDE',6],['👾','Space Bug','#7B3FC4',4],['🦜','Parrot','#7B3FC4',4],['🦚','Peacock','#7B3FC4',4],['🛸','Saucer','#7B3FC4',4],['🥷','Ninja','#7B3FC4',4],['🏆','Gold Cup','#C99400',2],['👑','Crown','#C99400',2],['🦕','Long Neck','#C99400',2],['🌟','Super Star','#D62839',1],['🌈','Rainbow','#D62839',1]];
+PRIZES=PRIZES.concat([
+ ['🐴','Pony','#7A8294',14],['🐑','Sheep','#7A8294',14],['🐐','Goat','#7A8294',14],['🐓','Rooster','#7A8294',14],['🐌','Snail','#7A8294',14],['🐛','Wiggles','#7A8294',14],['🐞','Ladybug','#7A8294',14],['🦋','Butterfly','#7A8294',14],['🐟','Minnow','#7A8294',14],['🦀','Crabby','#7A8294',14],['🐇','Hopper','#7A8294',14],['🐖','Oinker','#7A8294',14],['🐈','Whiskers','#7A8294',14],['🐜','Anty','#7A8294',14],['🐿️','Nutty','#7A8294',14],['🦌','Deer','#1E9E4A',9],['🦃','Turkey','#1E9E4A',9],['🦢','Swan','#1E9E4A',9],['🐡','Puffer','#1E9E4A',9],['🐳','Whale','#1E9E4A',9],['🦐','Shrimpy','#1E9E4A',9],['🦎','Lizzy','#1E9E4A',9],['🐍','Slinky','#1E9E4A',9],['🦙','Llama','#1E9E4A',9],['🦘','Joey','#1E9E4A',9],['🦫','Beaver','#1E9E4A',9],['🐩','Fluffy','#1E9E4A',9],['🦓','Zebra','#2F6FDE',6],['🐆','Cheetah','#2F6FDE',6],['🦍','Gorilla','#2F6FDE',6],['🐪','Camel','#2F6FDE',6],['🦛','Hippo','#2F6FDE',6],['🦏','Rhino','#2F6FDE',6],['🦭','Seal','#2F6FDE',6],['🦑','Squid','#2F6FDE',6],['🦞','Lobster','#2F6FDE',6],['🦥','Sloth','#2F6FDE',6],['🦧','Orangutan','#7B3FC4',4],['🦂','Scorpion','#7B3FC4',4],['🕷️','Spider','#7B3FC4',4],['🦨','Skunk','#7B3FC4',4],['🦡','Badger','#7B3FC4',4],['🕊️','Dove','#7B3FC4',4],['🐋','Blue Whale','#7B3FC4',4],['🧚','Fairy','#C99400',2],['🧙','Wizard','#C99400',2],['🦸','Hero','#C99400',2],['🦤','Dodo','#C99400',2],['🧞','Genie','#D62839',1],['🧜','Mermaid','#D62839',1]]);
+/* list the shelf from common to rarest */
+PRIZES.sort(function(a,b){return b[3]-a[3]});
+var $=function(i){return document.getElementById(i)},g=$('c').getContext('2d'),P=null,got={},MEM={};
+var toys=[],state='aim',held=null,slipAt=0,run=0,ph=0,got2;
+/* floor runs from -1 to 1 (x = left/right, z = back/front); h = how high the claw is */
+var cx=0,cz=0,h=TOPH(),yaw=0,goal=0,mx=0,mz=0,CH={x:-.74,z:.74};
+function TOPH(){return 1.75}
+function load(p){if(MEM[p])return MEM[p];try{return JSON.parse(localStorage.getItem('claw_'+p))||{}}catch(e){return{}}}
+function save(){MEM[P]=got;try{localStorage.setItem('claw_'+P,JSON.stringify(got))}catch(e){}}
+function any(){var t=PRIZES.reduce(function(a,p){return a+p[3]},0),r=Math.random()*t;for(var i=0;i<PRIZES.length;i++){r-=PRIZES[i][3];if(r<0)return PRIZES[i]}return PRIZES[0]}
+/* a grid of places on the floor; the front-left corner is the prize chute */
+var SPOTS=[];[-.74,-.25,.25,.74].forEach(function(z){[-.74,-.25,.25,.74].forEach(function(x){if(!(x===CH.x&&z===CH.z))SPOTS.push([x,z])})});
+function fill(){SPOTS.forEach(function(s,i){if(!toys.some(function(t){return t.spot===i}))toys.push({spot:i,x:s[0],z:s[1],h:.17,p:any()})})}
+function shelf(){var n=PRIZES.filter(function(p){return got[p[1]]}).length;$('count').textContent='🎁 Prizes: '+n+' of '+PRIZES.length;
+ $('shelf').innerHTML=PRIZES.map(function(p){var k=got[p[1]]||0;return'<div style="border-color:'+(k?p[2]:'var(--line)')+'"><span'+(k?'':' style="opacity:.35"')+'>'+(k?p[0]:'❓')+'</span>'+(k?p[1]+(k>1?' ×'+k:''):'???')+'</div>'}).join('')}
+function lock(){$('go').disabled=state!=='aim'}
+function choose(p){P=p;got=load(p);toys=[];fill();cx=0;cz=0;h=TOPH();state='aim';held=null;mx=mz=0;$('game').hidden=false;$('ask').textContent=p+' is playing';
+ PLAYERS.forEach(function(q){$('p_'+q).className=q===p?'on':'';$('p_'+q).style.display='none'});$('sw').style.display='';$('msg').textContent='Spin the machine to line up the claw!';lock();shelf();look(goal)}
+PLAYERS.forEach(function(p){var b=document.createElement('button');b.id='p_'+p;b.textContent=p;b.onclick=function(){choose(p)};$('who').appendChild(b)});
+var sw=document.createElement('button');sw.id='sw';sw.textContent='Switch player';sw.style.display='none';
+sw.onclick=function(){if(state!=='aim')return;PLAYERS.forEach(function(q){$('p_'+q).style.display=''});sw.style.display='none'};$('who').appendChild(sw);
+function clamp(v){return Math.max(-.82,Math.min(.82,v))}
+function rad(){return yaw*Math.PI/180}
+/* the claw swings left and right (as you see it) while you aim */
+function swing(){var k=state==='aim'?Math.sin(ph*3.2)*.1:0;return[k*Math.cos(rad()),-k*Math.sin(rad())]}
+/* move the way it looks on screen: dx = to the right, dz = toward you */
+function nudge(dx,dz){var a=rad();cx=clamp(cx+dx*Math.cos(a)+dz*Math.sin(a));cz=clamp(cz-dx*Math.sin(a)+dz*Math.cos(a))}
+function drop(){if(!P||state!=='aim')return;var w=swing();cx=clamp(cx+w[0]);cz=clamp(cz+w[1]);state='down';mx=mz=0;$('msg').textContent='Going down...';lock()}
+$('go').onclick=drop;
+[['lf',-1,0],['rt',1,0],['bk',0,-1],['fw',0,1]].forEach(function(a){var b=$(a[0]);b.onpointerdown=function(e){e.preventDefault();mx=a[1];mz=a[2]};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=function(){mx=mz=0};b.onclick=function(e){if(e.detail===0&&state==='aim')nudge(a[1]*.12,a[2]*.12)}});
+var KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+document.addEventListener('keydown',function(e){if(KEYS[e.code]){mx=KEYS[e.code][0];mz=KEYS[e.code][1];e.preventDefault()}if(e.code==='Space'&&e.target.tagName!=='BUTTON'){drop();e.preventDefault()}});
+document.addEventListener('keyup',function(e){if(KEYS[e.code])mx=mz=0});
+/* look around: the four buttons, or drag the machine */
+function look(v){goal=v;[].forEach.call(document.querySelectorAll('[data-v]'),function(b){b.className=(((goal%360)+360)%360)===+b.dataset.v?'on':''})}
+[].forEach.call(document.querySelectorAll('[data-v]'),function(b){b.onclick=function(){var d=((+b.dataset.v-yaw)%360+540)%360-180;look(yaw+d)}});
+var dragX=null;
+$('c').onpointerdown=function(e){e.preventDefault();$('c').setPointerCapture(e.pointerId);dragX=e.clientX};
+$('c').onpointermove=function(e){if(dragX===null)return;yaw-=(e.clientX-dragX)*.7;dragX=e.clientX;look(yaw)};
+$('c').onpointerup=$('c').onpointercancel=function(){dragX=null};
+/* the closer to the middle of a toy you drop, the less likely it slips out */
+function grab(){
+ var best=null,d=9;toys.forEach(function(t){var k=Math.hypot(t.x-cx,t.z-cz);if(k<.19&&k<d){best=t;d=k}});
+ if(!best){$('msg').textContent='Missed! Try again.';return}
+ held=best;toys.splice(toys.indexOf(best),1);var chance=d<=.06?.75:d<=.12?.5:.25;slipAt=Math.random()<chance?0:.2+Math.random()*.7;
+ $('msg').textContent='You got one! Hold on...'}
+var from=1;
+function step(dt){
+ if(yaw!==goal){var d=goal-yaw,m=300*dt;yaw=Math.abs(d)<=m?goal:yaw+(d>0?m:-m)}
+ if(state==='aim'){ph+=dt;if(mx||mz)nudge(mx*.9*dt,mz*.9*dt)}
+ else if(state==='down'){h-=1.2*dt;if(h<=.5){h=.5;state='up';grab()}}
+ else if(state==='up'){h+=1*dt;if(h>=TOPH()){h=TOPH();state='carry';from=Math.hypot(CH.x-cx,CH.z-cz)||1}}
+ else if(state==='carry'){var vx=CH.x-cx,vz=CH.z-cz,left=Math.hypot(vx,vz),m2=.9*dt;
+  if(held&&slipAt&&left<=from*(1-slipAt)){$('msg').textContent='Oh no, it slipped!';held.fall=true;held.v=0;held.x=cx;held.z=cz;held.h=h-.3;toys.push(held);held=null}
+  if(left>m2){cx+=vx/left*m2;cz+=vz/left*m2}
+  else{cx=CH.x;cz=CH.z;state='open';run=0;if(held){var p=held.p;got[p[1]]=(got[p[1]]||0)+1;save();shelf();$('msg').textContent='🎉 You won '+p[0]+' '+p[1]+'!';held.fall=true;held.v=0;held.won=true;held.x=cx;held.z=cz;held.h=h-.3;toys.push(held);held=null}}}
+ else if(state==='open'){run+=dt;if(run>.7){state='aim';fill();lock()}}
+ toys.forEach(function(t){if(!t.fall)return;t.v+=5*dt;t.h-=t.v*dt;var floor=t.won?-.2:.17;if(t.h<=floor){t.h=floor;t.fall=false;if(!t.won){var s=SPOTS[t.spot];t.x=s[0];t.z=s[1]}}});
+ toys=toys.filter(function(t){return!(t.won&&!t.fall)});
+}
+/* ---- 3D drawing ---- */
+function view(x,y,z){var a=rad(),rx=x*Math.cos(a)-z*Math.sin(a),rz=x*Math.sin(a)+z*Math.cos(a),d=4-rz;return{x:180+470*rx/d,y:470*(2.6-y)/d,d:d,s:470/d}}
+function poly(c,pts,line){var q=pts.map(function(v){return view(v[0],v[1],v[2])});g.beginPath();q.forEach(function(v){g.lineTo(v.x,v.y)});g.closePath();if(c){g.fillStyle=c;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=2;g.stroke()}}
+function seg(a,b,c,w){var p=view(a[0],a[1],a[2]),q=view(b[0],b[1],b[2]);g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()}
+function shade(x,z,r,al){var v=view(x,0,z);g.fillStyle='rgba(40,10,60,'+al+')';g.beginPath();g.ellipse(v.x,v.y,r*v.s,r*v.s*.45,0,0,7);g.fill()}
+function face(e,x,y,z){var v=view(x,y,z);g.save();g.font=Math.round(v.s*.37)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(30,0,50,.45)';g.shadowBlur=6;g.shadowOffsetY=5;g.fillStyle='#000';g.fillText(e,v.x,v.y);g.restore()}
+var WALLS=[{n:[0,-1],c:'#9fd6ff',p:[[-1,-1],[1,-1]],t:'BACK'},{n:[1,0],c:'#c9a8f0',p:[[1,-1],[1,1]],t:'RIGHT'},{n:[0,1],c:'#ffb8d8',p:[[1,1],[-1,1]],t:'FRONT'},{n:[-1,0],c:'#b8ecc8',p:[[-1,1],[-1,-1]],t:'LEFT'}];
+function walls(far){var a=rad();WALLS.forEach(function(w){var facing=w.n[0]*Math.sin(a)+w.n[1]*Math.cos(a);if((facing<.2)!==far)return;
+ var A=w.p[0],B=w.p[1];poly(far?w.c:'rgba(255,255,255,.07)',[[A[0],0,A[1]],[B[0],0,B[1]],[B[0],2.2,B[1]],[A[0],2.2,A[1]]],'rgba(110,70,160,.7)');
+ if(far){var m=view((A[0]+B[0])/2,1.9,(A[1]+B[1])/2);g.fillStyle='rgba(60,20,100,.45)';g.font='800 '+Math.round(m.s*.13)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(w.t,m.x,m.y)}})}
+function chute(){var x0=-.98,x1=-.52,z0=.52,z1=.98,t=.34;
+ [[[x0,z0],[x1,z0]],[[x1,z0],[x1,z1]],[[x1,z1],[x0,z1]],[[x0,z1],[x0,z0]]].map(function(e){return{e:e,d:view((e[0][0]+e[1][0])/2,0,(e[0][1]+e[1][1])/2).d}}).sort(function(a,b){return b.d-a.d}).forEach(function(f,i){var A=f.e[0],B=f.e[1];poly(i<2?'#4a356e':'#7a5fa8',[[A[0],0,A[1]],[B[0],0,B[1]],[B[0],t,B[1]],[A[0],t,A[1]]],'#35245a')});
+ poly('#1c1030',[[x0,t,z0],[x1,t,z0],[x1,t,z1],[x0,t,z1]],'#c9a8f0');
+ var m=view(CH.x,t,CH.z);g.fillStyle='#fff';g.font='800 '+Math.round(m.s*.1)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('PRIZE',m.x,m.y)}
+function claw(){var w=swing(),x=cx+w[0],z=cz+w[1];
+ seg([-1,2.2,z],[1,2.2,z],'#7c8294',7);seg([x,2.2,z],[x,h,z],'#555b6b',4);
+ var t=view(x,2.2,z);g.fillStyle='#8a90a0';g.fillRect(t.x-16,t.y-9,32,18);
+ var v=view(x,h,z),k=v.s/130,o=(held?14:state==='down'||state==='open'?30:22)*k;g.lineCap='round';g.lineJoin='round';
+ function arms(){g.beginPath();g.moveTo(v.x-8*k,v.y);g.lineTo(v.x-o-6*k,v.y+18*k);g.lineTo(v.x-o+4*k,v.y+40*k);g.moveTo(v.x+8*k,v.y);g.lineTo(v.x+o+6*k,v.y+18*k);g.lineTo(v.x+o-4*k,v.y+40*k);g.moveTo(v.x,v.y);g.lineTo(v.x,v.y+16*k);g.stroke()}
+ g.strokeStyle='#454a58';g.lineWidth=9*k;arms();
+ if(held)face(held.p[0],x,h-.3,z);
+ g.strokeStyle='#cfd4de';g.lineWidth=3*k;arms();
+ var ball=g.createRadialGradient(v.x-4,v.y-4,1,v.x,v.y,12*k);ball.addColorStop(0,'#ffd1e2');ball.addColorStop(1,'#c11f5c');g.fillStyle=ball;g.beginPath();g.arc(v.x,v.y,12*k,0,7);g.fill()}
+function draw(){
+ g.fillStyle='#2b1650';g.fillRect(0,0,360,480);
+ walls(true);
+ poly('#ffd0e8',[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],'#b06aa0');
+ [-.5,0,.5].forEach(function(i){seg([i,0,-1],[i,0,1],'rgba(255,255,255,.8)',1.5);seg([-1,0,i],[1,0,i],'rgba(255,255,255,.8)',1.5)});
+ var w=swing(),aimx=cx+w[0],aimz=cz+w[1];
+ toys.forEach(function(t){if(!t.fall)shade(t.x,t.z,.15,.25)});
+ if(state==='aim'||state==='down'){shade(aimx,aimz,.11,.45)}
+ var things=toys.map(function(t){return{d:view(t.x,0,t.z).d,f:function(){face(t.p[0],t.x,t.h,t.z)}}});
+ things.push({d:view(CH.x,0,CH.z).d,f:chute});
+ things.push({d:view(aimx,0,aimz).d-.02,f:claw});
+ things.sort(function(a,b){return b.d-a.d}).forEach(function(o){o.f()});
+ walls(false);
+}
+var last=0;
+(function loop(now){now=now||0;var dt=Math.min(.05,(now-last)/1000||0);last=now;if(P){step(dt);draw()}requestAnimationFrame(loop)})();
+</script>
+</body></html>

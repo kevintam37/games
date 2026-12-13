@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Bag Mania</title>
+<style>
+:root{--bg:#FBF7EC;--ink:#26304A;--card:#fff;--line:#E4DCC9;--indigo:#2B3A67;--teal:#2A9D8F;--coral:#FF6B4A;--btnink:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D;--btnink:#1D2233}}
+:root[data-theme="dark"]{--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D;--btnink:#1D2233}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:640px;margin:0 auto;padding:56px 16px 40px}
+h1{color:var(--indigo);text-align:center;margin:0 0 4px;font-size:30px}
+.sub{text-align:center;opacity:.75;margin:0 0 18px}
+a.back,button.link{color:var(--ink);opacity:.75;font-size:14px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.top{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+button{font-family:inherit}
+.btn{display:block;width:100%;margin:10px 0 0;padding:15px;font-size:18px;font-weight:800;border:0;border-radius:14px;background:var(--indigo);color:var(--btnink);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.qt{font-size:20px;line-height:1.45;font-weight:700;margin:0 0 12px;white-space:pre-line}
+.tag{font-size:12px;font-weight:700;opacity:.65;text-transform:uppercase;margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;line-height:1.4;cursor:pointer}
+.opt.sel{border-color:var(--indigo);background:rgba(128,128,128,.14)}
+.opt.ok{border-color:var(--teal);background:rgba(42,157,143,.18)}
+.opt.no{border-color:var(--coral);background:rgba(255,107,74,.18)}
+input[type=text]{width:100%;box-sizing:border-box;padding:14px;font-size:20px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.pic{padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:20px;line-height:1.3}.opts svg,.pics svg{max-width:100%;height:auto}
+.pass{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.6;white-space:pre-line}.pass h4{margin:0 0 6px;color:var(--indigo)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;font-size:.95em;margin:0 2px}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}.fr>span:last-child{padding:0 3px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;line-height:1.5}.fb.ok{background:rgba(42,157,143,.18)}.fb.no{background:rgba(255,107,74,.18)}
+.dots{display:flex;justify-content:center;gap:12px;font-size:30px;margin-bottom:10px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px}.who button{margin:0;color:#fff}
+.bag{display:block;margin:6px auto 12px;padding:0;border:0;background:none;cursor:pointer;width:150px}
+.pk{display:block;position:relative;width:150px;height:210px}
+.pk i{position:absolute;left:0;right:0;font-style:normal;background:linear-gradient(135deg,#6a3fd1,#2f8fde 50%,#27c3a8)}
+.pk .tp{top:0;height:40px;clip-path:polygon(0 25%,10% 0,20% 25%,30% 0,40% 25%,50% 0,60% 25%,70% 0,80% 25%,90% 0,100% 25%,100% 100%,0 100%);border-bottom:3px dashed #fff;box-sizing:border-box}
+.pk .bd{top:40px;bottom:0;clip-path:polygon(0 0,100% 0,100% 94%,90% 100%,80% 94%,70% 100%,60% 94%,50% 100%,40% 94%,30% 100%,20% 94%,10% 100%,0 94%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;line-height:1.2}
+.pk .bd b{font-size:70px;color:#FFE27A;line-height:1.1}
+.bag.go .pk{animation:shake .5s ease-in-out}
+.bag.go .tp{animation:tear .45s ease-in .45s forwards}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes tear{to{transform:translate(60px,-50px) rotate(30deg);opacity:0}}
+.reveal{text-align:center;border-width:6px;animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.reveal .face{font-size:110px;line-height:1.25}.reveal h2{margin:6px 0;font-size:28px}
+.pill{display:inline-block;padding:4px 14px;border-radius:99px;color:#fff;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:8px 0 18px}
+.cell{border:3px solid var(--line);border-radius:14px;background:var(--card);text-align:center;padding:8px 4px;font-size:12px;font-weight:700;position:relative}
+.cell .face{font-size:40px;display:block}.cell.locked{opacity:.45}.cell em{position:absolute;top:3px;right:6px;font-style:normal;font-size:11px}
+@media (prefers-reduced-motion: reduce){.bag.go .pk,.bag.go .tp,.reveal{animation:none}}
+</style>
+<script src="../mpe-theme.js"></script></head>
+<body><div class="w">
+<div class="top"><a class="back" href="../">← Games home</a><span id="nav"></span></div>
+<h1>🎴 Mystery Bag Mania</h1>
+<p class="sub" id="sub">Answer 2 questions, open a pack!</p>
+<main id="app"></main>
+</div>
+<script>
+/* Mystery Bag Mania: Levin's idea.
+   Questions are READ from the existing MPE tests; nothing is written back to them or to the score sheet.
+   Each player's collection is saved in this browser only. */
+var PLAYERS={Levin:{c:'#2F6FDE',set:'g5'},Winston:{c:'#17803B',set:'g3'},Evelyn:{c:'#D13C87',set:'g3'},Haylen:{c:'#7B3FC4',set:'k'},Elaine:{c:'#8A5A00'},Kevin:{c:'#5B6570'}};
+var SETS={
+ g5:{label:"Levin's questions (5th grade)",grades:[5],spell:'levin-spelling',words:true},
+ g3:{label:"Twins' questions (3rd and 4th grade)",grades:[3,4],spell:'twins-spelling',words:true},
+ k:{label:"Haylen's questions (Kindergarten)",grades:['k'],spell:'haylen-spelling',words:false,read:true}};
+var RAR=[
+ {n:'Common',p:30,c:'#7A8294',list:'🐹 Pip the Hamster|🦆 Waddles the Duck|🧑‍🍳 Baker Ben|🤖 Beep Bot|🍞 Toaster Tom|🐌 Slowpoke Snail|🐞 Dotty Ladybug|🧢 Paperboy Pete|🧹 Dusty Bot|🐟 Goldie Fish|🐝 Buzzy Bee|🐰 Hoppy Bunny|🎣 Fisher Fred|⚙️ Gear Bot|🪁 Kite Kid Kim'},
+ {n:'Uncommon',p:25,c:'#1E9E4A',list:'🐸 Zippy Frog|🦝 Sneaky Raccoon|🛹 Skater Sam|👩‍🍳 Chef Rosa|📬 Mail Drone|🎨 Painter Poppy|🐧 Penguin Pal|⚽ Soccer Zoe|⏰ Clock Bot|🦔 Spike the Hedgehog'},
+ {n:'Rare',p:18,c:'#2F6FDE',list:'🦊 Frost Fox|🐙 Bubble Octopus|🧭 Explorer Maya|🏴‍☠️ Pirate Finn|🐶 Bolt the Robot Dog|🤿 Scuba Bot|🦉 Wise Owl|🕵️ Detective Max|🧲 Magnet Bot|🐬 Splash Dolphin'},
+ {n:'Super Rare',p:13,c:'#7B3FC4',list:'🐼 Ninja Panda|🐢 Crystal Turtle|🧙 Wizard Leo|🏹 Archer Ivy|⚔️ Laser Knight|🐺 Moon Wolf'},
+ {n:'Legendary',p:10,c:'#C99400',list:'🐯 Thunder Tiger|🦅 Storm Eagle|🚀 Captain Nova|🐉 Dragon Rider Kai|🦾 Mega Mech|🛡️ Sir Blaze'},
+ {n:'Mythic',p:4,c:'#D62839',list:'🔥 Phoenix King|🐋 Galaxy Whale|👑 Star Queen Luna|⏳ Time Traveler Zed|🐲 Mecha Dragon'}];
+RAR.forEach(function(r){r.chars=r.list.split('|').map(function(s){var i=s.indexOf(' ');return{face:s.slice(0,i),name:s.slice(i+1)}})});
+var TOTAL=RAR.reduce(function(a,r){return a+r.chars.length},0);
+
+var $=function(id){return document.getElementById(id)},app=$('app'),qs=new URLSearchParams(location.search);
+var player=qs.get('p'),setId=qs.get('s'),S=null,pools=[],used={};
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function plain(h){var d=document.createElement('div');d.innerHTML=String(h).replace(/<br\s*\/?>|<\/(p|h4|div|tr)>/g,'. ');return d.textContent}
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=.85;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+
+function load(){S={got:{},right:0,opened:0};try{var v=JSON.parse(localStorage.getItem('mbm_'+player));if(v&&v.got)S=v}catch(e){}}
+function save(){try{localStorage.setItem('mbm_'+player,JSON.stringify(S))}catch(e){}}
+function found(){return Object.keys(S.got).length}
+
+/* ---------- loading questions from the existing MPE pages (read only) ---------- */
+function script(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error(src))};document.head.appendChild(s)})}
+var MPE='https://kevintam37.github.io/mpe/'; /* the study tests stay in the MPE site */
+function gradeFiles(g){
+ if(g===5)return['core','math','math2','ela','science'].map(function(f){return MPE+'njsla/njsla5/'+f+'.js'});
+ var sh=['core','lib','svg'].concat(g==='k'?['kids']:[]).map(function(f){return MPE+'njsla/njsla-shared/'+f+'.js'});
+ var dir=MPE+'njsla/'+(g==='k'?'kindergarten':'njsla'+g)+'/';
+ return sh.concat((g==='k'?['math','ela','science','social']:['math','ela','science']).map(function(f){return dir+f+'.js'}));
+}
+/* Each grade runs in its own hidden frame so that grades do not collide with each other. */
+function gradePool(g){
+ var f=document.createElement('iframe');f.style.display='none';f.setAttribute('aria-hidden','true');document.body.appendChild(f);
+ var d=f.contentDocument;d.open();d.write('<!DOCTYPE html><base href="'+location.href.split('?')[0]+'"><body>'+gradeFiles(g).map(function(s){return'<script src="'+s+'"><\/script>'}).join('')+'<script>window.NJX={NJ:NJ,makeRng:makeRng}<\/script>');d.close();
+ return new Promise(function(ok,no){var n=0;(function wait(){var x=f.contentWindow.NJX;if(x)return ok(x);if(++n>200)return no(new Error('grade '+g));setTimeout(wait,100)})()}).then(function(x){
+  var topics=x.NJ.topics.filter(function(t){return t.id.indexOf('write')<0}),subj={};
+  topics.forEach(function(t){(subj[t.subj]=subj[t.subj]||[]).push(t)});
+  var names={};x.NJ.subjects.forEach(function(s){names[s.id]=s.name});
+  return Object.keys(subj).map(function(id){return{name:(g==='k'?'Kindergarten':'Grade '+g)+' · '+names[id],next:function(){
+   for(var i=0;i<8;i++){try{var t=pick(subj[id]),R=x.makeRng(Math.floor(Math.random()*4e9)),l=t.gen(R,t.n||8).filter(function(q){return q&&q.t!=='self'});if(l.length)return pick(l)}catch(e){}}
+   return null}}});
+ });
+}
+function spellPool(dir){
+ return fetch(MPE+dir+'/index.html').then(function(r){if(!r.ok)throw new Error(dir);return r.text()}).then(function(t){
+  var a=t.indexOf('function W('),b=t.indexOf('var WORDS=[]');if(a<0||b<0)throw new Error(dir);
+  var tests=new Function(t.slice(a,b)+';return TESTS')(),words=[];
+  tests.forEach(function(x){(x.words||[]).forEach(function(w){words.push(w)})});
+  if(!words.length)throw new Error(dir);
+  /* newest list comes first in the file, so favor it half of the time */
+  var newest=tests[0].words||words;
+  return[{name:'Spelling words',next:function(){var o=pick(Math.random()<.5&&newest.length?newest:words);return{t:'spell',q:'Listen, then spell the word.',word:o.w,sent:o.x||'',def:o.d||'',acc:[o.w].concat(o.alt||[])}}}];
+ });
+}
+function wordPool(){
+ var files=['wp100-addsub','wp100-reallife2'];
+ return Promise.all(files.map(function(dir){return fetch(MPE+dir+'/data.js').then(function(r){return r.text()}).then(function(t){
+  var data=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),out=[];
+  data.sections.forEach(function(s){s.tests.forEach(function(x){x.parts.forEach(function(p){p.q.forEach(function(q){
+   /* only questions with one clear number as the answer */
+   var m=q.xt&&q.fx&&String(q.fx).match(/^\$?(\d[\d,]*(?:\.\d+)?)(\s+[a-z ]+)?$/i);
+   if(m)out.push({t:'txt',q:q.xt,acc:[m[1]],num:true,exp:q.x||'',unit:String(q.fx)})})})})});
+  return out})})).then(function(l){var all=[].concat.apply([],l);if(!all.length)throw new Error('word problems');
+  return[{name:'Word problems',next:function(){return pick(all)}}]});
+}
+function loadPools(){
+ var c=SETS[setId],jobs=c.grades.map(gradePool).concat([spellPool(c.spell)]).concat(c.words?[wordPool()]:[]);
+ return Promise.all(jobs.map(function(j){return j.catch(function(e){console.warn('skipped',e&&e.message);return[]})})).then(function(l){pools=[].concat.apply([],l)});
+}
+function nextQ(){
+ for(var i=0;i<30;i++){var p=pick(pools),q=p.next();if(!q)continue;var k=q.q+'|'+(q.word||'')+'|'+(q.pics||'')+'|'+(q.opts||[]).join()+'|'+(q.pass||'').slice(0,40);if(used[k]&&i<25)continue;used[k]=1;q.from=p.name;return q}
+ return null;
+}
+
+/* ---------- screens ---------- */
+function nav(){$('nav').innerHTML=player?'<button class="link" id="bk">📖 My collection ('+found()+'/'+TOTAL+')</button> &nbsp; <button class="link" id="sw">Switch player</button>':'';
+ if(!player)return;$('bk').onclick=book;$('sw').onclick=home}
+function whoScreen(){
+ app.innerHTML='<div class="card"><div class="qt" style="text-align:center">Who is playing?</div><div class="who">'+Object.keys(PLAYERS).map(function(k){return'<button class="btn" data-p="'+k+'" style="background:'+PLAYERS[k].c+'">'+k+'</button>'}).join('')+'</div></div>';
+ app.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var k=b.dataset.p;if(PLAYERS[k].set)go(k,PLAYERS[k].set);else setScreen(k)}});
+}
+function setScreen(k){
+ app.innerHTML='<div class="card"><div class="qt" style="text-align:center">'+k+', whose questions?</div>'+Object.keys(SETS).map(function(s){return'<button class="btn" data-s="'+s+'">'+esc(SETS[s].label)+'</button>'}).join('')+'</div>';
+ app.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){go(k,b.dataset.s)}});
+}
+function go(p,s){player=p;setId=s;start()}
+function start(){
+ load();pools=[];used={};$('sub').textContent=player+' · answer 2 questions, open a pack!';nav();
+ app.innerHTML='<div class="card" style="text-align:center">Getting your pack ready…</div>';
+ var me=player;loadPools().then(function(){if(player===me)ask()});
+}
+function home(){hush();player=null;setId=null;$('sub').textContent='Answer 2 questions, open a pack!';nav();whoScreen()}
+function dots(){return'<div class="dots" aria-label="'+S.right+' of 2 correct">'+[0,1].map(function(i){return i<S.right?'⭐':'☆'}).join('')+'</div>'}
+function ask(){
+ hush();nav();
+ if(S.right>=2)return bagScreen();
+ var q=nextQ();
+ if(!q){app.innerHTML='<div class="card">Could not load questions. Check the internet and try again.<button class="btn" onclick="location.reload()">Try again</button></div>';return}
+ var read=SETS[setId].read||q.t==='spell'||!!q.say;
+ var h=dots()+'<div class="card"><div class="tag">'+esc(q.from)+'</div>'+(q.pass?'<div class="pass">'+q.pass+'</div>':'')+'<div class="qt">'+(q.t==='txt'&&q.from==='Word problems'?esc(q.q):q.q)+'</div>'+(q.pics||'');
+ if(read)h+='<button class="btn alt" id="hear" style="margin:0 0 12px">🔊 '+(q.t==='spell'?'Hear the word':'Read it to me')+'</button>';
+ if(q.t==='mc'||q.t==='multi'){h+=(q.t==='multi'?'<p>Pick ALL the right answers.</p>':'')+'<div class="opts">'+q.opts.map(function(o,j){return'<button class="opt" data-j="'+j+'"><b>'+'ABCDEFGH'[j]+'</b><span>'+o+'</span></button>'}).join('')+'</div>'}
+ else{if(q.t==='spell'){var blank=q.sent.replace(new RegExp(q.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*','ig'),'_____');h+='<p><b>Meaning:</b> '+esc(q.def)+'<br><b>Sentence:</b> '+esc(blank)+'</p>'}
+  h+='<input type="text" id="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="'+(q.num?'decimal':'text')+'" placeholder="Type your answer">'}
+ h+='<div id="fb"></div><button class="btn" id="chk">Check answer</button></div>';
+ app.innerHTML=h;
+ var sel=[],opts=app.querySelectorAll('.opt'),done=false;
+ opts.forEach(function(b){b.onclick=function(){if(done)return;var j=+b.dataset.j;if(q.t==='mc'){sel=[j]}else{var i=sel.indexOf(j);if(i<0)sel.push(j);else sel.splice(i,1)}opts.forEach(function(o){o.classList.toggle('sel',sel.indexOf(+o.dataset.j)>=0)})}});
+ var text=q.say?q.say:q.t==='spell'?q.word+'. '+q.sent+' '+q.word+'.':[q.pass?plain(q.pass):'',plain(q.q),q.opts?q.opts.map(function(o,j){return'ABCDEFGH'[j]+'. '+plain(o)}).join('. '):''].join('. ');
+ if(read){$('hear').onclick=function(){say(text)};say(text)}
+ if($('in'))$('in').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('chk').click()}};
+ $('chk').onclick=function(){
+  if(done)return ask();
+  var ok;
+  if(q.t==='mc'||q.t==='multi'){if(!sel.length)return;var want=q.t==='mc'?[q.a]:q.a;ok=sel.length===want.length&&want.every(function(j){return sel.indexOf(j)>=0});
+   opts.forEach(function(o){var j=+o.dataset.j;o.classList.remove('sel');if(want.indexOf(j)>=0)o.classList.add('ok');else if(sel.indexOf(j)>=0)o.classList.add('no')})}
+  else{var v=$('in').value;if(!v.trim())return;ok=check(q,v);$('in').disabled=true}
+  done=true;hush();
+  if(ok){S.right++;save()}
+  var ans=q.t==='spell'?q.word:q.t==='txt'?(q.unit||q.acc[0]):'';
+  $('fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'✅ Correct!':'❌ Not quite.'+(ans?' The answer is '+esc(ans)+'.':' The right answer is marked in green.'))+'</b>'+(q.exp?'<br>'+q.exp:'')+'</div>';
+  app.querySelector('.dots').outerHTML=dots();
+  $('chk').textContent=S.right>=2?'🎴 Open your Mystery Pack!':'Next question';
+ };
+}
+function norm(s){s=String(s).trim().toLowerCase().replace(/[,$]/g,'').replace(/’/g,"'").replace(/\s*\/\s*/g,'/').replace(/\s+/g,' ');if(/^[\d.\-]/.test(s))s=s.replace(/[\s a-z²³.]+$/,'');return s}
+function check(q,v){var n=norm(v);return q.acc.some(function(a){var m=norm(a);return m===n||(q.num&&/^-?\d*\.?\d+$/.test(n)&&Math.abs(parseFloat(n)-parseFloat(m))<1e-9)})}
+function roll(){var x=Math.random()*100,s=0;for(var i=0;i<RAR.length;i++){s+=RAR[i].p;if(x<s)return RAR[i]}return RAR[0]}
+function bagScreen(){
+ app.innerHTML=dots()+'<div class="card" style="text-align:center"><div class="qt">You earned a Mystery Pack!</div><button class="bag" id="bag" aria-label="Open the pack"><span class="pk"><i class="tp"></i><i class="bd"><b>?</b>MYSTERY<br>PACK</i></span></button><div>Tap the pack to rip it open</div></div>';
+ $('bag').onclick=function(){
+  if(S.right<2)return;
+  var r=roll(),c=pick(r.chars),isNew=!S.got[c.name];
+  /* save first, so leaving the page cannot re-roll the bag */
+  S.got[c.name]=(S.got[c.name]||0)+1;S.right=0;S.opened++;save();
+  var b=$('bag');b.disabled=true;b.classList.add('go');
+  setTimeout(function(){
+   app.innerHTML='<div class="card reveal" style="border-color:'+r.c+'"><div class="face">'+c.face+'</div><span class="pill" style="background:'+r.c+'">'+r.n+'</span><h2>'+esc(c.name)+'</h2><p>'+(isNew?'✨ NEW! ':'You have '+S.got[c.name]+' of these now. ')+found()+' of '+TOTAL+' found.</p><button class="btn" id="more">Earn another pack</button><button class="btn alt" id="see">📖 See my collection</button></div>';
+   $('more').onclick=ask;$('see').onclick=book;nav();
+  },950);
+ };
+}
+function book(){
+ hush();nav();
+ app.innerHTML='<div class="card" style="text-align:center"><b>'+esc(player)+"'s collection: "+found()+' of '+TOTAL+'</b><br>Packs opened: '+S.opened+'<button class="btn" id="play">▶ Play</button></div>'+RAR.map(function(r){
+  var n=r.chars.filter(function(c){return S.got[c.name]}).length;
+  return'<span class="pill" style="background:'+r.c+'">'+r.n+' '+n+'/'+r.chars.length+'</span> <small>'+r.p+'% chance</small><div class="grid">'+r.chars.map(function(c){var k=S.got[c.name];return k?'<div class="cell" style="border-color:'+r.c+'"><span class="face">'+c.face+'</span>'+esc(c.name)+(k>1?'<em>×'+k+'</em>':'')+'</div>':'<div class="cell locked"><span class="face">❓</span>???</div>'}).join('')+'</div>'}).join('');
+ $('play').onclick=ask;
+}
+
+if(PLAYERS[player]&&SETS[setId])start();else home();
+</script>
+</body></html>

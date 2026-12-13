@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skee Ball</title>
+<style>:root{--bg:#FBF7EC;--ink:#26304A;--card:#fff;--line:#E4DCC9;--indigo:#2B3A67}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}}
+:root[data-theme="dark"]{--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
+.w{max-width:380px;margin:0 auto;padding:10px}h1{margin:4px 0;font-size:26px;color:var(--indigo)}#home{color:var(--ink);font-weight:700}
+button{font:inherit;font-weight:800;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+#names button{margin:3px}#names button.on{background:#F4C95D;border-color:#F4C95D;color:#26304A}
+#hud{display:flex;justify-content:space-between;font-weight:800;margin:6px 4px}
+canvas{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:16px;touch-action:manipulation}
+#go{display:block;width:100%;margin-top:8px;padding:14px;font-size:22px;background:#E8457C;border-color:#E8457C;color:#fff}#go:disabled{opacity:.5}
+#msg{font-weight:800;margin:8px 0;min-height:22px}[hidden]{display:none!important}</style>
+<script src="../mpe-theme.js"></script></head><body><div class="w"><a id="home" href="../">← Games home</a><h1>🎳 Skee Ball</h1>
+<div id="ask">Who is playing?</div><div id="names"></div><button id="sw" hidden>Switch player</button>
+<div id="game" hidden><div id="hud"><span id="score"></span><span id="balls"></span><span id="best"></span></div>
+<canvas id="c" width="360" height="450" aria-label="Skee ball lane with holes worth 100, 50, 40, 30, 20 and 10"></canvas>
+<button id="go">AIM</button><div id="msg" aria-live="polite"></div></div></div>
+<script>
+var PLAYERS=['Levin','Winston','Evelyn','Haylen','Elaine','Kevin'],BALLS=9,MEM={};
+/* holes: points, x, y, size, color */
+var HOLES=[[100,54,52,22,'#D62839'],[100,306,52,22,'#D62839'],[50,180,50,23,'#C99400'],[40,180,108,25,'#7B3FC4'],[30,180,168,27,'#2F6FDE'],[20,180,230,29,'#1E9E4A']];
+var $=function(i){return document.getElementById(i)},g=$('c').getContext('2d');
+var P=null,score=0,left=BALLS,state='aim',t=0,aim=0,pow=0,roll=null,hi=0,pop=null;
+function load(p){try{var v=localStorage.getItem('skeeball_'+p);if(v!==null)return +v||0}catch(e){}return MEM[p]||0}
+function save(){MEM[P]=hi;try{localStorage.setItem('skeeball_'+P,hi)}catch(e){}}
+function hud(){$('score').textContent='Score: '+score;$('balls').textContent='Balls: '+left;$('best').textContent='🏆 Best: '+hi}
+function start(){score=0;left=BALLS;state='aim';t=0;roll=pop=null;$('go').textContent='AIM';$('msg').textContent='Tap AIM when the arrow points where you want.';hud()}
+function choose(p){P=p;hi=load(p);$('game').hidden=false;$('ask').textContent=p+' is playing';$('names').hidden=true;$('sw').hidden=false;start()}
+PLAYERS.forEach(function(p){var b=document.createElement('button');b.id='p_'+p;b.textContent=p;b.onclick=function(){choose(p)};$('names').appendChild(b)});
+$('sw').onclick=function(){P=null;$('game').hidden=true;$('names').hidden=false;$('sw').hidden=true;$('ask').textContent='Who is playing?'};
+/* where a ball lands: aim is -1 (left) to 1 (right), power is 0 to 1 */
+function land(a,p){return[180+a*150,235-p*195]}
+function points(x,y){for(var i=0;i<HOLES.length;i++){var h=HOLES[i];if(Math.hypot(x-h[1],y-h[2])<=h[3])return{n:h[0],x:h[1],y:h[2]}}return{n:10,x:Math.max(30,Math.min(330,x)),y:288}}
+function press(){
+ if(!P)return;
+ if(state==='aim'){state='power';t=0;$('go').textContent='ROLL!';$('msg').textContent='Now tap ROLL to pick how hard.'}
+ else if(state==='power'){var L=land(aim,pow);state='roll';roll={k:0,x:L[0],y:L[1],hit:points(L[0],L[1])};$('go').disabled=true;$('msg').textContent='Rolling...'}
+ else if(state==='over')start()}
+$('go').onclick=press;$('c').onclick=press;
+function done(){
+ var h=roll.hit;score+=h.n;left--;pop={x:h.x,y:h.y,n:h.n,k:0};roll=null;$('go').disabled=false;
+ var say=h.n===100?'🎉 WOW! 100!':h.n>=40?'⭐ Great shot! '+h.n:'+'+h.n;
+ if(left){state='aim';t=0;$('go').textContent='AIM';$('msg').textContent=say}
+ else{state='over';var nb=score>hi;if(nb){hi=score;save()}$('go').textContent='PLAY AGAIN';$('msg').textContent=say+' · Game over: '+score+(nb?' 🏆 NEW BEST!':'')}
+ hud()}
+function step(dt){
+ if(state==='aim'){t+=dt;aim=Math.sin(t*2.2)}
+ else if(state==='power'){t+=dt;pow=.5-.5*Math.cos(t*2.8)}
+ else if(state==='roll'){roll.k+=dt/1.1;if(roll.k>=(roll.hit.n===10?1.7:1))done()}
+ if(pop){pop.k+=dt;if(pop.k>1)pop=null}}
+function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function text(s,x,y,size,c){g.fillStyle=c;g.font='900 '+size+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
+function ball(x,y,r){var gr=g.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#b9793a');circle(x,y,r,gr)}
+function draw(){
+ g.fillStyle='#2b1650';g.fillRect(0,0,360,450);
+ g.fillStyle='#8a5a30';g.fillRect(10,10,340,296);
+ HOLES.forEach(function(h){circle(h[1],h[2],h[3]+5,h[4]);circle(h[1],h[2],h[3],'#1c1030');text(h[0],h[1],h[2],h[0]>=100?17:19,'#fff')});
+ g.fillStyle='#1c1030';g.fillRect(18,276,324,24);text('10',50,288,17,'#fff');text('10',310,288,17,'#fff');
+ g.fillStyle='#d8a060';g.beginPath();g.moveTo(70,312);g.lineTo(290,312);g.lineTo(340,450);g.lineTo(20,450);g.fill();
+ g.strokeStyle='#a8743c';g.lineWidth=2;[-.5,0,.5].forEach(function(i){g.beginPath();g.moveTo(180+i*110,312);g.lineTo(180+i*160,450);g.stroke()});
+ g.fillStyle='#E8457C';g.fillRect(62,304,236,10);
+ if(state==='aim'||state==='power'){
+  var ex=180+aim*100,ey=330;g.strokeStyle='#26304A';g.lineWidth=5;g.setLineDash([9,7]);g.beginPath();g.moveTo(180,420);g.lineTo(ex,ey);g.stroke();g.setLineDash([]);circle(ex,ey,7,'#E8457C');
+  ball(180,424,18)}
+ if(state==='power'){g.fillStyle='#fff';g.fillRect(322,320,22,116);g.fillStyle=pow>.8?'#D62839':pow>.45?'#C99400':'#1E9E4A';g.fillRect(325,433-110*pow,16,110*pow);text('POWER',320,444,11,'#fff')}
+ if(roll){var k=Math.min(1,roll.k),x,y,r;
+  if(k<.45){var a=k/.45;x=180+(roll.x-180)*.4*a;y=424+(308-424)*a;r=18-6*a}
+  else{var b=(k-.45)/.55;x=180+(roll.x-180)*(.4+.6*b);y=308+(roll.y-308)*b;r=12+Math.sin(b*Math.PI)*9;
+   if(roll.hit.n>10&&b>.85){var m=(b-.85)/.15;x+=(roll.hit.x-x)*m;y+=(roll.hit.y-y)*m;r*=1-.4*m}}
+  /* a miss reaches the board, then rolls back down into the 10 slot */
+  if(roll.k>1){var d=Math.min(1,(roll.k-1)/.7);x=roll.x+(roll.hit.x-roll.x)*d;y=roll.y+(roll.hit.y-roll.y)*d*d;r=12}
+  ball(x,y,r)}
+ if(pop){g.globalAlpha=1-pop.k;text('+'+pop.n,pop.x,pop.y-30*pop.k,pop.n>=100?40:30,'#FFE45C');
+  for(var i=0;i<(pop.n>=40?12:5);i++){var an=i*2.4;text('✨',pop.x+Math.cos(an)*70*pop.k,pop.y+Math.sin(an)*70*pop.k,16,'#fff')}g.globalAlpha=1}}
+var last=0;function loop(ts){var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(P){step(dt);draw()}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>

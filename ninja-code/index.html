@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ninja Code</title>
+<style>
+:root{--bg:#FBF7EC;--ink:#26304A;--card:#fff;--line:#E4DCC9;--indigo:#2B3A67;--btnink:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D;--btnink:#1D2233}}
+:root[data-theme="dark"]{--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D;--btnink:#1D2233}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.w{max-width:520px;margin:0 auto;padding:52px 14px 30px}
+a{color:var(--ink);font-size:14px}
+h1{color:var(--indigo);margin:6px 0;font-size:30px}
+#lv{font-weight:800;font-size:18px;margin:4px 0 10px}
+#board{display:grid;gap:5px;margin:0 auto 12px;max-width:420px}
+.c{aspect-ratio:1;min-width:0;overflow:hidden;background:var(--card);border:2px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:min(7.5vw,40px)}
+#msg{min-height:26px;font-size:19px;font-weight:800;margin:6px 0}
+#code{min-height:46px;border:3px dashed var(--line);border-radius:12px;padding:6px;font-size:28px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:10px}
+#code span.on{background:#F4C95D;border-radius:8px}
+button{font-family:inherit;font-weight:800;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:30px;padding:12px 0}
+button:disabled{opacity:.4;cursor:default}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.row.b{grid-template-columns:1fr 1fr 2fr}.row.b button{font-size:18px}
+#go{background:#1E9E4A;color:#fff;border-color:#1E9E4A;font-size:24px}
+</style>
+<script src="../mpe-theme.js"></script></head>
+<body><div class="w">
+<a id="home" href="../">← Games home</a>
+<h1>🥷 Ninja Code</h1>
+<div id="coins" style="font-size:22px;font-weight:800"></div>
+<button id="pk" style="font-size:18px;padding:10px 18px;margin:6px 0">🎁 Open a pack (200 coins)</button>
+<div id="got" role="status" style="font-size:20px;font-weight:800"></div>
+<button id="bpk" aria-expanded="false" style="font-size:18px;padding:10px 18px;margin:6px 4px">🎒 Backpack</button>
+<div id="mine" style="display:none;grid-template-columns:repeat(4,minmax(0,1fr));overflow-wrap:anywhere;gap:8px;margin:6px 0" aria-label="Your ninja buddies"></div>
+<button id="lvbtn" aria-expanded="false" style="font-size:18px;padding:10px 18px;margin:6px 0">🔢 Levels</button>
+<div id="lvs" style="display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0"></div>
+<div id="lv"></div>
+<div id="board"></div>
+<div id="msg" role="status"></div>
+<div id="code" aria-label="Your moves"></div>
+<div class="row"><button data-m="L" aria-label="Left">⬅️</button><button data-m="U" aria-label="Up">⬆️</button><button data-m="D" aria-label="Down">⬇️</button><button data-m="R" aria-label="Right">➡️</button></div>
+<div class="row b"><button id="undo">⌫ Undo</button><button id="clear">Clear</button><button id="go">▶ GO</button></div>
+</div>
+<script>
+/* N = ninja start, * = star, # = rock, . = empty. Winston's idea; progress is saved in this browser only. */
+var LEVELS=[
+ ['N..*'],
+ ['N..','...','..*'],
+ ['N.#.','....','#..*'],
+ ['N#...','.#.#.','...#*'],
+ ['N.*.','.##.','...*'],
+ ['*..#.','.#...','N#.#*'],
+ ['N...#','###..','*....','.####','....*'],
+ ['*.#.*','..#..','..N..','.###.','*....'],
+ ['N..#..','.#...#','.#.#..','...#.*'],
+ ['*...N','.###.','.#*..','.###.','....*'],
+ ['N.#...','..#.#.','#...#.','..#...','.##.#.','*...#*'],
+ ['..*..','.#.#.','*.N.*','.#.#.','..*..'],
+ ['N....#','####..','*...#.','.##...','.#..#.','...#*.'],
+ ['*.#..*','..#.#.','....#.','##N...','....##','*.#...'],
+ ['N.....','#####.','*.....','.#####','.....*','####..'],
+ ['*.....*','.#.#.#.','.......','.#.N.#.','.......','.#.#.#.','...*...']];
+/* Levels 17-500 are built by the game: always the same ones, each solvable in 30 moves or fewer,
+   sorted so that they get harder. */
+function moves(g,n){var start,stars=[];g.forEach(function(c,i){if(c==='N')start=i;if(c==='*')stars.push(i)});
+ var all=(1<<stars.length)-1,q=[[start,0,0]],seen={};seen[start+',0']=1;
+ for(var h=0;h<q.length;h++){var p=q[h][0],got=q[h][1],d=q[h][2];if(got===all)return d;
+  [p>=n?p-n:-1,p+n<n*n?p+n:-1,p%n?p-1:-1,p%n<n-1?p+1:-1].forEach(function(t){if(t<0||g[t]==='#')return;var k=stars.indexOf(t),m=k<0?got:got|1<<k;if(!seen[t+','+m]){seen[t+','+m]=1;q.push([t,m,d+1])}})}
+ return -1}
+(function(){
+ var a=2026,R=function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ var made=[],used={},need=500-LEVELS.length;
+ while(made.length<need){
+  var n=made.length<200?5:6,count=made.length<100?2:3,g=[],j;
+  for(j=0;j<n*n;j++)g.push(R()<.28?'#':'.');
+  var spots=[];while(spots.length<count+1){j=Math.floor(R()*n*n);if(spots.indexOf(j)<0)spots.push(j)}
+  spots.forEach(function(v,k){g[v]=k?'*':'N'});
+  var d=moves(g,n),key=g.join('');
+  if(d<6||d>30||used[key])continue;
+  used[key]=1;var rows=[];for(j=0;j<n;j++)rows.push(key.slice(j*n,j*n+n));made.push({d:d,rows:rows,i:made.length})}
+ made.sort(function(x,y){return x.d-y.d||x.i-y.i}).forEach(function(l){LEVELS.push(l.rows)});
+})();
+var DIR={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]},ARW={U:'⬆️',D:'⬇️',L:'⬅️',R:'➡️'};
+var $=function(i){return document.getElementById(i)},level=0,code=[],pos,stars,busy=false,won=false,run=0;
+try{level=Math.min(+localStorage.getItem('ninja_level')||0,LEVELS.length-1)}catch(e){}
+var coins=0;try{coins=+localStorage.getItem('ninja_coins')||0}catch(e){}
+function showCoins(){$('coins').textContent='🪙 '+coins+' coins'}
+function earn(){coins+=100;keep();showCoins()}
+/* Packs use game coins only; no real money. */
+var RAR=[
+ ['Common','#7A8294',43,'🐸 Frog|🐱 Cat|🐶 Puppy|🐰 Bunny|🐝 Bee|🐢 Turtle'],
+ ['Uncommon','#1E9E4A',22,'🦊 Fox|🦉 Owl|🐧 Penguin|🐨 Koala|🐵 Monkey'],
+ ['Rare','#2F6FDE',16,'🐼 Panda|🐺 Wolf|🐻 Bear|🐙 Octopus'],
+ ['Super Rare','#7B3FC4',11,'🐯 Tiger|🦅 Eagle|🦈 Shark|🦇 Bat'],
+ ['Legendary','#C99400',5,'🦁 Lion|🐘 Elephant|🦖 T-Rex'],
+ ['Mythic','#D62839',3,'🐉 Dragon|🦄 Unicorn']];
+var PALS=[];RAR.forEach(function(r){r[3].split('|').forEach(function(x){var i=x.indexOf(' ');PALS.push([x.slice(0,i),x.slice(i+1),r])})});
+/* Fill up to 1,000 buddies: each rarity has its own words, joined with 30 animals. */
+(function(){
+ var KIND='🐸 Frog|🐱 Cat|🐶 Puppy|🐰 Bunny|🐝 Bee|🐢 Turtle|🦊 Fox|🦉 Owl|🐧 Penguin|🐨 Koala|🐵 Monkey|🐼 Panda|🐺 Wolf|🐻 Bear|🐙 Octopus|🐯 Tiger|🦅 Eagle|🦈 Shark|🦇 Bat|🦁 Lion|🐘 Elephant|🦖 T-Rex|🐉 Dragon|🦄 Unicorn|🐹 Hamster|🦆 Duck|🦝 Raccoon|🐬 Dolphin|🦔 Hedgehog|🦦 Otter'.split('|');
+ var WORDS=[['Sleepy','Happy','Tiny','Silly','Bouncy','Fuzzy','Giggly','Lazy','Messy','Puffy'],['Speedy','Sneaky','Brave','Clever','Jolly','Dizzy','Lucky','Zippy'],['Frost','Bubble','Rocket','Jungle','Ocean','Desert','Snowy'],['Crystal','Laser','Pirate','Wizard'],['Golden','Thunder','Phoenix'],['Galaxy','Cosmic']];
+ var SIZE=[300,240,200,120,90,50];
+ RAR.forEach(function(r,i){var have=PALS.filter(function(p){return p[2]===r}).length;
+  for(var n=0;have<SIZE[i];n++,have++){var k=KIND[n%30],sp=k.indexOf(' ');PALS.push([k.slice(0,sp),WORDS[i][Math.floor(n/30)]+' '+k.slice(sp+1),r])}});
+})();
+var mine={};
+try{mine=JSON.parse(localStorage.getItem('ninja_pals'))||{}}catch(e){}
+function keep(){try{localStorage.setItem('ninja_coins',coins);localStorage.setItem('ninja_pals',JSON.stringify(mine))}catch(e){}}
+function showMine(){var n=PALS.filter(function(p){return mine[p[1]]}).length;
+ $('bpk').textContent='🎒 Backpack ('+n+' of '+PALS.length+')';
+ $('mine').innerHTML=RAR.map(function(r){return'<div style="grid-column:1/-1;text-align:left;font-weight:800;color:'+r[1]+'">● '+r[0]+'</div>'+PALS.filter(function(p){return p[2]===r}).map(function(p){var has=mine[p[1]];
+  return'<div style="border:3px solid '+(has?r[1]:'var(--line)')+';border-radius:12px;background:var(--card);padding:6px 2px;font-size:13px;font-weight:700"><div style="font-size:32px'+(has?'':';opacity:.45')+'">'+(has?p[0]:'❓')+'</div>'+(has?p[1]:'???')+'</div>'}).join('')}).join('')}
+$('bpk').onclick=function(){var open=$('mine').style.display==='none';$('mine').style.display=open?'grid':'none';$('bpk').setAttribute('aria-expanded',open)};
+$('pk').onclick=function(){
+ if(coins<200){$('got').textContent='You need '+(200-coins)+' more coins!';return}
+ var left=PALS.filter(function(p){return!mine[p[1]]});
+ if(!left.length){$('got').textContent='🏆 You have every buddy!';return}
+ /* pick a rarity first (only ones with buddies still missing), then a buddy in it */
+ var open=RAR.filter(function(r){return left.some(function(q){return q[2]===r})}),x=Math.random()*open.reduce(function(t,r){return t+r[2]},0),r=open[open.length-1];
+ for(var i=0;i<open.length;i++){x-=open[i][2];if(x<0){r=open[i];break}}
+ var group=left.filter(function(q){return q[2]===r}),p=group[Math.floor(Math.random()*group.length)];coins-=200;mine[p[1]]=1;keep();showCoins();showMine();
+ $('got').innerHTML='You got '+p[0]+' Ninja '+p[1]+'! <span style="background:'+r[1]+';color:#fff;border-radius:99px;padding:2px 10px">'+r[0]+'</span>'};
+function reset(){run++;busy=false;won=false;var m=LEVELS[level];stars={};m.forEach(function(r,y){r.split('').forEach(function(c,x){if(c==='N')pos=[y,x];if(c==='*')stars[y+','+x]=1})});draw()}
+function draw(){var m=LEVELS[level],b=$('board');b.style.gridTemplateColumns='repeat('+m[0].length+',minmax(0,1fr))';
+ b.innerHTML=m.map(function(r,y){return r.split('').map(function(c,x){return'<div class="c">'+(pos[0]===y&&pos[1]===x?'🥷':c==='#'?'🪨':stars[y+','+x]?'⭐':'')+'</div>'}).join('')}).join('');
+ $('lv').textContent='Level '+(level+1)+' of '+LEVELS.length}
+function paint(i){$('code').innerHTML=code.map(function(c,j){return'<span'+(j===i?' class="on"':'')+'>'+ARW[c]+'</span>'}).join('')}
+function lock(v){busy=v;document.querySelectorAll('button[data-m],#undo,#go').forEach(function(b){b.disabled=v})}
+function edit(f){if(busy||won)return;f();reset();$('msg').textContent='';paint()}
+document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){edit(function(){if(code.length<30)code.push(b.dataset.m)})}});
+$('undo').onclick=function(){edit(function(){code.pop()})};
+$('clear').onclick=function(){code=[];lock(false);reset();$('msg').textContent='';$('go').textContent='▶ GO';paint()};
+function stop(t){lock(false);$('msg').textContent=t}
+$('go').onclick=function(){
+ if(won){level=(level+1)%LEVELS.length;try{localStorage.setItem('ninja_level',level)}catch(e){}code=[];lock(false);$('go').textContent='▶ GO';$('msg').textContent='';reset();paint();return}
+ if(!code.length){$('msg').textContent='Press an arrow first!';return}
+ reset();var me=run,i=0,m=LEVELS[level];lock(true);$('msg').textContent='';
+ (function step(){
+  if(me!==run)return;
+  if(i>=code.length)return stop('Almost! Add more moves.');
+  var d=DIR[code[i]],y=pos[0]+d[0],x=pos[1]+d[1];paint(i);i++;
+  if(y<0||x<0||y>=m.length||x>=m[0].length)return stop('Oops, off the board! Try again.');
+  if(m[y][x]==='#')return stop('Bonk! A rock. Try again.');
+  pos=[y,x];delete stars[y+','+x];draw();
+  if(!Object.keys(stars).length){won=true;earn();stop(level===LEVELS.length-1?'🏆 All levels done! +100 coins':'🎉 You did it! +100 coins');$('go').disabled=false;$('go').textContent=level===LEVELS.length-1?'↻ Play again':'Next level ▶';document.querySelectorAll('button[data-m],#undo').forEach(function(b){b.disabled=true});return}
+  setTimeout(step,420)})();
+};
+var page=0,PER=20;
+function pickLevel(i){level=i;try{localStorage.setItem('ninja_level',i)}catch(e){}code=[];lock(false);$('go').textContent='▶ GO';reset();paint();$('msg').textContent='Get the ⭐!';openLevels(false)}
+function btn(text,label,wide,f){var b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',label);b.style.fontSize='20px';if(wide)b.style.gridColumn='span 2';b.onclick=f;$('lvs').appendChild(b);return b}
+function showPage(){
+ $('lvs').innerHTML='';
+ btn('◀ Back','Earlier levels',true,function(){page--;showPage()}).disabled=page===0;
+ btn('More ▶','Later levels',true,function(){page++;showPage()}).disabled=(page+1)*PER>=LEVELS.length;
+ for(var i=page*PER;i<Math.min((page+1)*PER,LEVELS.length);i++)(function(i){var b=btn(i+1,'Level '+(i+1),false,function(){pickLevel(i)});if(i===level){b.style.background='#F4C95D';b.style.color='#26304A'}})(i)}
+function openLevels(v){$('lvs').style.display=v?'grid':'none';$('lvbtn').setAttribute('aria-expanded',v);if(v){page=Math.floor(level/PER);showPage()}}
+$('lvbtn').onclick=function(){openLevels($('lvs').style.display==='none')};
+showCoins();showMine();reset();$('msg').textContent='Get the ⭐!';
+</script>
+</body></html>

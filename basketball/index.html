@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Basketball</title>
+<style>
+:root{--bg:#FBF7EC;--ink:#26304A;--card:#fff;--line:#E4DCC9;--indigo:#2B3A67}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}}
+:root[data-theme="dark"]{--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.w{max-width:420px;margin:0 auto;padding:52px 12px 30px}
+a{color:var(--ink);font-size:14px}h1{color:var(--indigo);margin:6px 0}
+button{font-family:inherit;font-weight:800;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-size:15px;cursor:pointer;touch-action:manipulation}
+button.on{background:#F4C95D;border-color:#F4C95D;color:#26304A}
+#who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}#who b{width:100%}
+#times{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}#times button{flex:1 0 30%;border-radius:12px;padding:6px 2px}#times small{display:block;font-weight:400;font-size:12px}#times button:disabled:not(.on){opacity:.4}
+#spots{display:flex;gap:6px;margin-top:6px}#spots button{flex:1;border-radius:12px;padding:8px 2px}#spots small{display:block;font-weight:400;font-size:12px}
+#hoops{display:flex;gap:6px;margin-top:6px}#hoops button{flex:1;border-radius:12px;padding:8px 2px}#hoops small{display:block;font-weight:400;font-size:12px}
+#bar{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin:8px 2px}
+canvas{width:100%;height:auto;display:block;border-radius:16px;border:3px solid var(--line);touch-action:manipulation;cursor:pointer}
+#ctl{display:flex;gap:8px;margin-top:10px}#lf,#rt{font-size:30px;width:76px;border-radius:16px;user-select:none;-webkit-user-select:none;touch-action:none}
+#go{flex:1;font-size:24px;padding:14px;background:#E8701A;border-color:#E8701A;color:#fff}
+#msg{min-height:26px;font-size:19px;font-weight:800;margin-top:8px}
+</style>
+<script src="../mpe-theme.js"></script></head>
+<body><div class="w">
+<a id="home" href="../">← Games home</a>
+<h1>🏀 Basketball</h1>
+<div id="who"><b id="ask">Who is playing?</b></div>
+<div id="game" hidden>
+<div id="hoops"><button id="mv">Moving hoop<small>3 times more points</small></button><button id="st">Still hoop<small>3 times less points</small></button></div>
+<div id="times"></div>
+<div id="spots"></div>
+<div id="bar"><span id="score"></span><span id="time"></span><span id="best"></span></div>
+<canvas id="c" width="360" height="440" aria-label="Basketball court"></canvas>
+<div id="ctl"><button id="lf" aria-label="Turn left">↺</button><button id="go"></button><button id="rt" aria-label="Turn right">↻</button></div>
+<div id="msg" role="status">Turn with ↺ ↻, then shoot where the hoop is going!</div>
+</div>
+</div>
+<script>
+/* Levin's idea. Best scores are saved in this browser only. */
+var PLAYERS=['Levin','Winston','Evelyn','Haylen','Elaine','Kevin'];
+/* fair points: points x seconds is the same for every game length, so equal shooting gives an equal score */
+var TIMES=[{s:15,n:'15 sec',swish:72,hit:48},{s:30,n:'30 sec',swish:36,hit:24},{s:60,n:'1 min',swish:18,hit:12},{s:120,n:'2 min',swish:9,hit:6},{s:180,n:'3 min',swish:6,hit:4}],T=TIMES[1];
+/* spot: y = where you stand, w = how close you must be, f = flight seconds, x = points multiplier */
+var SPOTS=[{id:'lay',n:'Lay up',y:270,w:42,f:.4,x:1},{id:'ft',n:'Free throw',y:330,w:34,f:.55,x:2},{id:'three',n:'3 pointer',y:400,w:24,f:.7,x:3}],S=SPOTS[1];
+var $=function(i){return document.getElementById(i)},g=$('c').getContext('2d'),P=null,MEM={};
+var on=false,score=0,end=0,hoop=180,dir=1,ball=null,streak=0,ang=0,turn=0;
+var MOVING=true; /* a moving hoop is harder, so it gives 3 times the points of a still one */
+/* a still hoop stays in the middle the whole game */
+function place(){hoop=180}
+function setMoving(v){if(on)return;MOVING=v;ball=null;score=0;place();bar()}
+$('mv').onclick=function(){setMoving(true)};$('st').onclick=function(){setMoving(false)};
+function best(){if(MEM[P]!==undefined)return MEM[P];try{return +localStorage.getItem('basketball_'+P)||0}catch(e){return 0}}
+function keep(v){MEM[P]=v;try{localStorage.setItem('basketball_'+P,v)}catch(e){}}
+function clock(n){return Math.floor(n/60)+':'+('0'+n%60).slice(-2)}
+function bar(){$('score').textContent='🏀 '+score;$('time').textContent='⏱ '+clock(on?Math.max(0,Math.ceil((end-Date.now())/1000)):T.s);
+ TIMES.forEach(function(t){var b=$('t'+t.s);b.className=t===T?'on':'';b.disabled=on;
+  var k=S.x*(MOVING?3:1),h=t.hit*k,txt=h+' points · swish '+t.swish*k,m=b.querySelector('small');if(m.textContent!==txt)m.textContent=txt});
+ SPOTS.forEach(function(p){$(p.id).className=p===S?'on':''});
+ $('who').style.display=$('times').style.display=$('hoops').style.display=on?'none':'flex';
+ $('mv').className=MOVING?'on':'';$('st').className=MOVING?'':'on'; /* make room while playing */$('best').textContent='🏆 '+best();
+ $('go').textContent=on?'SHOOT!':'▶ START'}
+function pick(p){P=p;on=false;ball=null;score=0;place();$('game').hidden=false;$('ask').textContent=p+' is playing';$('msg').textContent='Turn with ↺ ↻, then shoot where the hoop is going!';
+ PLAYERS.forEach(function(q){$('p_'+q).className=q===p?'on':''});bar()}
+PLAYERS.forEach(function(p){var b=document.createElement('button');b.id='p_'+p;b.textContent=p;b.onclick=function(){pick(p)};$('who').appendChild(b)});
+TIMES.forEach(function(t){var b=document.createElement('button');b.id='t'+t.s;b.innerHTML=t.n+'<small>'+t.hit+(t.hit===1?' point':' points')+' · swish '+t.swish+'</small>';
+ b.onclick=function(){if(on)return;T=t;score=0;bar()};$('times').appendChild(b)});
+SPOTS.forEach(function(p){var b=document.createElement('button');b.id=p.id;b.innerHTML=p.n+'<small>points ×'+p.x+'</small>';
+ b.onclick=function(){S=p;bar()};$('spots').appendChild(b)});
+function start(){on=true;score=0;streak=0;ball=null;end=Date.now()+T.s*1000;place();$('msg').textContent='Go!'}
+function shoot(){if(!P)return;if(!on){start();bar();return}if(!ball)ball={t:0,hit:null,s:S,x:180+Math.tan(ang*Math.PI/180)*(S.y-110)}}
+$('go').onclick=shoot;$('c').onclick=shoot;
+document.addEventListener('keydown',function(e){if(e.code==='Space'&&P&&e.target.tagName!=='BUTTON'){e.preventDefault();shoot()}});
+/* ball flies from the chosen spot up to the rim at height 110 */
+function aim(d){ang=Math.max(-40,Math.min(40,ang+d))}
+[['lf',-1],['rt',1]].forEach(function(a){var b=$(a[0]);
+ b.onpointerdown=function(e){e.preventDefault();aim(a[1]*3);turn=a[1]};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=function(){turn=0};
+ b.onclick=function(e){if(e.detail===0)aim(a[1]*3)}}); /* keyboard press */
+document.addEventListener('keydown',function(e){if(P&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();aim(e.code==='ArrowLeft'?-3:3)}});
+function step(dt){
+ if(turn)aim(turn*35*dt);
+ if(on&&MOVING){hoop+=dir*(90+90*Math.max(0,Math.min(1,1-(end-Date.now())/(T.s*1000))))*dt;if(hoop>300){hoop=300;dir=-1}if(hoop<60){hoop=60;dir=1}}
+ if(ball){ball.t+=dt/ball.s.f;
+  if(ball.t>=1&&ball.hit===null){var off=Math.abs(hoop-ball.x);ball.hit=off<=ball.s.w;
+   if(ball.hit){var swish=off<=ball.s.w*.3;streak++;var m=MOVING?3:1,pts=(swish?T.swish:T.hit)*ball.s.x*m+(streak>=3?T.hit/2*m:0);score+=pts;$('msg').textContent=(swish?'SWISH! ':'Nice shot! ')+'+'+pts+(streak>=3?' 🔥':'')}
+   else{streak=0;$('msg').textContent=off<=ball.s.w+21?'Off the rim!':'Missed!'}}
+  if(ball.t>=1.5)ball=null}
+ if(on&&Date.now()>=end&&!ball){on=false;var b=best();if(score>b){keep(score);$('msg').textContent='🏆 New high score: '+score+'!'}else $('msg').textContent='Time! You got '+score+'.'}
+}
+function draw(){
+ g.fillStyle='#1b2a52';g.fillRect(0,0,360,440);g.fillStyle='#c98a4b';g.fillRect(0,230,360,210);
+ g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(120,230,120,122);g.beginPath();g.arc(180,352,36,0,Math.PI);g.stroke();g.beginPath();g.ellipse(180,230,170,196,0,0,Math.PI);g.stroke();
+ g.fillStyle='#fff';g.fillRect(hoop-55,35,110,70);g.strokeStyle='#E8701A';g.lineWidth=3;g.strokeRect(hoop-22,68,44,32);
+ var q=ball?ball.s:S,bx=180,by=q.y,r=24,spin=ang;
+ if(ball){var t=ball.t;
+  spin=ang+t*540;
+  if(t<1){bx=180+(ball.x-180)*t;by=q.y-(q.y-110)*t-90*Math.sin(Math.PI*t);r=24-6*t}
+  else{var d=(t-1)*2;if(ball.hit){bx=hoop;by=110+d*130;r=18}else{bx=ball.x+(ball.x<hoop?-1:1)*d*90;by=110+d*d*260;r=18}}}
+ if(!ball){var a=ang*Math.PI/180;g.setLineDash([8,10]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=4;g.beginPath();var far=Math.min(150,S.y-140);g.moveTo(180+Math.sin(a)*32,S.y-Math.cos(a)*32);g.lineTo(180+Math.sin(a)*far,S.y-Math.cos(a)*far);g.stroke();g.setLineDash([])}
+ var behind=ball&&ball.t>=1&&ball.hit;
+ if(behind)dot(bx,by,r,spin);
+ g.strokeStyle='#fff';g.lineWidth=1.5;for(var i=0;i<=5;i++){g.beginPath();g.moveTo(hoop-30+i*12,112);g.lineTo(hoop-18+i*7.2,148);g.stroke()}
+ g.strokeStyle='#ff5a1f';g.lineWidth=6;g.beginPath();g.ellipse(hoop,110,33,8,0,0,7);g.stroke();
+ if(!behind)dot(bx,by,r,spin);
+}
+function dot(x,y,r,deg){g.save();g.translate(x,y);g.rotate(deg*Math.PI/180);x=0;y=0;g.fillStyle='#E8701A';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#3a1d08';g.lineWidth=2;g.stroke();
+ g.beginPath();g.moveTo(x-r,y);g.lineTo(x+r,y);g.moveTo(x,y-r);g.lineTo(x,y+r);g.stroke();
+ g.beginPath();g.arc(x-r*1.25,y,r*.9,-.75,.75);g.stroke();g.beginPath();g.arc(x+r*1.25,y,r*.9,2.39,3.89);g.stroke();g.restore()}
+var last=0;
+(function loop(now){now=now||0;var dt=Math.min(.05,(now-last)/1000||0);last=now;if(P){step(dt);draw();bar()}requestAnimationFrame(loop)})();
+</script>
+</body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Make a Pizza</title>
+<style>:root{--bg:#FBF7EC;--ink:#26304A;--card:#fff;--line:#E4DCC9;--indigo:#2B3A67}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}}
+:root[data-theme="dark"]{--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
+.w{max-width:380px;margin:0 auto;padding:10px}h1{margin:2px 0;font-size:22px;color:var(--indigo)}#home{color:var(--ink);font-weight:700}
+button{font:inherit;font-weight:800;font-size:14px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:5px 10px;margin:2px;cursor:pointer;touch-action:manipulation}
+button.on{background:#F4C95D;border-color:#F4C95D;color:#26304A}button:disabled{opacity:.45}
+#hud{font-weight:800;margin:4px}#money{display:inline-block;background:#1E9E4A;color:#fff;border-radius:99px;padding:2px 14px;font-size:20px}
+#shop div{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;margin:5px 0;text-align:left;font-weight:800}#shop div span{flex:1}#shop h3{margin:10px 0 2px;font-size:15px;color:var(--indigo)}#tops{display:block;max-height:70px;overflow-y:auto}#sauces button{padding:3px 8px;font-size:13px}#shop small{display:block;font-weight:400;opacity:.7}#order{border:2px dashed var(--line);border-radius:14px;background:var(--card);padding:8px;font-weight:700;font-size:15px}
+canvas{display:block;width:100%;max-width:230px;margin:4px auto;touch-action:manipulation;cursor:pointer}
+.row b{display:block;font-size:13px;opacity:.7;margin-top:4px}
+#go{display:block;width:100%;margin:8px 0 0;padding:11px;font-size:20px;background:#E8457C;border-color:#E8457C;color:#fff}
+#msg{font-weight:800;margin:6px 0;min-height:22px}[hidden]{display:none!important}</style>
+<script src="../mpe-theme.js"></script></head><body><div class="w"><a id="home" href="../">← Games home</a><h1>🍕 Make a Pizza</h1>
+<div id="ask">Who is cooking?</div><div id="names"></div><button id="sw" hidden>Switch cook</button>
+<div id="game" hidden><div><button id="m_order">🧾 Orders</button><button id="m_free">🎨 My own pizza</button><button id="m_shop">🛒 Shop</button></div>
+<div id="hud"></div><div id="shop" hidden></div><div id="play"><div id="order"></div>
+<canvas id="c" width="300" height="300" aria-label="Your pizza"></canvas>
+<div id="make"><div class="row"><b>Sauce</b><span id="sauces"></span></div><div class="row"><b>Cheese</b><button id="cheese">🧀 Cheese</button></div>
+<div class="row"><b>Toppings (chop first. Scroll for more!)</b><span id="tops"></span></div><button id="clear">🗑️ Start over</button></div>
+<button id="go"></button><div id="msg" aria-live="polite"></div></div></div></div>
+<script>
+var PLAYERS=['Levin','Evelyn','Winston','Haylen','Elaine','Kevin'],MEM={};
+var SAUCES=[['Tomato','#D8392B'],['White','#F6EFD8'],['BBQ','#8A3B1E'],['Pesto','#5E8C31'],['Cheese dip','#F2A516'],['Chocolate','#4A2410'],['Ranch','#E9E4C4'],['Jam','#9B1B4B']];
+var TOPS={Pepperoni:'🔴',Mushroom:'🍄',Olive:'🫒',Pepper:'🫑',Pineapple:'🍍',Chicken:'🍗',Bacon:'🥓',Corn:'🌽',Basil:'🌿',Egg:'🥚','Hot pepper':'🌶️',Shrimp:'🍤',Tomatoes:'🍅',Onion:'🧅',Garlic:'🧄',Broccoli:'🥦',Avocado:'🥑',Strawberry:'🍓','Choc chips':'🍫',Cucumber:'🥒',Carrot:'🥕',Cherry:'🍒',Banana:'🍌',Mango:'🥭',Candy:'🍬','Gummy bear':'🧸',Lobster:'🦞','Apple':'🍎','Lemon':'🍋','Peach':'🍑','Grapes':'🍇','Kiwi':'🥝','Blueberry':'🫐','Watermelon':'🍉','Fries':'🍟','Popcorn':'🍿','Hot dog':'🌭','Cookie':'🍪','Donut':'🍩','Cupcake':'🧁'};
+/* name, picture, price, what it does */
+var SHOP=[['Basil','🌿',30],['Onion','🧅',30],['Tomatoes','🍅',35],['Egg','🥚',40],['Garlic','🧄',45],['Hot pepper','🌶️',50],['Broccoli','🥦',55],['Shrimp','🍤',60],['Avocado','🥑',70],['Strawberry','🍓',80],['Choc chips','🍫',90],['Cucumber','🥒',40],['Carrot','🥕',45],['Cherry','🍒',75],['Banana','🍌',75],['Mango','🥭',95],['Candy','🍬',110],['Gummy bear','🧸',130],['Lobster','🦞',300],['Apple','🍎',55],['Lemon','🍋',60],['Peach','🍑',65],['Grapes','🍇',70],['Kiwi','🥝',85],['Blueberry','🫐',90],['Watermelon','🍉',100],['Fries','🍟',120],['Popcorn','🍿',125],['Hot dog','🌭',150],['Cookie','🍪',160],['Donut','🍩',180],['Cupcake','🧁',200],
+['Pesto','🟢',70,'New sauce'],['Cheese dip','🟠',85,'New sauce'],['Chocolate','🟤',120,'Sweet dessert pizza sauce'],['Ranch','⚪',100,'New sauce'],['Jam','🟣',140,'Sweet dessert pizza sauce'],
+['Slow oven','🐢',100,'More time to take the pizza out'],['Tip jar','🫙',150,'+$10 tip for every 3 star order'],['Big tip jar','🏦',400,'+$20 more for every 3 star order'],['Super knife','🗡️',500,'Chop a topping in 1 tap'],['Robot chef','🤖',700,'Cuts the whole pizza in 1 tap'],
+['Chef hat','👨‍🍳',80,'Wear it while you cook'],['Kitten','🐱',120,'A pet for your shop'],['Puppy','🐶',140,'A pet for your shop'],['Parrot','🦜',180,'A pet for your shop'],['Bunny','🐰',190,'A pet for your shop'],['Penguin','🐧',220,'A pet for your shop'],['Panda','🐼',350,'A pet for your shop'],['Hamster','🐹',130,'A pet for your shop'],['Frog','🐸',150,'A pet for your shop'],['Turtle','🐢',170,'A pet for your shop'],['Owl','🦉',240,'A pet for your shop'],['Monkey','🐵',260,'A pet for your shop'],['Fox','🦊',280,'A pet for your shop'],['Koala','🐨',320,'A pet for your shop'],['Dolphin','🐬',380,'A pet for your shop'],['Lion','🦁',420,'A pet for your shop'],['T-Rex','🦖',800,'A pet for your shop'],['Top hat','🎩',260,'A fancy hat'],['Cheese crust','🧀',220,'A yellow cheesy crust'],['Golden pan','🏅',200,'Your pizza sits on gold'],['Sparkles','✨',250,'Sparkly pizzas'],['Rainbow pan','🌈',300,'A rainbow under your pizza'],['Crown','👑',450,'Be the pizza king or queen'],['Unicorn','🦄',550,'A magic pet'],['Baby dragon','🐉',600,'The rarest pet'],
+['Beach kitchen','🏖️',350,'Cook by the sea'],['Space kitchen','🚀',500,'Cook in outer space'],['Candy kitchen','🍭',650,'Cook in candy land'],['Jungle kitchen','🌿',700,'Cook in the jungle'],['Snow kitchen','⛄',750,'Cook in the snow'],['Ocean kitchen','🐠',800,'Cook under the sea'],['Farm kitchen','🚜',850,'Cook on a farm'],['Volcano kitchen','🌋',1000,'The hottest kitchen']];
+var THEMES={'Beach kitchen':['#9ADCF5',['🌴','🐚','☀️','🦀']],'Space kitchen':['#1C1650',['🚀','🪐','⭐','🛸']],'Candy kitchen':['#FFC9E3',['🍭','🧁','🍩','🍬']],'Jungle kitchen':['#2E7D4F',['🌴','🐒','🦜','🌺']],'Snow kitchen':['#DCEFFF',['⛄','❄️','🌨️','🐧']],'Ocean kitchen':['#1766A8',['🐠','🐙','🐚','🐳']],'Farm kitchen':['#BDE08A',['🚜','🐄','🌻','🐔']],'Volcano kitchen':['#7A1F0F',['🌋','🔥','🪨','🦖']]};
+var HEADS={Basil:'🍅 New toppings',Pesto:'🥫 New sauces','Slow oven':'⚙️ Helpers','Chef hat':'🎉 Fun stuff','Beach kitchen':'🏠 Kitchen themes'};
+var shopping=false;
+function theme(){return data.theme&&owns(data.theme)?data.theme:(data.owned||[]).filter(function(n){return THEMES[n]}).pop()}
+function owns(n){return(data.owned||[]).indexOf(n)>=0}
+function usable(t){return owns(t)||!SHOP.some(function(i){return i[0]===t})}
+var CUSTOMERS=['🐻 Bear','🐼 Panda','🦊 Fox','🐸 Frog','🐯 Tiger','🐨 Koala','🤖 Robot','🐙 Octopus','🦄 Unicorn','🐧 Penguin'];
+var $=function(i){return document.getElementById(i)},g=$('c').getContext('2d');
+var P=null,data={coins:0,made:0},mode='order',state='make',sauce=null,cheese=false,pieces=[],last=null,bake=0,want=null,chop=null,cuts=0,slices=0;
+function load(p){var d=read(p);d.owned=d.owned||[];return d}
+function read(p){try{var v=JSON.parse(localStorage.getItem('pizza_'+p));if(v)return v}catch(e){}return MEM[p]||{coins:0,made:0}}
+function save(){MEM[P]=data;try{localStorage.setItem('pizza_'+P,JSON.stringify(data))}catch(e){}}
+function rnd(n){return Math.floor(Math.random()*n)}
+function newOrder(){var names=Object.keys(TOPS).filter(usable),pick=[],n=1+rnd(3);while(pick.length<n){var t=names[rnd(names.length)];if(pick.indexOf(t)<0)pick.push(t)}
+ want={who:CUSTOMERS[rnd(CUSTOMERS.length)],sauce:(function(l){return l[rnd(l.length)]})(SAUCES.map(function(x){return x[0]}).filter(usable)),cheese:Math.random()<.85,tops:pick}}
+function show(){
+ $('hud').innerHTML='<span id="money">💵 $'+data.coins+'</span> · 🍕 '+data.made+' pizzas';
+ $('ask').textContent=(owns('Crown')?'👑 ':owns('Top hat')?'🎩 ':owns('Chef hat')?'👨‍🍳 ':'')+P+' is cooking '+SHOP.filter(function(i){return i[3]&&(/pet/).test(i[3])&&owns(i[0])}).map(function(i){return i[1]}).reduce(function(a,e,n,all){return n<6?a+e:n===6?a+' +'+(all.length-6):a},'');
+ [].forEach.call($('sauces').children,function(b){b.hidden=!usable(b.dataset.s)});
+ $('shop').hidden=!shopping;$('play').hidden=shopping;$('m_shop').className=shopping?'on':'';$('m_shop').textContent=shopping?'⬅️ Back':'🛒 Shop';
+ [].forEach.call($('tops').children,function(b){b.hidden=!usable(b.dataset.t)});
+ if(shopping)shelf();
+ $('m_order').className=mode==='order'?'on':'';$('m_free').className=mode==='free'?'on':'';
+ $('order').hidden=mode!=='order';
+ if(want)$('order').textContent=want.who+' wants: '+want.sauce+' sauce, '+(want.cheese?'cheese':'NO cheese')+', '+want.tops.map(function(t){return TOPS[t]+' '+t}).join(', ');
+ [].forEach.call($('sauces').children,function(b){b.className=b.dataset.s===sauce?'on':''});
+ $('cheese').className=cheese?'on':'';
+ [].forEach.call($('tops').children,function(b){b.className=pieces.some(function(q){return q.t===b.dataset.t})?'on':''});
+ $('make').hidden=state!=='make';
+ $('go').textContent={make:'🔥 BAKE IT',bake:'TAKE IT OUT!',chop:'🔪 CHOP!',slice:'🔪 CUT THE PIZZA',serve:'🛎️ SERVE IT',done:'NEXT PIZZA'}[state];
+ draw()}
+function shelf(){$('shop').innerHTML='';SHOP.forEach(function(i){var d=document.createElement('div'),sp=document.createElement('span'),sm=document.createElement('small'),b=document.createElement('button');
+ if(HEADS[i[0]]){var h=document.createElement('h3');h.textContent=HEADS[i[0]];$('shop').appendChild(h)}
+ sp.textContent=i[1]+' '+i[0];sm.textContent=i[3]||'New topping';sp.appendChild(sm);b.dataset.buy=i[0];var th=THEMES[i[0]]&&owns(i[0]);b.textContent=th?(theme()===i[0]?'✅ Using':'Use it'):owns(i[0])?'✅ Got it':'$'+i[2];b.disabled=th?theme()===i[0]:owns(i[0])||data.coins<i[2];
+ b.onclick=function(){if(THEMES[i[0]]&&owns(i[0])){data.theme=i[0];save();show();return}if(owns(i[0])||data.coins<i[2])return;data.coins-=i[2];data.owned.push(i[0]);if(THEMES[i[0]])data.theme=i[0];save();show()};d.appendChild(sp);d.appendChild(b);$('shop').appendChild(d)})}
+function fresh(){chop=null;cuts=0;slices=0;state='make';sauce=null;cheese=false;pieces=[];last=null;bake=0;$('msg').textContent=''}
+function setMode(m){shopping=false;mode=m;if(m==='order'&&!want)newOrder();fresh();show()}
+function choose(p){P=p;data=load(p);$('game').hidden=false;$('names').hidden=true;$('sw').hidden=false;$('ask').textContent=p+' is cooking';newOrder();setMode('order')}
+PLAYERS.forEach(function(p){var b=document.createElement('button');b.id='p_'+p;b.textContent=p;b.onclick=function(){choose(p)};$('names').appendChild(b)});
+$('sw').onclick=function(){P=null;$('game').hidden=true;$('names').hidden=false;$('sw').hidden=true;$('ask').textContent='Who is cooking?'};
+$('m_order').onclick=function(){setMode('order')};$('m_free').onclick=function(){setMode('free')};
+$('m_shop').onclick=function(){shopping=!shopping;show()};
+SAUCES.forEach(function(s){var b=document.createElement('button');b.textContent=s[0];b.dataset.s=s[0];b.onclick=function(){sauce=s[0];show()};$('sauces').appendChild(b)});
+$('cheese').onclick=function(){cheese=!cheese;show()};
+function spot(){var a=Math.random()*6.283,r=Math.sqrt(Math.random())*92;return{x:150+Math.cos(a)*r,y:150+Math.sin(a)*r}}
+Object.keys(TOPS).forEach(function(t){var b=document.createElement('button');b.textContent=TOPS[t]+' '+t;b.dataset.t=t;
+ b.onclick=function(){var has=pieces.some(function(q){return q.t===t});if(has){pieces=pieces.filter(function(q){return q.t!==t});last=null}else{startChop(t);return}show()};$('tops').appendChild(b)});
+/* cutting board: 4 chops, then the pieces go on the pizza */
+function startChop(t){state='chop';chop=t;cuts=0;$('msg').textContent='Chop the '+t+'! Tap '+(owns('Super knife')?'once.':'4 times.');show()}
+function doChop(){cuts+=owns('Super knife')?4:1;if(cuts<4){$('msg').textContent='Chop! '+(4-cuts)+' more.';show();return}
+ cuts=4;draw();state='chopped';setTimeout(function(){if(state!=='chopped')return;state='make';last=chop;for(var i=0;i<6;i++){var s=spot();pieces.push({t:chop,x:s.x,y:s.y})}$('msg').textContent=chop+' is on the pizza!';chop=null;show()},500)}
+function doSlice(){slices+=owns('Robot chef')?3:1;if(slices<3){$('msg').textContent='Nice cut! '+(3-slices)+' more.';show()}else{state='serve';$('msg').textContent='6 slices! Now serve it.';show()}}
+$('c').onclick=function(e){if(state==='chop'){doChop();return}if(state==='slice'){doSlice();return}if(state!=='make'||!last)return;var r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*300/r.height;
+ if(Math.hypot(x-150,y-150)<110&&pieces.length<80){pieces.push({t:last,x:x,y:y});show()}};
+$('clear').onclick=function(){fresh();show()};
+function takeOut(){state='slice';slices=0;var l=look();$('msg').textContent=(l==='golden'?'Golden! ':l==='raw'?'A bit doughy. ':'Burnt! ')+'Now cut it: tap '+(owns('Robot chef')?'once.':'3 times.');show()}
+function look(){return bake<.5?'raw':bake<=.78?'golden':'burnt'}
+function finish(){
+ state='done';data.made++;var l=look(),how=l==='golden'?'Perfectly golden!':l==='raw'?'Still a bit doughy.':'Oops, burnt!';
+ if(mode==='order'){var have=Object.keys(TOPS).filter(function(t){return pieces.some(function(q){return q.t===t})});
+  var base=sauce===want.sauce&&cheese===want.cheese,tp=have.length===want.tops.length&&want.tops.every(function(t){return have.indexOf(t)>=0});
+  var stars=(base?1:0)+(tp?1:0)+(l==='golden'?1:0);var tip=stars===3?(owns('Tip jar')?10:0)+(owns('Big tip jar')?20:0):0;data.coins+=stars*10+tip;
+  $('msg').textContent=(stars?'⭐'.repeat(stars):'No stars')+' +$'+(stars*10+tip)+(tip?' (with tip!)':'')+'. '+how+(base?'':' Check sauce and cheese.')+(tp?'':' Check toppings.')}
+ else{data.coins+=l==='golden'?10:0;$('msg').textContent='😋 Yum! '+how+(l==='golden'?' +$10':'')}
+ save();show()}
+$('go').onclick=function(){
+ if(!P)return;
+ if(state==='make'){if(!sauce){$('msg').textContent='Pick a sauce first!';return}state='bake';bake=0;$('msg').textContent='Take it out when the bar is GREEN.';show()}
+ else if(state==='bake')takeOut();
+ else if(state==='chop')doChop();
+ else if(state==='slice')doSlice();
+ else if(state==='serve')finish();
+ else if(state==='done'){fresh();if(mode==='order')newOrder();show()}};
+function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function drawChop(){
+ var o=document.createElement('canvas');o.width=o.height=200;var k=o.getContext('2d');
+ if(chop==='Pepperoni'){k.fillStyle='#B8281C';k.beginPath();k.moveTo(40,70);k.lineTo(160,70);k.arc(160,100,30,-1.57,1.57);k.lineTo(40,130);k.arc(40,100,30,1.57,4.71);k.fill();k.fillStyle='#E06A50';for(var i=0;i<14;i++){k.beginPath();k.arc(30+i*10,85+(i*37)%32,4,0,7);k.fill()}}
+ else{k.font='150px system-ui';k.textAlign='center';k.textBaseline='middle';k.fillStyle='#000';k.fillText(TOPS[chop],100,108)}
+ g.fillStyle='#C8935A';g.fillRect(10,40,280,220);g.fillStyle='#B07C45';for(var j=0;j<5;j++)g.fillRect(10,70+j*40,280,3);
+ var n=cuts+1,w=200/n,gap=12;for(var i=0;i<n;i++)g.drawImage(o,i*w,0,w,200,50+i*(w+gap)-gap*cuts/2,50,w,200);
+ g.font='44px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText('🔪',258,66)}
+function draw(){
+ g.clearRect(0,0,300,300);
+ if(state==='chop'||state==='chopped'){drawChop();return}
+ var th=theme();
+ if(th&&state!=='bake'){g.fillStyle=THEMES[th][0];g.fillRect(0,0,300,300);g.font='34px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';[[24,24],[276,24],[24,276],[276,276]].forEach(function(c,i){g.fillText(THEMES[th][1][i],c[0],c[1])})}
+ if(state==='bake'){g.fillStyle='#5b2a12';g.fillRect(0,0,300,300)}
+ if(owns('Rainbow pan'))['#D62839','#F28C28','#F4D03F','#1E9E4A','#2F6FDE','#7B3FC4'].forEach(function(c,i){circle(150,150,149-i*3,c)});
+ else circle(150,150,owns('Golden pan')?148:134,owns('Golden pan')?'#E8B923':'#b98a55');
+ circle(150,150,128,owns('Cheese crust')?'#FFD23F':'#F1D29A');
+ if(sauce)circle(150,150,112,SAUCES.filter(function(s){return s[0]===sauce})[0][1]);
+ if(cheese){circle(150,150,106,'rgba(255,214,80,.9)');for(var i=0;i<40;i++){var a=i*2.4,r=Math.sqrt(i/40)*96;circle(150+Math.cos(a)*r,150+Math.sin(a)*r,9,'rgba(255,238,150,.75)')}}
+ g.textAlign='center';g.textBaseline='middle';g.font='26px system-ui';
+ pieces.forEach(function(q){if(q.t==='Pepperoni'){circle(q.x,q.y,13,'#B8281C');circle(q.x-4,q.y-3,3,'#E06A50');circle(q.x+4,q.y+4,2.5,'#E06A50')}else{g.fillStyle='#000';g.fillText(TOPS[q.t],q.x,q.y)}});
+ var brown=state==='make'?0:Math.max(0,bake-.3);
+ if(brown){circle(150,150,128,'rgba(120,60,10,'+Math.min(.35,brown*.45)+')');if(bake>.78)circle(150,150,128,'rgba(20,10,0,'+Math.min(.6,(bake-.78)*3)+')')}
+ /* cut lines */
+ for(var c=0;c<slices;c++){var an=1.5708+c*1.0472;g.strokeStyle='#6b3a10';g.lineWidth=5;g.beginPath();g.moveTo(150-Math.cos(an)*132,150-Math.sin(an)*132);g.lineTo(150+Math.cos(an)*132,150+Math.sin(an)*132);g.stroke();g.strokeStyle='#fff3d0';g.lineWidth=1.5;g.stroke()}
+ if(owns('Sparkles')&&(state==='serve'||state==='done')){g.font='24px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';for(var k=0;k<10;k++){var q=k*2.4,rr=40+(k*29)%100;g.fillText('✨',150+Math.cos(q)*rr,150+Math.sin(q)*rr)}}
+ if(state==='done'){g.font='70px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(mode==='order'?want.who.split(' ')[0]:'😋',248,248)}
+ if(state==='bake'){g.fillStyle='#fff';g.fillRect(20,276,260,18);g.fillStyle='#5CD66E';g.fillRect(150,276,73,18);g.fillStyle='#E8457C';g.fillRect(17+260*bake,272,6,26)}}
+var prev=0;function step(dt){if(state==='bake'&&!shopping){bake=Math.min(1,bake+dt/(owns('Slow oven')?11:7));draw();if(bake>=1)takeOut()}}
+function loop(ts){var dt=prev?Math.min(.05,(ts-prev)/1000):0;prev=ts;if(P)step(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Typing Mania</title>
+<script src="../mpe-theme.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#1b1740;color:#fff;text-align:center;padding:8px;-webkit-user-select:none;user-select:none}
+#wrap{max-width:600px;margin:auto}#row{display:flex;gap:8px;align-items:flex-start}#row .card{flex:1;min-width:0;margin-top:8px}#odds{width:138px;flex:none;margin-top:8px;background:#2c2766;border-radius:16px;padding:10px 6px;font-size:12px}#odds h3{margin:0 0 6px;font-size:13px;color:#ffe45c}#odds .o{gap:4px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:3px 5px;margin:3px 0;border-radius:8px;border-left:5px solid var(--c);background:#0003}#odds .o b{font-variant-numeric:tabular-nums}#odds small{display:block;margin-top:6px;color:#cfc8ff;font-weight:600;line-height:1.3}#top{display:flex;justify-content:space-between;align-items:center;font-size:14px}#home{color:#b9b0ff}
+h1{font-size:26px;margin:4px 0}button{font:inherit;font-weight:900;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:#fff;color:#2a1f6b}
+.hide{display:none!important}.card{background:#2c2766;border-radius:16px;padding:12px;margin-top:8px}.card h3{margin:8px 0;font-size:15px;color:#ffe45c}
+.opts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.opts button{background:#4a3fb0;color:#fff;border:3px solid transparent}.opts button.on{border-color:#ffe45c;background:#6a5ce0}
+#tabs{display:flex;gap:6px;justify-content:center;margin:8px 0}#tabs button{background:#3a328c;color:#fff;font-size:14px}#tabs button.on{background:#ffe45c;color:#2a1f6b}
+#word{font-size:44px;white-space:nowrap;font-weight:900;letter-spacing:3px;margin:14px 0 8px;min-height:56px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#word span{color:#8f87d8}#word span.ok{color:#59f08a}#word span.bad{color:#ff6b6b}
+#word.gold{color:#ffd23f;text-shadow:0 0 14px #ffb300}
+#inp{width:80%;font-size:26px;text-align:center;padding:10px;border-radius:12px;border:3px solid #6a5ce0;background:#120f2e;color:#fff;font-weight:800;-webkit-user-select:text;user-select:text}
+#luck{font-size:13px;color:#cfc8ff;margin-top:8px;min-height:18px}
+#stage{height:210px;display:flex;align-items:center;justify-content:center;margin-top:10px}
+.ch{width:170px;border-radius:18px;padding:10px 8px;border:4px solid var(--c);background:linear-gradient(160deg,#fff2,#0003),var(--b);box-shadow:0 0 var(--g) var(--c);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.ch .em{font-size:76px;line-height:1.1}.ch .nm{font-weight:900;font-size:15px;margin-top:2px}.ch .rr{font-size:12px;font-weight:900;letter-spacing:1px;color:var(--c);margin-top:2px;text-transform:uppercase}.ch .sub{font-size:12px;color:#fff9}
+@keyframes pop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.shake{animation:shk .5s}@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.cell{border-radius:10px;border:2px solid var(--c);background:var(--b);padding:3px 0;font-size:24px;line-height:1.1;min-height:46px}.cell.no{opacity:.35;filter:grayscale(1);border-color:#555;background:#222}.cell small{display:block;font-size:9px;font-weight:800;color:#fffc}
+.cell b{position:absolute}
+#shop button{display:block;width:100%;margin-top:8px;background:#4a3fb0;color:#fff;text-align:left}#shop button:disabled{opacity:.5}
+.board{background:#201b55;border-radius:12px;padding:8px 10px;margin-top:10px;text-align:left}.board h4{margin:0 0 4px;text-align:center;color:#ffe45c;font-size:14px}.board div{display:flex;justify-content:space-between;font-weight:800;font-size:15px;padding:2px 4px}
+#stat{font-size:13px;color:#d6d0ff;margin-top:6px;line-height:1.5}
+.R0{--c:#8a8a8a;--b:#3a3a3a;--g:0px}.R1{--c:#d8d8d8;--b:#4a4d5c;--g:0px}.R2{--c:#5be37a;--b:#1f4a2c;--g:8px}.R3{--c:#4aa8ff;--b:#1b3a6a;--g:12px}
+.R4{--c:#c36bff;--b:#3b1f66;--g:16px}.R5{--c:#ff4fd8;--b:#5a1a52;--g:20px}.R6{--c:#ffc233;--b:#6a4300;--g:26px}.R7{--c:#ff3b3b;--b:#4a0a14;--g:34px}
+.R7.ch{animation:pop .45s cubic-bezier(.2,1.6,.4,1),pulse 1s infinite .5s}@keyframes pulse{50%{box-shadow:0 0 50px var(--c)}}
+</style></head><body><div id="wrap">
+<div id="top"><a id="home" href="../">← Games home</a><span id="coins"></span></div>
+<h1>⌨️ Typing Mania</h1>
+<div class="opts"><span id="oWho" class="opts"></span></div>
+<div id="tabs"><button data-t="play" class="on">⌨️ Type</button><button data-t="book">📖 Collection</button><button data-t="shop">🛒 Shop</button></div>
+<div id="row"><div id="play" class="card">
+<div id="word"></div>
+<input id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type here…">
+<div id="luck"></div>
+<div id="stage"></div>
+<div id="stat"></div>
+<div class="board" id="board"></div>
+</div>
+<div id="odds"></div></div>
+<div id="book" class="card hide"><div id="bsum" style="font-weight:900;color:#ffe45c"></div><div class="opts" id="rtabs" style="margin-top:8px"></div><div id="grid"></div></div>
+<div id="shop" class="card hide"><h3>🛒 Shop</h3><div id="shopc"></div></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},MEM={};
+/* ---------- characters: 1000, 8 rarities ---------- */
+var RN=['Trash','Common','Uncommon','Rare','Super Rare','Epic','Legendary','Mythic'];
+var RC=[250,220,170,130,90,70,45,25];
+var RW=[40,28,15,8,4.5,2.5,1.4,.5];
+var PAIRS=[['🐶','Pup'],['🐱','Kitty'],['🐭','Mouse'],['🐹','Hamster'],['🐰','Bunny'],['🦊','Fox'],['🐻','Bear'],['🐼','Panda'],['🐨','Koala'],['🐯','Tiger'],['🦁','Lion'],['🐮','Cow'],['🐷','Piglet'],['🐸','Frog'],['🐵','Monkey'],['🐔','Chicken'],['🐧','Penguin'],['🐦','Birdie'],['🦆','Duck'],['🦉','Owl'],['🦇','Bat'],['🐺','Wolf'],['🐗','Boar'],['🐴','Pony'],['🦄','Unicorn'],['🐝','Bee'],['🐛','Caterpillar'],['🦋','Butterfly'],['🐌','Snail'],['🐞','Ladybug'],['🐜','Ant'],['🦗','Cricket'],['🕷️','Spider'],['🦂','Scorpion'],['🐢','Turtle'],['🐍','Snake'],['🦎','Lizard'],['🦖','Dino'],['🐙','Octopus'],['🦑','Squid'],['🦀','Crab'],['🐡','Pufferfish'],['🐠','Fishy'],['🐬','Dolphin'],['🐳','Whale'],['🦈','Shark'],['🐊','Croc'],['🐘','Elephant'],['🦒','Giraffe'],['🦓','Zebra'],['🦘','Kangaroo'],['🐪','Camel'],['🦥','Sloth'],['🦦','Otter'],['🦔','Hedgehog'],['🦩','Flamingo'],['🦜','Parrot'],['🦚','Peacock'],['🐉','Dragon'],['👻','Ghost'],['👽','Alien'],['🤖','Robot'],['💩','Poop'],['🎃','Pumpkin'],['⛄','Snowman'],['🍄','Mushroom'],['🌵','Cactus'],['🍕','Pizza'],['🍔','Burger'],['🍩','Donut'],['🧁','Cupcake'],['🍦','Ice Cream'],['🍟','Fries'],['🍉','Melon'],['🍌','Banana'],['🍎','Apple'],['🥑','Avocado'],['🌮','Taco'],['🧀','Cheese'],['🥐','Croissant'],['🍪','Cookie'],['🚀','Rocket'],['🛸','UFO'],['⚽','Soccer Ball'],['🏀','Hoop Ball'],['🎸','Guitar'],['🎺','Trumpet'],['🥁','Drum'],['👑','Crown'],['💎','Gem'],['🧸','Teddy'],['🎈','Balloon'],['🔮','Orb'],['🪐','Planet'],['🌈','Rainbow'],['🔥','Flame'],['⚡','Bolt'],['❄️','Snowflake'],['🌙','Moon'],['☀️','Sunny'],['⭐','Star']];
+var ADJ=[
+['Soggy','Crusty','Smelly','Grumpy','Moldy','Broken','Lost','Dusty'],
+['Little','Happy','Sleepy','Silly','Plain','Tiny','Busy','Cheery'],
+['Swift','Brave','Clever','Sneaky','Jolly','Spotted','Mighty','Cozy'],
+['Golden','Shadow','Frost','Jungle','Ocean','Storm','Lucky','Neon'],
+['Crystal','Turbo','Cosmic','Royal','Samurai','Pixel','Thunder','Phantom'],
+['Dragon','Galaxy','Blazing','Mystic','Arcane','Titan','Inferno','Aurora'],
+['Celestial','Ancient','Divine','Eternal','Radiant','Solar','Astral','Emperor'],
+['Omega','Infinity','Void','Genesis','Apex','Supreme','Primal','Ultimate']];
+function rng(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+var CH=[],ByR=[];
+(function(){var rand=rng(12345),id=0;for(var r=0;r<8;r++){var combos=[];
+  for(var a=0;a<ADJ[r].length;a++)for(var p=0;p<PAIRS.length;p++)combos.push([a,p]);
+  for(var i=combos.length-1;i>0;i--){var j=Math.floor(rand()*(i+1)),t=combos[i];combos[i]=combos[j];combos[j]=t}
+  ByR[r]=[];for(var k=0;k<RC[r];k++){var c=combos[k],ch={id:id++,r:r,e:PAIRS[c[1]][0],n:ADJ[r][c[0]]+' '+PAIRS[c[1]][1]};CH.push(ch);ByR[r].push(ch)}}})();
+/* ---------- words ---------- */
+var WORDS='cat dog sun hat run jump play fish bird tree book star moon cake milk ball frog king park blue red green happy funny smile cloud river water apple grape lemon mango panda tiger zebra horse sheep mouse train plane robot music dance paint dream magic pizza snake candy beach ocean island forest garden window rocket planet castle dragon turtle monkey rabbit pencil rainbow thunder pumpkin balloon cookie jungle bridge basket market puzzle whistle butter yellow orange purple silver golden friend family school teacher kitchen holiday journey mystery treasure adventure elephant dinosaur butterfly chocolate volcano diamond champion fantastic wonderful brilliant spaceship telescope dolphin octopus mountain waterfall lightning blizzard sunshine playground skateboard keyboard computer imagination celebration extraordinary'.split(' ');
+/* ---------- state ---------- */
+var WHO=['Levin','Winston','Evelyn','Haylen','Michael'],who='Levin',D=null,cur='',gold=false,t0=0;
+function key(){return 'typingmania_'+who}
+function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM[key()])d=JSON.parse(MEM[key()]);d=d||{};d.coins=d.coins||0;d.owned=d.owned||{};d.luck=d.luck||0;d.words=d.words||0;d.gl=d.gl||0;return d}
+function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
+function uniq(d){return Object.keys(d.owned).length}
+function loadTop(){var d=null;try{var s=localStorage.getItem('typingmania_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
+function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('typingmania_top',j)}catch(e){}MEM.top=j}
+function updTop(){var t=loadTop().filter(function(e){return e.n!==who});var u=uniq(D);if(u>0)t.push({n:who,s:u});t.sort(function(a,b){return b.s-a.s});t.splice(3);saveTop(t)}
+function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · most characters</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.s+' / 1000':'—')+'</span></div>'}return h}
+/* ---------- roll ---------- */
+function weights(m){return RW.map(function(w,i){return w*Math.pow(m,i*.6)})}
+function luckMul(len,g){var m=1+Math.max(0,len-3)*.07+D.luck*.18;if(g)m*=1.5;return m}
+function rollR(m,rv){var w=weights(m),tot=w.reduce(function(a,b){return a+b},0),x=(rv===undefined?Math.random():rv)*tot;for(var i=0;i<8;i++){x-=w[i];if(x<0)return i}return 7}
+function roll(len,g,rv){var r=rollR(luckMul(len,g),rv),a=ByR[r];return a[Math.floor(Math.random()*a.length)]}
+/* ---------- audio ---------- */
+var AC=null;function beep(f,d,ty,v){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function jingle(r){var n=[[330],[400],[440,550],[440,550,660],[440,550,660,880],[392,494,587,784,988],[523,659,784,1047,1319],[262,392,523,659,784,1047,1319,1568]][r];n.forEach(function(f,i){setTimeout(function(){beep(f,.25,'triangle',.09)},i*90)})}
+/* ---------- game ---------- */
+function renderOdds(){var m=luckMul(cur.length,gold),w=weights(m),tot=w.reduce(function(a,b){return a+b},0),h='<h3>🎯 Hit rates</h3>';
+  for(var i=7;i>=0;i--)h+='<div class="o R'+i+'" style="color:var(--c)"><span>'+RN[i].replace('Super Rare','S.Rare')+'</span><b>'+(w[i]/tot*100).toFixed(1)+'%</b></div>';
+  h+='<small>Luck x'+m.toFixed(2)+(gold?' ⭐':'')+'<br>Longer words and the 🍀 charm raise rare odds!</small>';$('odds').innerHTML=h}
+function newWord(){var g=Math.random()<.12;gold=g;cur=WORDS[Math.floor(Math.random()*WORDS.length)];t0=0;$('inp').value='';renderWord('');
+  $('word').className=g?'gold':'';$('word').style.fontSize=Math.max(24,Math.min(44,Math.floor(250/(cur.length*.62))))+'px';var m=luckMul(cur.length,g);$('luck').innerHTML=(g?'⭐ <b>Golden word!</b> Extra luck! ':'')+'Luck x'+m.toFixed(2)+' <small>(longer words = better luck)</small>';renderOdds()}
+function renderWord(v){var h='';for(var i=0;i<cur.length;i++){var c=cur[i],cl=i<v.length?(v[i]===c?'ok':'bad'):'';h+='<span class="'+cl+'">'+c+'</span>'}$('word').innerHTML=h}
+function cardHTML(c,n,isNew){return '<div class="ch R'+c.r+'"><div class="em">'+c.e+'</div><div class="nm">'+c.n+'</div><div class="rr">'+RN[c.r]+'</div><div class="sub">'+(isNew?'✨ NEW! #'+(c.id+1):'Duplicate ×'+n+' · +'+dupCoins(c.r)+' 🪙')+'</div></div>'}
+function dupCoins(r){return [1,2,4,8,15,30,60,150][r]}
+function pull(len,g,rv){var c=roll(len,g,rv),isNew=!D.owned[c.id];D.owned[c.id]=(D.owned[c.id]||0)+1;D.words++;
+  var coins=1+Math.floor(len/3)+(isNew?0:dupCoins(c.r));D.coins+=coins;if(isNew)D.gl=Math.max(D.gl,0);save();if(isNew)updTop();return {c:c,isNew:isNew,coins:coins}}
+function submit(){var len=cur.length,g=gold,res=pull(len,g);var st=$('stage');st.innerHTML=cardHTML(res.c,D.owned[res.c.id],res.isNew);jingle(res.c.r);
+  if(res.c.r>=6){document.body.classList.add('shake');setTimeout(function(){document.body.classList.remove('shake')},500)}
+  refresh();newWord()}
+$('inp').addEventListener('input',function(){var v=this.value.toLowerCase();if(!t0)t0=Date.now();renderWord(v);if(v.length&&v[v.length-1]!==cur[v.length-1])beep(160,.08,'square',.04);else if(v.length)beep(600+v.length*20,.04,'sine',.04);
+  if(v===cur)submit();else if(v.length>=cur.length){this.value='';renderWord('')}});
+/* ---------- ui ---------- */
+function refresh(){D=load();if(cur)renderOdds();$('coins').textContent='🪙 '+D.coins;$('stat').innerHTML='Words typed: <b>'+D.words+'</b> · Characters: <b>'+uniq(D)+' / 1000</b>';$('board').innerHTML=boardHTML()}
+function buildWho(){var el=$('oWho');el.innerHTML='';WHO.forEach(function(n){var b=document.createElement('button');b.textContent=n;b.className=n===who?'on':'';b.onclick=function(){who=n;$('stage').innerHTML='';refresh();buildWho();renderBook();renderShop()};el.appendChild(b)})}
+var rt=0;
+function renderBook(){D=load();$('bsum').textContent='📖 '+uniq(D)+' / 1000 collected';var el=$('rtabs');el.innerHTML='';
+  RN.forEach(function(n,i){var have=ByR[i].filter(function(c){return D.owned[c.id]}).length,b=document.createElement('button');b.className=i===rt?'on':'';b.style.fontSize='12px';b.style.padding='6px 8px';b.textContent=n+' '+have+'/'+RC[i];b.onclick=function(){rt=i;renderBook()};el.appendChild(b)});
+  var g=$('grid');g.innerHTML='';ByR[rt].forEach(function(c){var d=document.createElement('div'),own=D.owned[c.id];d.className='cell R'+c.r+(own?'':' no');d.innerHTML=(own?c.e:'❓')+'<small>'+(own?c.n+(own>1?' ×'+own:''):'#'+(c.id+1))+'</small>';g.appendChild(d)})}
+var LCOST=[40,100,220,450,900,1800];
+function renderShop(){D=load();var el=$('shopc');el.innerHTML='<div style="font-weight:900;color:#ffe45c">🪙 '+D.coins+' coins</div>';
+  var b=document.createElement('button'),cost=LCOST[D.luck];
+  if(cost===undefined){b.textContent='🍀 Lucky Charm — MAX level ('+D.luck+')';b.disabled=true}
+  else{b.innerHTML='🍀 Lucky Charm level '+(D.luck+1)+' — better odds for rare characters<br><small>Cost 🪙 '+cost+'</small>';b.disabled=D.coins<cost;b.onclick=function(){if(D.coins>=cost){D.coins-=cost;D.luck++;save();refresh();renderShop()}}}
+  el.appendChild(b);var p=document.createElement('div');p.style.cssText='margin-top:10px;font-size:13px;color:#cfc8ff;line-height:1.5;text-align:left';
+  p.innerHTML='<b>Odds with no luck:</b><br>'+RN.map(function(n,i){var tot=RW.reduce(function(a,b){return a+b},0);return n+' '+(RW[i]/tot*100).toFixed(1)+'%'}).join(' · ');el.appendChild(p)}
+[].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.className=x===b?'on':''});['play','book','shop'].forEach(function(t){$(t).classList.toggle('hide',t!==b.dataset.t)});if(b.dataset.t==='book')renderBook();if(b.dataset.t==='shop')renderShop();if(b.dataset.t==='play')$('inp').focus()}});
+buildWho();refresh();newWord();
+window.TM={CH:CH,ByR:ByR,RN:RN,roll:roll,rollR:rollR,luckMul:luckMul,pull:pull,setWho:function(w){who=w;refresh()},D:function(){return D},cur:function(){return cur},submit:submit,load:load,weights:weights};
+})();
+</script></body></html>

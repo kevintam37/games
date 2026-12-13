@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capybara Clicker</title>
+<style>
+:root{--bg:#FBF7EC;--ink:#26304A;--card:#fff;--line:#E4DCC9;--indigo:#2B3A67}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}}
+:root[data-theme="dark"]{--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.w{max-width:460px;margin:0 auto;padding:52px 14px 30px}
+a{color:var(--ink);font-size:14px}h1{color:var(--indigo);margin:6px 0}
+#who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px}
+#who b{width:100%}
+#who button{font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer}
+#who button.on{background:#F4C95D;border-color:#F4C95D;color:#26304A}
+#hi{font-size:16px;font-weight:800;color:var(--indigo)}
+#coins,#hi,#per,.buy div{overflow-wrap:anywhere;min-width:0}
+#coins{font-size:34px;font-weight:800}#per{opacity:.75;margin-bottom:8px}
+#tap svg{display:block;margin:auto;pointer-events:none}
+#tap{padding:0;line-height:0;width:210px;height:210px;border-radius:50%;border:6px solid #F4C95D;background:var(--card);cursor:pointer;touch-action:manipulation;user-select:none;margin:8px auto 16px;display:block}
+#tap:active{transform:scale(.92)}
+.buy{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:16px;font-weight:800;cursor:pointer}
+.buy span{font-size:34px}.buy small{display:block;font-weight:400;opacity:.8}.buy:disabled{opacity:.45;cursor:default}
+</style>
+<script src="../mpe-theme.js"></script></head>
+<body><div class="w">
+<a id="home" href="../">← Games home</a>
+<h1>🍊 Capybara Clicker</h1>
+<div id="who"></div>
+<div id="game" hidden>
+<div id="hi"></div><div id="coins"></div><div id="per"></div>
+<button id="tap" aria-label="Tap the capybara"><svg viewBox="0 0 200 200" width="170" height="170" aria-hidden="true">
+<ellipse cx="100" cy="182" rx="62" ry="9" fill="#000" opacity=".12"/>
+<circle cx="58" cy="62" r="15" fill="#8A5A34"/><circle cx="142" cy="62" r="15" fill="#8A5A34"/>
+<circle cx="58" cy="63" r="7" fill="#C98F73"/><circle cx="142" cy="63" r="7" fill="#C98F73"/>
+<rect x="42" y="52" width="116" height="128" rx="50" fill="#B07D4A"/>
+<rect x="60" y="112" width="80" height="62" rx="28" fill="#8A5A34"/>
+<ellipse cx="82" cy="128" rx="6" ry="4" fill="#3A2415"/><ellipse cx="118" cy="128" rx="6" ry="4" fill="#3A2415"/>
+<path d="M100 140v10m0 0q-9 9-18 2m18-2q9 9 18 2" stroke="#3A2415" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="74" cy="92" r="8" fill="#2A190E"/><circle cx="126" cy="92" r="8" fill="#2A190E"/>
+<circle cx="77" cy="89" r="3" fill="#fff"/><circle cx="129" cy="89" r="3" fill="#fff"/>
+<circle cx="100" cy="36" r="22" fill="#F7941D"/><path d="M101 15q12-12 22-3q-10 11-22 3z" fill="#4E9A45"/>
+</svg></button>
+<div id="shop"></div>
+</div>
+</div>
+<script>
+/* Levin's idea. Game oranges only; progress is saved in this browser. */
+var ITEMS=[
+ {id:'claw',face:'✋',name:'Soft Paws',what:'+1 orange each tap',cost:10,tap:1,auto:0},
+ {id:'duck',face:'🦆',name:'Duck Buddy',what:'+1 orange every second',cost:20,tap:0,auto:1},
+ {id:'turtle',face:'🐢',name:'Turtle Friend',what:'+2 oranges every second',cost:60,tap:0,auto:2},
+ {id:'tree',face:'🌳',name:'Orange Tree',what:'+5 oranges every second',cost:80,tap:0,auto:5},
+ {id:'melon',face:'🍉',name:'Melon Snack',what:'+5 oranges each tap',cost:120,tap:5,auto:0},
+ {id:'spring',face:'♨️',name:'Hot Spring',what:'+12 oranges every second',cost:200,tap:0,auto:12},
+ {id:'frog',face:'🐸',name:'Frog Helper',what:'+25 oranges every second',cost:300,tap:0,auto:25},
+ {id:'farm',face:'🚜',name:'Orange Farm',what:'+60 oranges every second',cost:600,tap:0,auto:60},
+ {id:'gold',face:'🌟',name:'Golden Paws',what:'+50 oranges each tap',cost:800,tap:50,auto:0},
+ {id:'boat',face:'⛵',name:'Orange Boat',what:'+150 oranges every second',cost:2000,tap:0,auto:150},
+ {id:'town',face:'🏰',name:'Capy Castle',what:'+400 oranges every second',cost:6000,tap:0,auto:400},
+ {id:'rocket',face:'🚀',name:'Space Capy Rocket',what:'+1200 oranges every second',cost:15000,tap:0,auto:1200},
+ {id:'king',face:'👑',name:'Capy King',what:'+100,000 oranges every second',cost:1000000,tap:0,auto:100000},
+ {id:'galaxy',face:'🌌',name:'Galaxy Capy',what:'+10,000,000 oranges every second',cost:100000000,tap:0,auto:10000000},
+ {id:'universe',face:'🌠',name:'Universe Capy',what:'+100,000,000 oranges every second',cost:1000000000,tap:0,auto:100000000},
+ {id:'diamond',face:'💎',name:'Diamond Paws',what:'+1,000,000,000 oranges each tap',cost:10000000000,tap:1000000000,auto:0},
+ {id:'forever',face:'♾️',name:'Forever Capy',what:'+10,000,000,000 oranges every second',cost:100000000000,tap:0,auto:10000000000},
+ {id:'mega',face:'🦸',name:'Mega Capy',what:'+100,000,000,000 oranges every second',cost:1000000000000,tap:0,auto:100000000000},
+ {id:'nano',face:'⚡',name:'Nano Capy',what:'+1,000,000 oranges every nanosecond',cost:1e21,tap:0,auto:1e15}];
+var $=function(i){return document.getElementById(i)},S={coins:0,own:{}},P=null,MEM={};
+var PLAYERS=['Levin','Winston','Evelyn','Haylen','Elaine','Kevin'];
+function save(){if(!P)return;MEM[P]=S;try{localStorage.setItem('capybara_clicker_'+P,JSON.stringify(S))}catch(e){}}
+function load(p){
+ if(MEM[p])return MEM[p];
+ try{var t=localStorage.getItem('capybara_clicker_'+p);
+  if(!t&&p==='Levin')t=localStorage.getItem('capybara_clicker'); /* the old shared save goes to Levin */
+  var v=JSON.parse(t);if(v&&v.own)return v}catch(e){}
+ return {coins:0,own:{}}}
+function pick(p){P=p;S=load(p);save();$('game').hidden=false;$('ask').textContent=p+' is playing';
+ PLAYERS.forEach(function(q){$('p_'+q).className=q===p?'on':''});show()}
+function n(i){return S.own[i.id]||0}
+function price(i){return i.cost}
+function sum(k){return ITEMS.reduce(function(t,i){return t+i[k]*n(i)},0)}
+function show(){
+ if(S.coins>(S.best||0)){S.best=S.coins;save()}
+ $('hi').textContent='🏆 High score: '+Math.floor(S.best||0).toLocaleString();
+ $('coins').textContent='🍊 '+Math.floor(S.coins).toLocaleString();
+ $('per').textContent=(1+sum('tap')).toLocaleString()+' per tap · '+sum('auto').toLocaleString()+' per second';
+ ITEMS.forEach(function(i){var b=$(i.id);b.disabled=S.coins<price(i);b.querySelector('small').textContent=i.what+' · costs '+price(i).toLocaleString()+' · you have '+n(i)})}
+ITEMS.forEach(function(i){var b=document.createElement('button');b.className='buy';b.id=i.id;b.innerHTML='<span>'+i.face+'</span><div>'+i.name+'<small></small></div>';
+ b.onclick=function(){var c=price(i);if(S.coins<c)return;S.coins-=c;S.own[i.id]=n(i)+1;save();show()};$('shop').appendChild(b)});
+$('tap').onclick=function(){S.coins+=1+sum('tap');save();show()};
+setInterval(function(){var a=sum('auto');if(P&&a){S.coins+=a;save();show()}},1000);
+$('who').innerHTML='<b id="ask">Who is playing?</b>';
+PLAYERS.forEach(function(p){var b=document.createElement('button');b.id='p_'+p;b.textContent=p;b.onclick=function(){pick(p)};$('who').appendChild(b)});
+</script>
+</body></html>
