@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ninja Clicker</title>
+<style>
+:root{--bg:#FBF7EC;--ink:#26304A;--card:#fff;--line:#E4DCC9;--indigo:#2B3A67}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}}
+:root[data-theme="dark"]{--bg:#1D2233;--ink:#F1ECDD;--card:#262B40;--line:#3A4159;--indigo:#F4C95D}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.w{max-width:460px;margin:0 auto;padding:52px 14px 30px}
+a{color:var(--ink);font-size:14px}h1{color:var(--indigo);margin:6px 0}
+#coins{font-size:34px;font-weight:800}#per{opacity:.75;margin-bottom:8px}
+#tap{font-size:120px;width:210px;height:210px;border-radius:50%;border:6px solid #F4C95D;background:var(--card);cursor:pointer;touch-action:manipulation;user-select:none;margin:8px auto 16px;display:block}
+#tap:active{transform:scale(.92)}
+.buy{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:16px;font-weight:800;cursor:pointer}
+.buy span{font-size:34px}.buy small{display:block;font-weight:400;opacity:.8}.buy:disabled{opacity:.45;cursor:default}
+</style>
+<script src="../mpe-theme.js"></script></head>
+<body><div class="w">
+<a id="home" href="../">← Games home</a>
+<h1>🥷 Ninja Clicker</h1>
+<div id="coins"></div><div id="per"></div>
+<button id="tap" aria-label="Tap the ninja">🥷</button>
+<div id="shop"></div>
+</div>
+<script>
+/* Winston's idea. Game coins only; progress is saved in this browser. */
+var ITEMS=[
+ {id:'star',face:'⭐',name:'Sharper Star',what:'+1 coin each tap',cost:20,tap:1,auto:0},
+ {id:'pal',face:'🐱',name:'Ninja Cat',what:'+1 coin every second',cost:50,tap:0,auto:1},
+ {id:'frog',face:'🐸',name:'Ninja Frog',what:'+2 coins every second',cost:120,tap:0,auto:2},
+ {id:'wolf',face:'🐺',name:'Ninja Wolf',what:'+5 coins every second',cost:250,tap:0,auto:5},
+ {id:'sword',face:'⚔️',name:'Super Sword',what:'+5 coins each tap',cost:400,tap:5,auto:0},
+ {id:'fox',face:'🦊',name:'Ninja Fox',what:'+12 coins every second',cost:700,tap:0,auto:12},
+ {id:'dragon',face:'🐉',name:'Ninja Dragon',what:'+25 coins every second',cost:1500,tap:0,auto:25},
+ {id:'panda',face:'🐼',name:'Panda Sensei',what:'+60 coins every second',cost:4000,tap:0,auto:60},
+ {id:'bolt',face:'⚡',name:'Lightning Hands',what:'+50 coins each tap',cost:6000,tap:50,auto:0},
+ {id:'tiger',face:'🐯',name:'Ninja Tiger',what:'+150 coins every second',cost:10000,tap:0,auto:150},
+ {id:'robot',face:'🤖',name:'Robot Ninja',what:'+400 coins every second',cost:30000,tap:0,auto:400},
+ {id:'uni',face:'🦄',name:'Ninja Unicorn',what:'+1200 coins every second',cost:100000,tap:0,auto:1200}];
+var $=function(i){return document.getElementById(i)},S={coins:0,own:{}};
+try{var v=JSON.parse(localStorage.getItem('ninja_clicker'));if(v&&v.own)S=v}catch(e){}
+function save(){try{localStorage.setItem('ninja_clicker',JSON.stringify(S))}catch(e){}}
+function n(i){return S.own[i.id]||0}
+function price(i){return Math.round(i.cost*Math.pow(1.15,n(i)))}
+function sum(k){return ITEMS.reduce(function(t,i){return t+i[k]*n(i)},0)}
+function show(){
+ $('coins').textContent='🪙 '+Math.floor(S.coins).toLocaleString();
+ $('per').textContent=(1+sum('tap'))+' per tap · '+sum('auto')+' per second';
+ ITEMS.forEach(function(i){var b=$(i.id);b.disabled=S.coins<price(i);b.querySelector('small').textContent=i.what+' · costs '+price(i).toLocaleString()+' · you have '+n(i)})}
+ITEMS.forEach(function(i){var b=document.createElement('button');b.className='buy';b.id=i.id;b.innerHTML='<span>'+i.face+'</span><div>'+i.name+'<small></small></div>';
+ b.onclick=function(){var c=price(i);if(S.coins<c)return;S.coins-=c;S.own[i.id]=n(i)+1;save();show()};$('shop').appendChild(b)});
+$('tap').onclick=function(){S.coins+=1+sum('tap');save();show()};
+setInterval(function(){var a=sum('auto');if(a){S.coins+=a;save();show()}},1000);
+show();
+</script>
+</body></html>

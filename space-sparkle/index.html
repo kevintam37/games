@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Sparkles</title>
+<style>
+body{margin:0;background:#0b0524;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.w{max-width:420px;margin:0 auto;padding:52px 12px 24px}
+a{color:#fff;font-size:14px}h1{margin:6px 0;text-shadow:0 0 8px #00f0ff,0 0 20px #ff2bd6}
+button{font-family:inherit;font-weight:800;color:#fff;background:#170a3d;border:2px solid #ff2bd6;border-radius:99px;padding:8px 14px;font-size:15px;cursor:pointer;touch-action:manipulation}
+button.on{background:#faff00;border-color:#faff00;color:#0b0524}
+#who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}#who b{width:100%}
+#bar{display:flex;justify-content:space-between;font-weight:800;font-size:17px;margin:6px 2px}
+canvas{width:100%;height:auto;display:block;border-radius:16px;border:3px solid #00f0ff;box-shadow:0 0 18px #00f0ff;touch-action:none}
+#ctl{display:flex;gap:8px;margin-top:10px}#lf,#rt{width:76px;font-size:28px;border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+#go{flex:1;font-size:22px;border-radius:16px;padding:12px;background:#ff2bd6}
+#msg{min-height:24px;font-size:17px;font-weight:800;margin-top:8px}
+</style></head>
+<body><div class="w">
+<a id="home" href="../">← Games home</a>
+<h1>🚀 Space Sparkles</h1>
+<div id="who"><b id="ask">Who is playing?</b></div>
+<div id="game" hidden>
+<div id="bar"><span id="score"></span><span id="lives"></span><span id="best"></span></div>
+<canvas id="c" width="360" height="460" aria-label="Space battle"></canvas>
+<div id="ctl"><button id="lf" aria-label="Move left">◀</button><button id="go">▶ START</button><button id="rt" aria-label="Move right">▶</button></div>
+<div id="msg" role="status">Drag your ship, or use ◀ ▶. It shoots by itself!</div>
+</div>
+</div>
+<script>
+/* Best scores are saved in this browser only. */
+var PLAYERS=['Levin','Winston','Evelyn','Haylen','Elaine','Kevin'],COL=['#00f0ff','#ff2bd6','#39ff14','#faff00','#fff'];
+var $=function(i){return document.getElementById(i)},g=$('c').getContext('2d'),P=null,MEM={};
+var paused=false,on=false,x=180,move=0,shots=[],foes=[],bits=[],score=0,lives=3,tShot=0,tFoe=0,safe=0;
+var stars=[];for(var i=0;i<60;i++)stars.push({x:Math.random()*360,y:Math.random()*460,r:Math.random()*1.8+.4,p:Math.random()*6});
+function best(){if(MEM[P]!==undefined)return MEM[P];try{return +localStorage.getItem('spacesparkle_'+P)||0}catch(e){return 0}}
+function keep(v){MEM[P]=v;try{localStorage.setItem('spacesparkle_'+P,v)}catch(e){}}
+function hud(){$('score').textContent='⭐ '+score;$('lives').textContent='❤️'.repeat(Math.max(0,lives))||'💔';$('best').textContent='🏆 '+best();
+ $('who').style.display=on?'none':'flex';$('go').textContent=!on?'▶ START':paused?'▶ KEEP PLAYING':'⏸ PAUSE'}
+function pick(p){P=p;on=false;paused=false;score=0;lives=3;shots=[];foes=[];x=180;$('game').hidden=false;$('ask').textContent=p+' is flying';
+ PLAYERS.forEach(function(q){$('p_'+q).className=q===p?'on':''});hud()}
+PLAYERS.forEach(function(p){var b=document.createElement('button');b.id='p_'+p;b.textContent=p;b.onclick=function(){pick(p)};$('who').appendChild(b)});
+function start(){if(on||!P)return;on=true;paused=false;score=0;lives=3;shots=[];foes=[];bits=[];x=180;tShot=0;tFoe=.5;safe=0;$('msg').textContent='Zap the aliens!';hud()}
+function pause(v){if(!on||paused===v)return;paused=v;move=0;$('msg').textContent=v?'Paused':'Zap the aliens!';hud()}
+$('go').onclick=function(){if(on)pause(!paused);else start()};
+document.addEventListener('keydown',function(e){if(e.code==='KeyP')pause(!paused)});
+document.addEventListener('visibilitychange',function(){if(document.hidden)pause(true)});
+function clamp(){x=Math.max(24,Math.min(336,x))}
+function point(e){if(paused)return;var r=$('c').getBoundingClientRect();x=(e.clientX-r.left)*360/r.width;clamp()}
+$('c').onpointerdown=function(e){e.preventDefault();$('c').setPointerCapture(e.pointerId);point(e)};
+$('c').onpointermove=function(e){if(e.buttons||e.pointerType==='mouse')point(e)};
+[['lf',-1],['rt',1]].forEach(function(a){var b=$(a[0]);b.onpointerdown=function(e){e.preventDefault();move=a[1]};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=function(){move=0};b.onclick=function(e){if(e.detail===0){x+=a[1]*30;clamp()}}});
+document.addEventListener('keydown',function(e){if(e.code==='ArrowLeft'){move=-1;e.preventDefault()}if(e.code==='ArrowRight'){move=1;e.preventDefault()}});
+document.addEventListener('keyup',function(e){if(e.code==='ArrowLeft'||e.code==='ArrowRight')move=0});
+function sparkle(px,py,n){for(var i=0;i<n;i++){var a=Math.random()*6.283,s=40+Math.random()*160;bits.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.5+Math.random()*.5,c:COL[i%5],r:3+Math.random()*5})}}
+function hurt(){if(safe>0)return;lives--;safe=1.2;sparkle(x,420,24);$('msg').textContent=lives>0?'Ouch!':'Game over!';
+ if(lives<=0){on=false;if(score>best()){keep(score);$('msg').textContent='🏆 New high score: '+score+'!'}else $('msg').textContent='Game over! You got '+score+'.'}hud()}
+function step(dt){
+ if(paused)return;
+ x+=move*260*dt;clamp();
+ bits.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt});bits=bits.filter(function(b){return b.t>0});
+ if(!on)return;
+ safe-=dt;tShot-=dt;tFoe-=dt;
+ if(tShot<=0){shots.push({x:x,y:395});tShot=.28}
+ var fast=Math.min(1,score/600);
+ if(tFoe<=0){var f=Math.random();foes.push({x:28+Math.random()*304,y:-20,v:55+fast*90+Math.random()*30,e:f<.6?'👾':f<.9?'👽':'🛸',pts:f<.6?10:f<.9?20:50,w:f*6});tFoe=1-fast*.55}
+ shots.forEach(function(s){s.y-=420*dt});
+ foes.forEach(function(f){f.y+=f.v*dt;f.w+=dt*2;if(f.e==='🛸')f.x=Math.max(24,Math.min(336,f.x+Math.sin(f.w)*90*dt))});
+ shots.forEach(function(s){foes.forEach(function(f){if(!s.gone&&!f.gone&&Math.abs(s.x-f.x)<22&&Math.abs(s.y-f.y)<20){s.gone=f.gone=true;score+=f.pts;sparkle(f.x,f.y,22);hud()}})});
+ foes.forEach(function(f){if(f.gone)return;if((f.y>395&&Math.abs(f.x-x)<34)||f.y>466){f.gone=true;hurt()}});
+ shots=shots.filter(function(s){return!s.gone&&s.y>-10});foes=foes.filter(function(f){return!f.gone});
+}
+function star(px,py,r,c){g.fillStyle=c;g.beginPath();for(var i=0;i<8;i++){var a=i*Math.PI/4,k=i%2?r*.3:r;g.lineTo(px+Math.cos(a)*k,py+Math.sin(a)*k)}g.fill()}
+function draw(now){
+ g.fillStyle='#0b0524';g.fillRect(0,0,360,460);
+ stars.forEach(function(s,i){s.y=(s.y+(paused?0:on?.5:.15)*s.r)%460;var a=.35+.65*Math.abs(Math.sin(now/600+s.p));g.globalAlpha=a;if(i%7===0)star(s.x,s.y,s.r*3.5,COL[i%5]);else{g.fillStyle='#fff';g.fillRect(s.x,s.y,s.r,s.r)}});
+ g.globalAlpha=1;
+ g.shadowBlur=12;g.shadowColor='#39ff14';g.fillStyle='#39ff14';shots.forEach(function(s){g.fillRect(s.x-3,s.y-8,6,16)});g.shadowBlur=0;
+ g.font='34px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';foes.forEach(function(f){g.fillText(f.e,f.x,f.y)});
+ if(!(safe>0&&Math.floor(now/150)%2)){g.save();g.translate(x,420);g.shadowBlur=16;g.shadowColor='#00f0ff';
+  g.fillStyle='#00f0ff';g.beginPath();g.moveTo(0,-28);g.lineTo(14,8);g.lineTo(28,20);g.lineTo(-28,20);g.lineTo(-14,8);g.closePath();g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(0,-4,6,0,7);g.fill();star(0,30+Math.sin(now/80)*3,11,'#faff00');g.restore()}
+ bits.forEach(function(b){g.globalAlpha=Math.min(1,b.t*2);star(b.x,b.y,b.r,b.c)});g.globalAlpha=1;
+ if(paused){g.fillStyle='rgba(11,5,36,.6)';g.fillRect(0,0,360,460);g.fillStyle='#fff';g.font='800 42px system-ui';g.fillText('⏸ PAUSED',180,230)}
+}
+var last=0;
+(function loop(now){now=now||0;var dt=Math.min(.05,(now-last)/1000||0);last=now;if(P){step(dt);draw(now)}requestAnimationFrame(loop)})();
+</script>
+</body></html>
