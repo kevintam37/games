@@ -24,10 +24,10 @@ button:disabled{opacity:.45}
 <div id="top"><a id="home" href="../">← Games home</a><span id="coins"></span></div>
 <h1>🎹 Piano Tiles Kids</h1>
 <div class="opts" id="oWho"></div>
-<div id="tabs"><button data-t="play" class="on">🎹 Play</button><button data-t="shop">🛒 Shop</button><button data-t="top">🏆 Top 3</button></div>
+<div id="tabs"><button data-t="play" class="on">🎹 Play</button><button data-t="shop">🛒 Shop</button><button data-t="top">🏆 Top 10</button></div>
 <div id="play"><div id="stage"><canvas id="cv"></canvas><div id="ov"></div></div><div id="msg">Tap the dark tiles. Don't tap the white!</div></div>
 <div id="shop" class="card hide"><h3>🛒 Shop</h3><div id="shopc"></div></div>
-<div id="top3" class="card hide"><h3>🏆 Top 3 Endless</h3><div id="tb"></div></div>
+<div id="top3" class="card hide"><h3>🏆 Top 10 Endless</h3><div id="tb"></div></div>
 </div>
 <script>
 (function(){
@@ -60,7 +60,7 @@ function key(n){return 'pianotiles_'+n}
 function load(){var d;try{d=JSON.parse(localStorage.getItem(key(who)))}catch(e){}d=d||{};d.coins=d.coins||0;d.stars=d.stars||{};d.best=d.best||0;d.own=d.own||{tile:[0],bg:[0],snd:[0]};d.eq=d.eq||{tile:0,bg:0,snd:0};['tile','bg','snd','fx','st'].forEach(function(k){d.own[k]=d.own[k]||[0];if(d.eq[k]==null)d.eq[k]=0});return d}
 function save(){try{localStorage.setItem(key(who),JSON.stringify(D))}catch(e){}}
 function top(){var t;try{t=JSON.parse(localStorage.getItem('pianotiles_top'))}catch(e){}return Array.isArray(t)?t:[]}
-function addTop(s){if(s<=0)return;var t=top();t.push({n:who,s:s});t.sort(function(a,b){return b.s-a.s});t=t.slice(0,3);try{localStorage.setItem('pianotiles_top',JSON.stringify(t))}catch(e){}}
+function addTop(s){if(s<=0)return;var t=top();t.push({n:who,s:s});t.sort(function(a,b){return b.s-a.s});t=t.slice(0,10);try{localStorage.setItem('pianotiles_top',JSON.stringify(t))}catch(e){}}
 function totalStars(){var n=0;for(var k in D.stars)n+=D.stars[k];return n}
 function price(cat,i){if(cat==='tile')return i<12?40+i*18:60+Math.floor((i-12)/10)*25;if(cat==='bg')return i<8?50+i*20:70+Math.floor((i-8)/8)*25;if(cat==='snd')return i<8?35+i*15:50+Math.floor((i-8)/8)*20;if(cat==='fx')return 30+i*6;return 25+i*6}
 /* audio */
@@ -166,7 +166,7 @@ function renderShop(){var el=$('shopc'),h='<div style="font-size:13px">🪙 '+D.
  list.forEach(function(o,i){if(i<PG*PS||i>=(PG+1)*PS)return;var own=D.own[SC].indexOf(i)>=0,b=document.createElement('button');b.className='it'+(D.eq[SC]===i?' eq':'');var nm=SC==='snd'?o[0].split(' ').slice(1).join(' '):(SC==='fx'||SC==='st')?o.split(' ').slice(1).join(' '):o[0];
   b.innerHTML=pvHTML(SC,o)+nm+'<br>'+(D.eq[SC]===i?'✔ Using':own?'Use':'🪙 '+price(SC,i));
   b.onclick=function(){if(own){D.eq[SC]=i;if(SC==='snd')play(2)}else if(D.coins>=price(SC,i)){D.coins-=price(SC,i);D.own[SC].push(i);D.eq[SC]=i;if(SC==='snd')play(2)}else{b.innerHTML=pvHTML(SC,o)+nm+'<br>Need 🪙 '+price(SC,i);return}save();updCoins();renderShop()};g.appendChild(b)})}
-function renderTop(){var t=top(),h='<div class="board"><h4>Best endless scores</h4>';if(!t.length)h+='<div style="justify-content:center">No scores yet. Play Endless!</div>';t.forEach(function(r,i){h+='<div><span>'+['🥇','🥈','🥉'][i]+' '+r.n+'</span><b>'+r.s+'</b></div>'});$('tb').innerHTML=h+'</div>'}
+function renderTop(){var t=top(),h='<div class="board"><h4>Best endless scores</h4>';if(!t.length)h+='<div style="justify-content:center">No scores yet. Play Endless!</div>';t.slice(0,10).forEach(function(r,i){h+='<div><span>'+(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+r.n+'</span><b>'+r.s+'</b></div>'});$('tb').innerHTML=h+'</div>'}
 [].forEach.call($('tabs').querySelectorAll('button'),function(b){b.onclick=function(){tab=b.dataset.t;[].forEach.call($('tabs').querySelectorAll('button'),function(x){x.className=x===b?'on':''});$('play').classList.toggle('hide',tab!=='play');$('shop').classList.toggle('hide',tab!=='shop');$('top3').classList.toggle('hide',tab!=='top');if(tab==='shop')renderShop();if(tab==='top')renderTop();if(tab==='play'&&S.mode==='menu')menu()}});
 D=load();renderWho();updCoins();menu();renderShop();renderTop();requestAnimationFrame(loop);
 window.PT={get S(){return S},get D(){return D},start:start,tap:tap,update:update,draw:draw,menu:menu,SONGS:SONGS,setWho:function(n){who=n;D=load()}};

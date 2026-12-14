@@ -31,7 +31,7 @@ button:disabled{opacity:.45}
 <div id="top"><a id="home" href="../">← Games home</a><span id="coins"></span></div>
 <h1>⛄ Make a Snowman</h1>
 <div class="opts" id="oWho"></div>
-<div id="tabs"><button data-t="build" class="on">⛄ Build</button><button data-t="shop">🛒 Upgrades</button><button data-t="gal">🖼️ Gallery</button><button data-t="top">🏆 Top 3</button></div>
+<div id="tabs"><button data-t="build" class="on">⛄ Build</button><button data-t="shop">🛒 Upgrades</button><button data-t="gal">🖼️ Gallery</button><button data-t="top">🏆 Top 10</button></div>
 <div id="build">
 <div id="stage"><canvas id="cv"></canvas><div id="ov"></div></div>
 <div id="bar"></div>
@@ -53,8 +53,8 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(){var d=null;try{var s=localStorage.getItem('snowman_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('snowman_top',j)}catch(e){}MEM.top=j}
-function updTop(){var t=loadTop().filter(function(e){return e.n!==who});if(D.best>0)t.push({n:who,s:D.best,b:D.built});t.sort(function(a,b){return b.s-a.s});t.splice(3);saveTop(t)}
-function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · best snowman score</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.s+' / 100':'—')+'</span></div>'}return h}
+function updTop(){var t=loadTop().filter(function(e){return e.n!==who});if(D.best>0)t.push({n:who,s:D.best,b:D.built});t.sort(function(a,b){return b.s-a.s});t.splice(10);saveTop(t)}
+function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · best snowman score</h4>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.s+' / 100':'—')+'</span></div>'}return h}
 var AC=null;function beep(f,d,ty,v,f2){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
 /* ---------- items ---------- */
 function star(c,r,n){c.beginPath();for(var i=0;i<n*2;i++){var a=-Math.PI/2+i*Math.PI/n,rr=i%2?r*.45:r;c[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath()}

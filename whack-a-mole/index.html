@@ -61,8 +61,8 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(){var d=null;try{var s=localStorage.getItem('whackmole_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);d=d||{};d.timed=d.timed||[];d.surv=d.surv||[];return d}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('whackmole_top',j)}catch(e){}MEM.top=j}
-function boardHTML(m,hi){var t=loadTop()[m],med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · '+(m==='timed'?'Timed':'Survival')+'</h4>';
-  for(var i=0;i<3;i++){var e=t[i];h+='<div'+(hi===i?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n:'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+(e&&e.h?' <small>('+e.h+' holes'+(e.tt?', '+e.tt+'s':'')+')</small>':'')+'</span></div>'}
+function boardHTML(m,hi){var t=loadTop()[m],med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · '+(m==='timed'?'Timed':'Survival')+'</h4>';
+  for(var i=0;i<10;i++){var e=t[i];h+='<div'+(hi===i?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n:'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+(e&&e.h?' <small>('+e.h+' holes'+(e.tt?', '+e.tt+'s':'')+')</small>':'')+'</span></div>'}
   return h}
 function refresh(){D=load();$('coins').textContent='🪙 '+D.coins;$('stat').innerHTML='Your best Timed: <b>'+D.best.timed+'</b> · Survival: <b>'+D.best.surv+'</b>';$('board').innerHTML=boardHTML(mode)}
 /* ---------- drawing helpers ---------- */
@@ -227,7 +227,7 @@ function end(title){
   var b=D.best[mode];if(S.score>b){D.best[mode]=S.score;S.newBest=S.score>0}
   S.coinsEarned=S.score;D.coins+=S.coinsEarned;save();
   var top=loadTop(),arr=top[mode],ent={n:who,s:S.score,h:nHoles,tt:mode==='timed'?TT:0};S.rank=-1;
-  if(S.score>0){arr.push(ent);arr.sort(function(a,b2){return b2.s-a.s});var ix=arr.indexOf(ent);arr.splice(3);if(ix<3)S.rank=ix}
+  if(S.score>0){arr.push(ent);arr.sort(function(a,b2){return b2.s-a.s});var ix=arr.indexOf(ent);arr.splice(10);if(ix<10)S.rank=ix}
   saveTop(top);refresh();
   $('ot').textContent=title;
   $('op').innerHTML='Score: <b style="font-size:24px">'+S.score+'</b><br>'+(S.rank>=0?'🏅 You are #'+(S.rank+1)+' on the scoreboard!<br>':'')+(S.newBest?'🏆 Your new best!<br>':'Your best: '+D.best[mode]+'<br>')+'🪙 +'+S.coinsEarned+' coins (you have '+D.coins+')';

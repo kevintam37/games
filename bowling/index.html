@@ -43,7 +43,7 @@ td.nm{width:48px;font-weight:900;text-align:left;padding-left:3px;white-space:no
 <div id="shopv" class="card hide"><h3>🎳 Ball shop</h3><div id="shopc" style="font-weight:900;color:#ffe45c"></div><div id="shop"></div><div class="opts" style="margin-top:10px"><button id="shopBack">← Back</button></div></div>
 <div id="game" class="hide"><div id="sc"></div><canvas id="cv"></canvas>
 <div id="ctl"><label><span>Position</span><input type="range" id="sPos" min="-40" max="40" value="0"></label><label><span>Curve</span><input type="range" id="sCur" min="-100" max="100" value="0"></label></div>
-<div id="row"><button id="bmenu">☰ Menu</button><button id="btop">🏆 Top 3</button></div><div class="board hide" id="boardG" style="max-width:380px;margin:8px auto 0"></div></div>
+<div id="row"><button id="bmenu">☰ Menu</button><button id="btop">🏆 Top 10</button></div><div class="board hide" id="boardG" style="max-width:380px;margin:8px auto 0"></div></div>
 </div>
 <div id="over" class="hide"><div id="ov"><h2 id="ot"></h2><div id="op"></div><div class="board" id="board2"></div><button id="again">🔁 Play again</button><button id="ovshop">🎳 Balls</button><button id="tomenu">☰ Menu</button></div></div>
 <script>
@@ -67,8 +67,8 @@ function saveFor(n,d){var j=JSON.stringify(d);try{localStorage.setItem(key(n),j)
 var D=null;
 function loadTop(){var d=null;try{var s=localStorage.getItem('bowling_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('bowling_top',j)}catch(e){}MEM.top=j}
-function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 scores</h4>';hi=hi||[];
-  for(var i=0;i<3;i++){var e=t[i];h+='<div'+(e&&hi.indexOf(e.t)>=0?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n+(e.m?' <small>'+e.m+'</small>':''):'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+'</span></div>'}return h}
+function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 scores</h4>';hi=hi||[];
+  for(var i=0;i<10;i++){var e=t[i];h+='<div'+(e&&hi.indexOf(e.t)>=0?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n+(e.m?' <small>'+e.m+'</small>':''):'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+'</span></div>'}return h}
 function refresh(){D=loadFor(who);$('coins').textContent='🪙 '+D.coins;$('stat').innerHTML='Your best game: <b>'+(D.best||'—')+'</b>';$('board').innerHTML=boardHTML()}
 /* ---------- physics ---------- */
 var LAYOUT=[[0,900],[-14.5,925],[14.5,925],[-29,950],[0,950],[29,950],[-43.5,975],[-14.5,975],[14.5,975],[43.5,975]];
@@ -195,14 +195,14 @@ function endGame(){
   humans.forEach(function(r){var d=loadFor(r.p.name),nb=r.s>d.best;if(nb)d.best=r.s;d.coins+=r.s;saveFor(r.p.name,d);r.nb=nb;r.coins=r.s});
   var top=loadTop(),rank=-1,hi=[],tag=mode==='cpu'?'vs '+['Easy','Medium','Hard'][lvl]+' CPU':mode==='2'?'2 players':'';
   humans.forEach(function(r,k){var ent={n:r.p.name,s:r.s,m:tag,t:Date.now()+k};top.push(ent);hi.push(ent.t)});
-  top.sort(function(a,b){return b.s-a.s});top.splice(3);saveTop(top);
+  top.sort(function(a,b){return b.s-a.s});top.splice(10);saveTop(top);
   top.forEach(function(e,i){if(hi.indexOf(e.t)>=0&&rank<0)rank=i});
   G.rank=rank;G.hi=hi;refresh();
   var h='';res.forEach(function(r){h+=r.p.name+': <b style="font-size:22px">'+r.s+'</b><br>'});
   var title;
   if(res.length>1){var a=res[0].s,b=res[1].s;title=a===b?"It's a tie! 🤝":(a>b?res[0].p.name:res[1].p.name)+' wins! 🏆'}
   else title=res[0].s>=200?'Amazing! 🎉':res[0].s>=100?'Nice game! 🎳':'Good try! 🙂';
-  if(rank>=0)h+='🏅 '+(mode==='2'?'Top 3 score!':'You are #'+(rank+1)+' on the scoreboard!')+'<br>';
+  if(rank>=0)h+='🏅 '+(mode==='2'?'Top 10 score!':'You are #'+(rank+1)+' on the scoreboard!')+'<br>';
   humans.forEach(function(r){if(r.nb)h+='🏆 New best for '+r.p.name+'!<br>';h+='🪙 +'+r.coins+' coins for '+r.p.name+'<br>'});
   $('ot').textContent=title;$('op').innerHTML=h;$('board2').innerHTML=boardHTML(hi);
   setTimeout(function(){if(G.state==='over')$('over').classList.remove('hide')},900)}

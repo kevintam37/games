@@ -52,7 +52,7 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(){var d=null;try{var s=localStorage.getItem('snakeevo_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('snakeevo_top',j)}catch(e){}MEM.top=j}
-function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · longest snake</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n+' · Lv '+(e.s+1):'—')+'</span><span>'+(e?e.l:'—')+'</span></div>'}return h}
+function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · longest snake</h4>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n+' · Lv '+(e.s+1):'—')+'</span><span>'+(e?e.l:'—')+'</span></div>'}return h}
 var AC=null;function beep(f,d,ty,v,f2){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
 /* ---------- state ---------- */
 var S={mode:'ready',t:0,P:null,E:[],F:[],part:[],pop:[],aim:null,turn:0,boost:false,fireReq:false,kills:0,maxL:0,earned:0,cam:{x:0,y:0},zoom:1,flash:0,over:null};
@@ -108,7 +108,7 @@ function step(dt){S.t+=dt;if(S.flash>0)S.flash-=dt*1.5;if(S.mode!=='play')return
   hud()}
 function hurt(){var P=S.P;if(P.shield){P.shield=false;P.shT=20;P.inv=1.5;S.flash=.6;pop('🛡️ Shield saved you!','#9fe8ff');beep(250,.3,'triangle',.07,120);return}endRun()}
 function endRun(){S.mode='over';var P=S.P;D=load();var L=Math.round(S.maxL),earn=Math.round((Math.floor(L*.8)+S.kills*6)*(1+.1*D.up.cb)*(P.stage>=AB.k?3:P.stage>=AB.d?2:1));D.coins+=earn;D.kills+=S.kills;var nb=L>D.best;if(nb)D.best=L;save();
-  var top=loadTop().filter(function(e){return e.n!==who});if(D.best>0)top.push({n:who,l:D.best,s:D.stage>P.stage?D.stage:P.stage});top.sort(function(a,b){return b.l-a.l});top.splice(3);saveTop(top);$('board').innerHTML=boardHTML();$('coins').textContent='🪙 '+D.coins;
+  var top=loadTop().filter(function(e){return e.n!==who});if(D.best>0)top.push({n:who,l:D.best,s:D.stage>P.stage?D.stage:P.stage});top.sort(function(a,b){return b.l-a.l});top.splice(10);saveTop(top);$('board').innerHTML=boardHTML();$('coins').textContent='🪙 '+D.coins;
   for(var i=0;i<20;i++)S.part.push({x:P.segs[0].x,y:P.segs[0].y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:.8,c:'#ffd23f',r:4});beep(200,.6,'sawtooth',.07,50);
   var o=$('ov');o.classList.remove('hide');o.innerHTML='<div class="big">💀 Game over!</div>'+(nb?'<div style="color:#ffd23f">🏆 NEW LONGEST SNAKE!</div>':'')+'<div>'+STAGES[P.stage].e+' Lv '+(P.stage+1)+' '+STAGES[P.stage].n+' · Length '+L+'</div><div>💥 Snakes defeated: '+S.kills+'</div><div>🪙 +'+earn+' coins'+(P.stage>=AB.k?' (×3 Crown!)':P.stage>=AB.d?' (×2 Cosmic!)':'')+'</div><button id="again">▶ Play again</button>';$('again').onclick=newRun}
 function hud(){var P=S.P;if(!P)return;$('hL').textContent='📏 '+Math.round(P.L);$('hS').textContent=STAGES[P.stage].e+' Lv '+(P.stage+1)+' '+STAGES[P.stage].n;$('hK').textContent='💥 '+S.kills;$('coins').textContent='🪙 '+D.coins}

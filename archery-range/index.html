@@ -23,7 +23,7 @@ button:disabled{opacity:.45}
 <div id="top"><a id="home" href="../">← Games home</a><span id="coins"></span></div>
 <h1>🏹 Archery Range</h1>
 <div class="opts" id="oWho"></div>
-<div id="tabs"><button data-t="play" class="on">🏹 Play</button><button data-t="shop">🛒 Shop</button><button data-t="top">🏆 Top 3</button></div>
+<div id="tabs"><button data-t="play" class="on">🏹 Play</button><button data-t="shop">🛒 Shop</button><button data-t="top">🏆 Top 10</button></div>
 <div id="play">
 <div id="stage"><canvas id="cv"></canvas><div id="ov"></div></div>
 <div id="msg"></div>
@@ -44,7 +44,7 @@ function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(
 function loadTop(){var d=null;try{var s=localStorage.getItem('archery_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('archery_top',j)}catch(e){}MEM.top=j}
 function updTop(){var t=loadTop().filter(function(e){return e.n!==who});if(D.wins>0||D.bestS>0)t.push({n:who,w:D.wins,b:D.bestS,bd:D.bestD});saveTop(t.slice(0,12))}
-function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉'],i,e,a=t.filter(function(x){return x.w>0}).sort(function(x,y){return y.w-x.w}),b=t.filter(function(x){return x.b>0}).sort(function(x,y){return y.b-x.b||y.bd-x.bd}),h='<h4>🏆 Top 3 · most matches won</h4>';for(i=0;i<3;i++){e=a[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.w+' wins':'—')+'</span></div>'}h+='<h4 style="margin-top:12px">🎯 Top 3 · best practice score</h4>';for(i=0;i<3;i++){e=b[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.b+' / 100 · '+e.bd+'m':'—')+'</span></div>'}return h}
+function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],i,e,a=t.filter(function(x){return x.w>0}).sort(function(x,y){return y.w-x.w}),b=t.filter(function(x){return x.b>0}).sort(function(x,y){return y.b-x.b||y.bd-x.bd}),h='<h4>🏆 Top 10 · most matches won</h4>';for(i=0;i<10;i++){e=a[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.w+' wins':'—')+'</span></div>'}h+='<h4 style="margin-top:12px">🎯 Top 10 · best practice score</h4>';for(i=0;i<10;i++){e=b[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.b+' / 100 · '+e.bd+'m':'—')+'</span></div>'}return h}
 var AC=null;function beep(f,d,ty,v,f2){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
 function gauss(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 function rng(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
