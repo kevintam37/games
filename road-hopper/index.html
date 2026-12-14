@@ -52,8 +52,8 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(){var d=null;try{var s=localStorage.getItem('roadhopper_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('roadhopper_top',j)}catch(e){}MEM.top=j}
-function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · furthest hop</h4>';hi=hi||[];
-  for(var i=0;i<3;i++){var e=t[i];h+='<div'+(e&&hi.indexOf(e.t)>=0?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n+' '+e.a:'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+'</span></div>'}return h}
+function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · furthest hop</h4>';hi=hi||[];
+  for(var i=0;i<10;i++){var e=t[i];h+='<div'+(e&&hi.indexOf(e.t)>=0?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n+' '+e.a:'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+'</span></div>'}return h}
 function refresh(){D=load();$('coins').textContent='🪙 '+D.coins;$('stat').innerHTML='Your best: <b>'+(D.best||'—')+'</b> hops';$('board').innerHTML=boardHTML()}
 /* ---------- world ---------- */
 var G={state:'menu',rows:[],gen:{i:0,mode:'grass',left:3,gate:4,prev:''},p:null,cam:0,t:0,score:0,coins:0,eagle:0,idle:0,started:0,fx:[],hi:[],queue:null,seed:1};
@@ -171,7 +171,7 @@ function endGame(){
   if(G.state!=='play')return;G.state='over';
   D=load();var sc=G.score-1,coins=G.coins+Math.floor(sc/10);D.coins+=coins;var nb=sc>D.best;if(nb)D.best=sc;save();
   var top=loadTop(),hi=[],rank=-1;
-  if(sc>0){var ent={n:who,s:sc,a:SKINS[D.sel].e,t:Date.now()};top.push(ent);top.sort(function(a,b){return b.s-a.s});top.splice(3);saveTop(top);hi.push(ent.t);top.forEach(function(e,i){if(e.t===ent.t)rank=i})}
+  if(sc>0){var ent={n:who,s:sc,a:SKINS[D.sel].e,t:Date.now()};top.push(ent);top.sort(function(a,b){return b.s-a.s});top.splice(10);saveTop(top);hi.push(ent.t);top.forEach(function(e,i){if(e.t===ent.t)rank=i})}
   refresh();
   var why=G.p.dead==='squash'?'Squish! 💥':G.p.dead==='splash'?'Splash! 💦':'The eagle got you! 🦅';
   $('ot').textContent=why;

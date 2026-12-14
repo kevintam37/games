@@ -105,8 +105,8 @@ function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(
 function tkey(){return 'minigolf_top_'+WORLD}
 function loadTop(){var d=null;try{var s=localStorage.getItem(tkey());if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM[tkey()])d=JSON.parse(MEM[tkey()]);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem(tkey(),j)}catch(e){}MEM[tkey()]=j}
-function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · '+WORLDS[WORLD].em+' '+WORLDS[WORLD].name+' · fewest strokes (par '+TOTALPAR+')</h4>';
-  for(var i=0;i<3;i++){var e=t[i];h+='<div'+(hi===i?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n:'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+'</span></div>'}return h}
+function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · '+WORLDS[WORLD].em+' '+WORLDS[WORLD].name+' · fewest strokes (par '+TOTALPAR+')</h4>';
+  for(var i=0;i<10;i++){var e=t[i];h+='<div'+(hi===i?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n:'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+'</span></div>'}return h}
 function refresh(){D=load();$('coins').textContent='🪙 '+D.coins;$('stat').innerHTML='Your best in '+WORLDS[WORLD].name+': <b>'+(D.bests[WORLD]?D.bests[WORLD]+' strokes':'—')+'</b>';$('board').innerHTML=boardHTML()}
 /* ---------- physics ---------- */
 function mseg(m,t){var a=t*m.sp,c=Math.cos(a)*m.L,n=Math.sin(a)*m.L;return [m.x-c,m.y-n,m.x+c,m.y+n]}
@@ -156,7 +156,7 @@ function finishHole(st,picked){
 function endRound(){
   var tot=G.strokes.reduce(function(a,b){return a+b},0),coins=Math.max(5,(TOTALPAR*2+4-tot)*2)*(WORLD+1);
   D=load();var nb=!D.bests[WORLD]||tot<D.bests[WORLD];if(nb)D.bests[WORLD]=tot;D.coins+=coins;save();
-  var top=loadTop(),ent={n:who,s:tot};top.push(ent);top.sort(function(a,b){return a.s-b.s});var ix=top.indexOf(ent);top.splice(3);G.rank=ix<3?ix:-1;saveTop(top);refresh();
+  var top=loadTop(),ent={n:who,s:tot};top.push(ent);top.sort(function(a,b){return a.s-b.s});var ix=top.indexOf(ent);top.splice(10);G.rank=ix<10?ix:-1;saveTop(top);refresh();
   var t='<table><tr><th>Hole</th>',p='<tr><th>Par</th>',s='<tr><th>You</th>';
   LV.forEach(function(l,i){t+='<th>'+(i+1)+'</th>';p+='<td>'+l.par+'</td>';var d=G.strokes[i]-l.par;s+='<td style="font-weight:900;color:'+(d<0?'#7dff9a':d>0?'#ffb0b0':'#fff')+'">'+G.strokes[i]+'</td>'});
   $('op').innerHTML=t+'<th>Tot</th></tr>'+p+'<td>'+TOTALPAR+'</td></tr>'+s+'<td><b>'+tot+'</b></td></tr></table>'+(G.rank>=0?'🏅 You are #'+(G.rank+1)+' on the scoreboard!<br>':'')+(nb?'🏆 Your new best round!<br>':'Your best: '+D.bests[WORLD]+'<br>')+'🪙 +'+coins+' coins';

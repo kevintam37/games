@@ -51,8 +51,8 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(){var d=null;try{var s=localStorage.getItem('cannon_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('cannon_top',j)}catch(e){}MEM.top=j}
-function updTop(){var tot=0,cl=0;for(var k in D.stars){tot+=D.stars[k];cl++}var top=loadTop().filter(function(e){return e.n!==who});if(cl>0)top.push({n:who,lv:cl,st:tot});top.sort(function(a,b){return b.lv-a.lv||b.st-a.st});top.splice(3);saveTop(top)}
-function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · most levels cleared</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.lv+' levels · ⭐'+e.st:'—')+'</span></div>'}return h}
+function updTop(){var tot=0,cl=0;for(var k in D.stars){tot+=D.stars[k];cl++}var top=loadTop().filter(function(e){return e.n!==who});if(cl>0)top.push({n:who,lv:cl,st:tot});top.sort(function(a,b){return b.lv-a.lv||b.st-a.st});top.splice(10);saveTop(top)}
+function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · most levels cleared</h4>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.lv+' levels · ⭐'+e.st:'—')+'</span></div>'}return h}
 var AC=null;function beep(f,d,ty,v,f2){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
 /* ---------- level generation ---------- */
 function genLevel(n){var rand=rng(n*9301+7),B=[],C=CELL;

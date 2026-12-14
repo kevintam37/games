@@ -62,8 +62,8 @@ function cn(){return (CUSTOM.name||'x').replace(/[^a-z0-9]/gi,'').slice(0,20)}
 function tkey(){return songI===3?'beatkeys_top_c_'+cn():'beatkeys_top_'+songI}
 function loadTop(){var d=null;try{var s=localStorage.getItem(tkey());if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM[tkey()])d=JSON.parse(MEM[tkey()]);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem(tkey(),j)}catch(e){}MEM[tkey()]=j}
-function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · '+SONGS[songI].name+'</h4>';hi=hi||[];
-  for(var i=0;i<3;i++){var e=t[i];h+='<div'+(e&&hi.indexOf(e.t)>=0?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n+' <small>'+e.d+'</small>':'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+'</span></div>'}return h}
+function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · '+SONGS[songI].name+'</h4>';hi=hi||[];
+  for(var i=0;i<10;i++){var e=t[i];h+='<div'+(e&&hi.indexOf(e.t)>=0?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n+' <small>'+e.d+'</small>':'<small>—</small>')+'</span><span>'+(e?e.s:'<small>—</small>')+'</span></div>'}return h}
 function bkey(){return (songI===3?'c'+cn():songI)+'_'+diff}
 function refresh(){D=loadFor(who);$('coins').textContent='🪙 '+D.coins;$('stat').innerHTML='Your best on '+SONGS[songI].name+' ('+DIFFS[diff].n+'): <b>'+(D.best[bkey()]||'—')+'</b>';$('board').innerHTML=boardHTML()}
 /* ---------- chart ---------- */
@@ -204,7 +204,7 @@ function finish(failed){
   var final=Math.round(G.score*DIFFS[diff].mul);
   D=loadFor(who);var coins=failed?Math.round(final/200):Math.round(final/80);D.coins+=coins;var nb=!failed&&final>(D.best[bkey()]||0);if(nb)D.best[bkey()]=final;saveD();
   var hi=[];
-  if(!failed&&final>0){var top=loadTop(),ent={n:who,s:final,d:DIFFS[diff].n,t:Date.now()};top.push(ent);top.sort(function(a,b){return b.s-a.s});top.splice(3);saveTop(top);hi.push(ent.t);G.rank=top.indexOf(ent)}
+  if(!failed&&final>0){var top=loadTop(),ent={n:who,s:final,d:DIFFS[diff].n,t:Date.now()};top.push(ent);top.sort(function(a,b){return b.s-a.s});top.splice(10);saveTop(top);hi.push(ent.t);G.rank=top.indexOf(ent)}
   refresh();
   $('ot').textContent=rank==='S'?'Amazing! 🌟':'Song finished! 🎉';
   $('rank').textContent=rank;$('rank').style.color=failed?'#ff5a7a':rank==='S'?'#ffe45c':rank==='A'?'#7dffd9':'#fff';

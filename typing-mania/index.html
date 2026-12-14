@@ -77,8 +77,8 @@ function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(
 function uniq(d){return Object.keys(d.owned).length}
 function loadTop(){var d=null;try{var s=localStorage.getItem('typingmania_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('typingmania_top',j)}catch(e){}MEM.top=j}
-function updTop(){var t=loadTop().filter(function(e){return e.n!==who});var u=uniq(D);if(u>0)t.push({n:who,s:u});t.sort(function(a,b){return b.s-a.s});t.splice(3);saveTop(t)}
-function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · most characters</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.s+' / 1000':'—')+'</span></div>'}return h}
+function updTop(){var t=loadTop().filter(function(e){return e.n!==who});var u=uniq(D);if(u>0)t.push({n:who,s:u});t.sort(function(a,b){return b.s-a.s});t.splice(10);saveTop(t)}
+function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · most characters</h4>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.s+' / 1000':'—')+'</span></div>'}return h}
 /* ---------- roll ---------- */
 function weights(m){return RW.map(function(w,i){return w*Math.pow(m,i*.6)})}
 function luckMul(len,g){var m=1+Math.max(0,len-3)*.07+D.luck*.18;if(g)m*=1.5;return m}

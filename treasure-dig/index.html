@@ -53,7 +53,7 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(){var d=null;try{var s=localStorage.getItem('treasuredig_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('treasuredig_top',j)}catch(e){}MEM.top=j}
-function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · best island haul</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div'+(e&&e.t===hi?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n+' <small>(island '+e.l+')</small>':'—')+'</span><span>'+(e?'💰 '+e.s:'—')+'</span></div>'}return h}
+function boardHTML(hi){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · best island haul</h4>';for(var i=0;i<10;i++){var e=t[i];h+='<div'+(e&&e.t===hi?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n+' <small>(island '+e.l+')</small>':'—')+'</span><span>'+(e?'💰 '+e.s:'—')+'</span></div>'}return h}
 /* ---------- audio ---------- */
 var AC=null;function beep(f,d,ty,v){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
 /* ---------- island ---------- */
@@ -91,7 +91,7 @@ function dig(cx,cy){if(G.state!=='play')return;if(G.energy<=0)return;if(cx===und
   if(G.left<=0)setTimeout(finish,700);else if(G.energy<=0)setTimeout(finish,700)}
 function finish(){if(G.state!=='play')return;G.state='over';D=load();var bonus=G.left<=0?G.energy*5:0,tot=G.haul+bonus,won=G.left<=0;
   D.coins+=tot;if(G.haul>D.best)D.best=G.haul;if(won){D.level++;D.maxLevel=Math.max(D.maxLevel,D.level)}save();
-  var top=loadTop(),ent={n:who,s:G.haul,l:G.level,t:Date.now()};if(G.haul>0){top.push(ent);top.sort(function(a,b){return b.s-a.s||a.t-b.t});top.splice(3);saveTop(top)}
+  var top=loadTop(),ent={n:who,s:G.haul,l:G.level,t:Date.now()};if(G.haul>0){top.push(ent);top.sort(function(a,b){return b.s-a.s||a.t-b.t});top.splice(10);saveTop(top)}
   var missed='';Object.keys(G.items).forEach(function(k){var it=G.items[k];if(it.k==='t')missed+='<span class="found">'+TRE[it.i].e+'</span>'});
   $('ot').textContent=won?'🎉 Island cleared!':'😮 Out of energy!';
   $('op').innerHTML='Treasure found: <b>💰 '+G.haul+'</b>'+(bonus?'<br>Energy bonus: +'+bonus:'')+'<br>'+G.found.map(function(f){return '<span class="found">'+f.e+'</span>'}).join('')+(missed?'<br><small>Missed:</small> '+missed:'')+'<br>🪙 You now have '+D.coins+' coins to spend.'+(won?'<br>Next: Island '+D.level:'<br>Try this island again!');

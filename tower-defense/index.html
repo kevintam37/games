@@ -71,7 +71,7 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(m){var d=null;try{var s=localStorage.getItem('towerdef_top_'+m);if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM['top'+m])d=JSON.parse(MEM['top'+m]);return d||[]}
 function saveTop(m,t){var j=JSON.stringify(t);try{localStorage.setItem('towerdef_top_'+m,j)}catch(e){}MEM['top'+m]=j}
-function boardHTML(m,hi){var t=loadTop(m),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · '+MAPS[m].n+'</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div'+(e&&e.t===hi?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?(e.w>=WAVES?'🏆 Won':'Wave '+e.w):'—')+'</span></div>'}return h}
+function boardHTML(m,hi){var t=loadTop(m),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · '+MAPS[m].n+'</h4>';for(var i=0;i<10;i++){var e=t[i];h+='<div'+(e&&e.t===hi?' class="me"':'')+'><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?(e.w>=WAVES?'🏆 Won':'Wave '+e.w):'—')+'</span></div>'}return h}
 /* ---------- audio ---------- */
 var AC=null;function beep(f,d,ty,v,f2){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
 /* ---------- game ---------- */
@@ -114,7 +114,7 @@ function damage(e,d){if(e.hp<=0)return;e.hp-=d;if(e.hp<=0){var k=G.en.indexOf(e)
 function fx(x,y,s){G.fx.push({txt:s,x:x,y:y,vy:-30,t:.8})}
 function finish(win){
   if(G.state!=='play')return;G.state=win?'win':'lose';D=load();var wv=win?WAVES:Math.max(0,G.wave-(G.spawn?1:0)),m=G.mi;if(wv>D.best[m])D.best[m]=wv;if(win)D.wins[m]++;save();
-  var top=loadTop(m),ent={n:who,w:wv,t:Date.now()};if(wv>0){top.push(ent);top.sort(function(a,b){return b.w-a.w||a.t-b.t});top.splice(3);saveTop(m,top)}
+  var top=loadTop(m),ent={n:who,w:wv,t:Date.now()};if(wv>0){top.push(ent);top.sort(function(a,b){return b.w-a.w||a.t-b.t});top.splice(10);saveTop(m,top)}
   $('ot').textContent=win?'🏆 You win!':'💥 Base destroyed!';
   $('op').innerHTML=(win?'You stopped all '+WAVES+' waves on '+MAPS[m].n+'!':'You survived <b style="font-size:24px">'+wv+'</b> waves on '+MAPS[m].n+'.')+'<br>Your best here: '+D.best[m]+(D.wins[m]?' · Wins: '+D.wins[m]:'');
   $('board2').innerHTML=boardHTML(m,ent.t);$('over').classList.remove('hide');if(win)jingle()}

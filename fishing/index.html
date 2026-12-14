@@ -55,7 +55,7 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(){var d=null;try{var s=localStorage.getItem('fishing_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('fishing_top',j)}catch(e){}MEM.top=j}
-function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · biggest fish</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n+' '+e.f:'—')+'</span><span>'+(e?e.cm+' cm':'—')+'</span></div>'}return h}
+function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · biggest fish</h4>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n+' '+e.f:'—')+'</span><span>'+(e?e.cm+' cm':'—')+'</span></div>'}return h}
 var SKINS=[{n:'Classic Rowboat',a:'#b57a3a',b:'#6e4416',s:'#e8503a',p:0},{n:'Red Racer',a:'#f0604a',b:'#9a2a1a',s:'#fff',p:150},{n:'Ocean Blue',a:'#4a9cf0',b:'#1f4a9a',s:'#ffe45c',p:250},{n:'Pirate Ship',a:'#5a4a3a',b:'#241a10',s:'#222',p:400},{n:'Golden Yacht',a:'#ffe27a',b:'#c8921a',s:'#fff',p:900}];
 var LINEMAX=[.4,.55,.7,.85,1],LINEN=['40','55','70','85','100'];
 function maxDepth(){return LINEMAX[Math.min(4,D.line)]}
@@ -87,7 +87,7 @@ function catchFish(){var f=G.R.fish,sp=f.sp;
   var cm=Math.max(2,Math.round(sp.base*(.6+.8*Math.random())*(1+.3*f.r)*(1+.08*D.ht))),price=Math.max(2,Math.round(Math.pow(cm,.7)*(1+f.r*1.6)*(1+.1*D.mk))),lucky=Math.random()<.1*D.ls;if(lucky)price*=2;
   D=load();var rec=D.caught[sp.id],isNew=!rec;if(!rec){rec=D.caught[sp.id]={n:0,max:0}}rec.n++;var big=cm>rec.max;if(big)rec.max=cm;D.coins+=price;D.total++;save();
   var top=loadTop(),mine=top.filter(function(e){return e.n===who})[0];
-  if(!mine||cm>mine.cm){top=top.filter(function(e){return e.n!==who});top.push({n:who,f:sp.e,cm:cm,t:Date.now()});top.sort(function(a,b){return b.cm-a.cm});top.splice(3);saveTop(top)}
+  if(!mine||cm>mine.cm){top=top.filter(function(e){return e.n!==who});top.push({n:who,f:sp.e,cm:cm,t:Date.now()});top.sort(function(a,b){return b.cm-a.cm});top.splice(10);saveTop(top)}
   var idx=G.fish.indexOf(f);if(idx>=0)G.fish.splice(idx,1);G.mode='idle';G.R=null;G.bite=null;G.hook.tx=180;G.hook.ty=WY;
   G.jump={f:f,e:sp.e,x0:G.hook.x,y0:G.hook.y>WY?WY:G.hook.y,t:0};splash(G.hook.x,WY,16);for(var q=0;q<14;q++)G.part.push({x:176,y:WY-60,vx:(Math.random()-.5)*160,vy:-90-Math.random()*70,t:1,c:['#ffe45c','#ff7ac8','#7af5ff','#fff'][q%4],r:2.5});G.fx.push({txt:cm+' cm',x:180,y:WY+60,vy:-20,t:1.6});
   $('reel').classList.add('hide');

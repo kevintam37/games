@@ -26,7 +26,7 @@ canvas{display:block;width:100%;border-radius:12px;touch-action:manipulation;bac
 <div id="hud"><div>🪙 <span id="hCoins">0</span><small>coins</small></div><div>📈 <span id="hInc">0</span>/s<small>income</small></div><div>⭐ <span id="hStar">1</span><small>zoo stars</small></div><div>🏅 <span id="hLv">1</span><small>zoo level</small></div></div>
 <canvas id="cv"></canvas>
 <div id="msg">Tap a pen to pick it. Tap it again to pet the animals and earn coins! Keep them fed and happy. 🐰</div>
-<div id="tabs"><button data-t="pen" class="on">🐾 Pen</button><button data-t="shop">🏪 Shops</button><button data-t="up">⬆️ Upgrades</button><button data-t="top">🏆 Top 3</button></div>
+<div id="tabs"><button data-t="pen" class="on">🐾 Pen</button><button data-t="shop">🏪 Shops</button><button data-t="up">⬆️ Upgrades</button><button data-t="top">🏆 Top 10</button></div>
 <div id="panel"></div>
 </div>
 <script>
@@ -71,7 +71,7 @@ function upCostG(k){var c=UPS[k].c,l=D.up[k];return l<c.length?c[l]:null}
 function cell(i){return {x:X0+(i%3)*(CELLW+GAP),y:Y0+Math.floor(i/3)*(CELLH+GAP)}}
 function pop(x,y,t,c){S.fl.push({x:x,y:y,t:t,c:c||'#fff',a:1.2})}
 function note(t){$('msg').textContent=t}
-function updTop(){var t=loadTop().filter(function(e){return e.n!==who});t.push({n:who,l:zooLv(),s:stars()});t.sort(function(a,b){return b.l-a.l});t.splice(3);saveTop(t)}
+function updTop(){var t=loadTop().filter(function(e){return e.n!==who});t.push({n:who,l:zooLv(),s:stars()});t.sort(function(a,b){return b.l-a.l});t.splice(10);saveTop(t)}
 function afford(c){return D.coins>=c}
 function pay(c){D.coins-=c;beep(520,.1,'triangle',.05,780)}
 function refresh(){updTop();save();hud();renderPanel()}
@@ -159,7 +159,7 @@ function renderPanel(){var el=$('panel'),h='';if(!D)return;
       '<button data-a="clear" style="flex-basis:100%;background:#7a3a3a">🗑️ Clear pen (get half back)</button></div>'}}
   else if(tab==='shop'){h='<h3>🏪 Shops (earn coins all the time)</h3><div class="list">';SHOPS.forEach(function(s,i){var l=D.shops[i];h+='<button data-a="shop" data-i="'+i+'" '+(l<SHOPMAX&&afford(shopCost(i))?'':'disabled')+'>'+s[0]+' '+s[1]+' · level '+l+(l>=SHOPMAX?' (MAX)':' · 🪙 '+fmt(shopCost(i)))+'<br><small>+'+fmtI(s[3])+' coins/s per level</small></button>'});h+='</div>'}
   else if(tab==='up'){h='<h3>⬆️ Zoo upgrades</h3><div class="list">';for(var k in UPS){var u=UPS[k],c=upCostG(k),l=D.up[k];h+='<button data-a="up" data-k="'+k+'" '+(c!==null&&afford(c)?'':'disabled')+'>'+u.n+' · level '+l+(c===null?' (MAX)':' · 🪙 '+fmt(c))+'<br><small>'+u.d+'</small></button>'}h+='</div>'}
-  else{var t=loadTop(),med=['🥇','🥈','🥉'];h='<div class="board"><h4>🏆 Top 3 zoos · zoo level</h4>';for(var m=0;m<3;m++){var e=t[m];h+='<div><span>'+med[m]+' '+(e?e.n+"'s Zoo":'—')+'</span><span>'+(e?'Lv '+e.l:'—')+'</span></div>'}h+='</div><div style="margin-top:8px;font-size:13px">Zoo level goes up when you add pens, animals, shops and upgrades.</div>'}
+  else{var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'];h='<div class="board"><h4>🏆 Top 10 zoos · zoo level</h4>';for(var m=0;m<10;m++){var e=t[m];h+='<div><span>'+med[m]+' '+(e?e.n+"'s Zoo":'—')+'</span><span>'+(e?'Lv '+e.l:'—')+'</span></div>'}h+='</div><div style="margin-top:8px;font-size:13px">Zoo level goes up when you add pens, animals, shops and upgrades.</div>'}
   el.innerHTML=h}
 $('panel').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;var a=b.dataset.a,i=+b.dataset.i;
   if(a==='plot')A.buyPlot(sel);else if(a==='pick')A.pick(sel,i);else if(a==='feed')A.feed(sel);else if(a==='pet'){A.pet(sel);hud()}else if(a==='add')A.add(sel);else if(a==='upg')A.upgrade(sel);else if(a==='clear')A.clear(sel);else if(a==='shop')A.shop(i);else if(a==='up')A.up(b.dataset.k)});

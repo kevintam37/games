@@ -47,7 +47,7 @@ function load(){var d=null;try{var s=localStorage.getItem(key());if(s)d=JSON.par
 function save(){var j=JSON.stringify(D);try{localStorage.setItem(key(),j)}catch(e){}MEM[key()]=j}
 function loadTop(){var d=null;try{var s=localStorage.getItem('trampoline_top');if(s)d=JSON.parse(s)}catch(e){}if(!d&&MEM.top)d=JSON.parse(MEM.top);return d||[]}
 function saveTop(t){var j=JSON.stringify(t);try{localStorage.setItem('trampoline_top',j)}catch(e){}MEM.top=j}
-function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉'],h='<h4>🏆 Top 3 · best score</h4>';for(var i=0;i<3;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n+' · '+e.h+' m':'—')+'</span><span>'+(e?e.s:'—')+'</span></div>'}return h}
+function boardHTML(){var t=loadTop(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],h='<h4>🏆 Top 10 · best score</h4>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n+' · '+e.h+' m':'—')+'</span><span>'+(e?e.s:'—')+'</span></div>'}return h}
 var AC=null;function beep(f,d,ty,v,f2){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
 /* ---------- state ---------- */
 var S={mode:'ready',t:0,time:60,px:TX,py:0,vy:0,ang:0,rot:0,fq:0,fl:0,combo:0,score:0,coins:0,maxH:0,flipsTot:0,cam:0,items:[],spawnY:140,part:[],pop:[],mat:0,sq:0,inv:0,dizzy:0,mv:0,tgt:null,tw:150,zone:0,landings:0,air:false,bestCombo:0};
@@ -104,7 +104,7 @@ function ground(){S.combo=0;S.vy=330;S.fq=0;S.fl=0;S.ang=0;S.rot=0;S.time=Math.m
 function hit(it){S.inv=1.4;S.combo=0;S.dizzy=.7;S.fq=0;S.fl=0;if(S.vy>0)S.vy=-80;popup('Ouch!','#ff8a8a');beep(180,.25,'sawtooth',.07,70);spark(S.px,S.py+28,'#fff',10)}
 function hud(){$('hT').textContent='⏱ '+Math.ceil(S.time)+' (×'+DUR[S.di].m+')';$('hS').textContent='⭐ '+S.score;$('hC').textContent='🔥 x'+S.combo;$('hH').textContent='⬆ '+Math.round(S.py/20)+' m';$('coins').textContent='🪙 '+D.coins}
 function endRun(){S.mode='over';D=load();var h=Math.round(S.maxH/20),sc=S.score+h*5,earn=S.coins+Math.floor(sc/40);D.coins+=earn;var nb=sc>D.best;if(nb)D.best=sc;if(h>D.bestH)D.bestH=h;D.flips+=S.flipsTot;save();
-  var top=loadTop().filter(function(e){return e.n!==who});if(D.best>0)top.push({n:who,s:D.best,h:D.bestH});top.sort(function(a,b){return b.s-a.s});top.splice(3);saveTop(top);$('board').innerHTML=boardHTML();hud();beep(500,.4,'triangle',.07,900);
+  var top=loadTop().filter(function(e){return e.n!==who});if(D.best>0)top.push({n:who,s:D.best,h:D.bestH});top.sort(function(a,b){return b.s-a.s});top.splice(10);saveTop(top);$('board').innerHTML=boardHTML();hud();beep(500,.4,'triangle',.07,900);
   S.final={sc:sc,h:h,earn:earn,nb:nb};var o=$('ov');o.classList.remove('hide');o.innerHTML='<div class="big">⏱ Time\'s up!</div>'+(nb?'<div style="color:#ffd23f">🏆 NEW BEST SCORE!</div>':'')+'<div>Score: '+sc+' <small>(time mode ×'+DUR[S.di].m+')</small></div><div>Height: '+h+' m · Flips: '+S.flipsTot+'</div><div>Best combo: x'+S.bestCombo+'</div><div>🪙 +'+earn+' coins</div><button id="again">▶ Jump again</button>';$('again').onclick=function(){startRun()}}
 /* ---------- drawing ---------- */
 function hex(c){return [parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]}
