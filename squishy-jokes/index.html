@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Joke Squishy Show</title>
+<script src="../cloud-sync.js"></script>
+<script src="../mpe-theme.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#3a1d6e;color:#fff;padding:8px;-webkit-user-select:none;user-select:none}
+#wrap{max-width:520px;margin:auto}#home{color:#d9c2ff;font-size:14px}h1{font-size:23px;margin:4px 0;text-align:center}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 12px;cursor:pointer;background:#ffd23f;color:#3a1d6e;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}
+button.s{background:#5b3a9a;color:#fff}button.on{background:#ffd23f;color:#3a1d6e}button.g{background:#46d38b;color:#0b2a17}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.card{background:#512b92;border-radius:16px;padding:12px;margin-top:10px;text-align:center}.card h3{margin:0 0 6px;font-size:16px;color:#ffd23f}.card small{color:#d9c2ff}
+#meterbox{background:#27114d;border-radius:14px;padding:10px 12px;margin-top:8px}
+#meter{height:26px;background:#5b3a9a;border-radius:14px;overflow:hidden;position:relative}#mf{height:100%;width:0;background:linear-gradient(90deg,#ff7ac8,#ffd23f,#46d38b);transition:width .5s}
+#meter span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;text-shadow:0 1px 2px #000}
+.jk{display:block;width:100%;text-align:left;margin:7px 0;padding:12px;background:#6a3fb8;color:#fff;font-weight:700;font-size:15px;line-height:1.3}
+.jk:active{background:#8a5fd8}
+#tbar{position:relative;height:34px;background:#27114d;border-radius:10px;margin:10px 0;overflow:hidden}#tg{position:absolute;top:0;bottom:0;left:30%;width:40%;background:rgba(255,210,63,.3)}#tp{position:absolute;top:0;bottom:0;left:42%;width:16%;background:rgba(70,211,139,.55)}#tm{position:absolute;top:0;bottom:0;width:8px;background:#fff;border-radius:4px;left:0}
+.crowd{font-size:30px;letter-spacing:4px;margin:6px 0}.big{font-size:22px;font-weight:900;color:#ffd23f;margin:6px 0}
+.bag{font-size:84px;cursor:pointer;display:inline-block;animation:wob 1s infinite}@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.sq{font-size:90px}.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cd{border-radius:10px;padding:5px 2px;text-align:center;font-size:10px;line-height:1.15;border:2px solid #6a3fb8;background:#27114d;min-height:70px;position:relative}.cd .e{font-size:26px}.cd.no{opacity:.28}.cd b{position:absolute;top:1px;right:3px;color:#ffd23f;font-size:10px}
+.r0{border-color:#9aa0c0}.r1{border-color:#46d38b}.r2{border-color:#4aa8ff}.r3{border-color:#c07bff}.r4{border-color:#ffd23f;background:#3a3410;box-shadow:0 0 10px #ffd23f}
+.board div{display:flex;justify-content:space-between;font-weight:800;padding:3px 4px;text-align:left}
+.news{background:#2a1160;border-radius:12px;padding:8px 10px;font-size:14px;margin-top:8px}
+</style></head><body><div id="wrap">
+<a id="home" href="../">← Games home</a>
+<h1>😂 Joke Squishy Show</h1>
+<div class="row" id="who"></div>
+<div id="meterbox"><div id="meter"><div id="mf"></div><span id="mt"></span></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px;font-weight:800"><span id="mi"></span><span id="mc"></span></div></div>
+<div class="row" id="tabs"></div>
+<div id="main"></div>
+</div>
+<script>
+(function(){
+var NAMES=['Levin','Ericca','Winston','Evelyn','Haylen','Michael'];
+var J=[
+['Why did the scarecrow win an award?','He was outstanding in his field!'],['What do you call a fake noodle?','An impasta!'],['Why don\'t eggs tell jokes?','They would crack each other up!'],['What do you call cheese that is not yours?','Nacho cheese!'],['Why did the cookie go to the doctor?','It felt crummy!'],['What did the ocean say to the beach?','Nothing, it just waved!'],['What do you call a sleeping bull?','A bulldozer!'],['Why did the math book look sad?','It had too many problems!'],['What do you call a bear with no teeth?','A gummy bear!'],['Why did the bicycle fall over?','It was two tired!'],['What is brown and sticky?','A stick!'],['What do you call a dinosaur that crashes cars?','Tyrannosaurus Wrecks!'],['What did one wall say to the other?','I will meet you at the corner!'],['Why do bees have sticky hair?','They use honeycombs!'],['What did the paper say to the pencil?','Write on!'],
+['Why did the banana go to the doctor?','It was not peeling well!'],['What do you call a pig that does karate?','A pork chop!'],['Why was the broom late?','It over-swept!'],['What do you get when you cross a snowman and a vampire?','Frostbite!'],['What did the left eye say to the right eye?','Between us, something smells!'],['How does a penguin build its house?','Igloos it together!'],['What do you call a cow with no legs?','Ground beef!'],['What do you call a fish wearing a bowtie?','Sofishticated!'],['Why can not a nose be 12 inches long?','Because then it would be a foot!'],['Why did the tomato turn red?','It saw the salad dressing!'],['What do you call two birds in love?','Tweethearts!'],['Why did the music teacher need a ladder?','To reach the high notes!'],['What do you call a dog magician?','A labracadabrador!'],['Why did the golfer bring two pairs of pants?','In case he got a hole in one!'],['What do you call an elephant at the North Pole?','Lost!'],
+['What did the zero say to the eight?','Nice belt!'],['What do you call a sleeping dinosaur?','A dino-snore!'],['Why was the computer cold?','It left its Windows open!'],['What do you call an alligator in a vest?','An investigator!'],['Why did the pony get sent to his room?','He would not stop horsing around!'],['What is a ghost\'s favorite dessert?','I scream!'],['What do you call a bee that cannot make up its mind?','A maybe!'],['What kind of music do mummies listen to?','Wrap!'],['Why did the football coach go to the bank?','To get his quarterback!'],['Why is the soccer field always wet?','Because the players dribble!'],['How do you make a tissue dance?','Put a little boogie in it!'],['What do you call a boomerang that will not come back?','A stick!'],['Why did the chicken go to the library?','To read a bok bok book!'],['What did the sock say to the shoe?','Stop stepping on me, you big sole!'],['Why did the kid bring a ladder to school?','Because he wanted to go to high school!'],
+['What is a squishy\'s favorite sport?','Squeeze-ball!'],['Why did the squishy go to school?','To get more well-rounded!'],['I asked the librarian for a book on paranoia. What did she whisper?','It is right behind you!'],['Why did the robot get a promotion?','It always pushed the right buttons!'],['Why do not skeletons fight each other?','They do not have the guts!'],['What did the janitor say when he jumped out of the closet?','Supplies!'],['Why did the invisible man turn down the job?','He could not see himself doing it!'],['What is the best time to go to the dentist?','Tooth-hurty!'],['What did the pizza say to the squishy?','You are sweet, but I am a little cheesy!'],['I am reading a book about anti-gravity. How is it?','It is impossible to put down!'],['What do you call a fish with no eyes?','A fsh!'],['Why did the cookie cry?','Its mom had been a wafer so long!'],['Why can you never trust stairs?','They are always up to something!'],['What did the big squishy say to the small squishy?','Do not worry, I have got you in a squeeze!'],['Why did the sun go to school?','To get a little brighter!']];
+J=J.map(function(a,i){return{s:a[0],p:a[1],t:Math.min(3,Math.floor(i/15))}});
+var TN=['😅 Groaner','😄 Funny','😂 Hilarious','🤣 LEGENDARY'],BASE=[10,18,30,48];
+var TRAITS={
+ s:{shape:[['🍞','Toast'],['🍩','Donut'],['🐱','Kitty'],['🐶','Puppy'],['🐰','Bunny'],['🐼','Panda'],['🐙','Octopus'],['🦄','Unicorn'],['🐉','Dragon'],['🌈','Rainbow']]},
+ g:{shape:[['🔵','Goo Ball'],['🍡','Squeeze Blob'],['🧿','Stretch Orb'],['🫐','Dough Drop'],['🍇','Putty Pop'],['🥭','Jelly Glob'],['🍊','Wobble Ball'],['🍥','Gummy Glob'],['🧊','Mochi Blob'],['💠','Rainbow Glob']]}};
+var COL=['Red','Orange','Yellow','Green','Teal','Blue','Purple','Pink','Silver','Gold'],HUE=[0,28,52,120,175,215,275,325,210,45];
+var PAT=['Plain','Dots','Stripes','Hearts','Stars','Swirls','Checks','Zigzag','Galaxy','Rainbow swirl'];
+var EYE=['Dot','Sleepy','Happy','Sparkle','Wink','Round','Big','Heart','Star','Rainbow'];
+var ACC=['','🎀','🎩','👓','🧢','🎧','🌸','⭐','🎈','👑'],ACN=['No accessory','Bow','Top hat','Glasses','Cap','Headphones','Flower','Star','Balloon','Crown'];
+var SPK=['None','Dust','Glitter','Shimmer','Foil','Pearl','Glow','Neon','Prism','Diamond'];
+var SCT=['Plain','Vanilla','Strawberry','Mint','Grape','Peach','Cookie','Bubblegum','Cotton candy','Unicorn dream'];
+var SQZ=['Soft','Squeaky','Gooey','Fluffy','Jelly','Mochi','Slow-rise','Stretchy','Bouncy','Ultra'];
+var SIZ=['Tiny','Mini','Small','Little','Medium','Big','Large','Huge','Jumbo','Giant'];
+var TOTAL=1000000000,CAPM=30;
+function dig(id){var a=[],v=id;for(var i=0;i<9;i++){a.push(v%10);v=Math.floor(v/10)}return a}
+function rOf(id){var n=0;dig(id).forEach(function(d){if(d===9)n++});return Math.min(5,n)}
+function info(it){var d=dig(it.id),sh=TRAITS[it.t].shape[d[0]];return{e:sh[0],nm:(d[5]>0?SPK[d[5]]+' ':'')+COL[d[1]]+' '+sh[1],hue:HUE[d[1]],acc:ACC[d[4]],det:PAT[d[2]]+' · '+EYE[d[3]]+' eyes · '+ACN[d[4]]+' · '+SCT[d[6]]+' scent · '+SQZ[d[7]]+' · '+SIZ[d[8]],r:rOf(it.id),k:it.t==='s'?'Squishy':'Stretchy Goo'}}
+var RN=['Common','Uncommon','Rare','Epic','Legend','Mythic'],RP=[1,3,10,40,150,600],COIN=[5,15,50,200,1000,5000];
+var UPS=[['gain','😂 Bigger Laughs','+8% meter per joke',8,50],['luck','🍀 Lucky Bags','Rarer squishies',8,80]];
+var who='Levin',D,tab='show',st='pick',cur=null,hand=[],res=null,bagN=0,mpos=0,raf=0,t0=0,pop=null;
+var $=function(i){return document.getElementById(i)};
+function fresh(){return{found:0,byR:[0,0,0,0,0,0],best:[],recentF:[],pts:0,meter:0,qs:0,qn:0,coins:0,recent:[],told:0,bags:0,up:{gain:0,luck:0},bestStreak:0,streak:0}}
+function key(n){return 'squishyjokes2_'+n}
+function load(){var d;try{d=JSON.parse(localStorage.getItem(key(who)))}catch(e){}var f=fresh();if(!d||typeof d!=='object')return f;for(var k in f)if(d[k]==null||typeof d[k]!==typeof f[k]||Array.isArray(d[k])!==Array.isArray(f[k]))d[k]=f[k];if(!d.up||typeof d.up.gain!=='number'||typeof d.up.luck!=='number')d.up=f.up;if(d.byR.length!==6)d.byR=f.byR;return d}
+function save(){try{localStorage.setItem(key(who),JSON.stringify(D))}catch(e){}}
+function tops(){var t;try{t=JSON.parse(localStorage.getItem('squishyjokes2_top'))}catch(e){}return Array.isArray(t)?t:[]}
+function score(){return D.pts}
+function addTop(){var s=score();if(s<=0)return;var t=tops().filter(function(e){return e.n!==who});t.push({n:who,s:s,t:Date.now()});t.sort(function(a,b){return b.s-a.s});t=t.slice(0,10);try{localStorage.setItem('squishyjokes2_top',JSON.stringify(t))}catch(e){}}
+function deal(){hand=[];var tries=0;while(hand.length<3&&tries<99){tries++;var i=Math.floor(Math.random()*J.length);if(hand.indexOf(i)<0)hand.push(i)}}
+function pickBag(){var Q=D.qn?D.qs/D.qn:0,p=Math.min(.7,.2+Q*.06+D.up.luck*.015),id=0,m=1;for(var i=0;i<9;i++){var d=Math.random()<p?9:Math.floor(Math.random()*9);id+=d*m;m*=10}return{t:Math.random()<.5?'s':'g',id:id}}
+function startTiming(i){cur=i;st='time';t0=performance.now();render();cancelAnimationFrame(raf);var tm=function(){var m=$('tm');if(!m||st!=='time')return;var p=.5+.5*Math.sin((performance.now()-t0)/1000*(2.4+Math.min(1.2,D.told*.01))-1.57);mpos=p;m.style.left='calc('+(p*100)+'% - '+(p*8)+'px)';raf=requestAnimationFrame(tm)};raf=requestAnimationFrame(tm)}
+function punch(){if(st!=='time')return;var d=Math.abs(mpos-.5),tim=d<.08?2:d<.22?1:0,j=J[cur],rep=D.recent.indexOf(cur)>=0,mult=tim===2?1.5:tim===1?1.2:.7;if(rep)mult*=.5;
+ var gain=Math.round(BASE[j.t]*mult*(1+.08*D.up.gain)),q=Math.max(0,j.t+(tim===2?1:tim===1?.5:0)-(rep?1:0));
+ D.recent.push(cur);if(D.recent.length>15)D.recent.shift();D.told++;D.qs+=q;D.qn++;D.meter+=gain;
+ var great=j.t>=2&&tim>=1;D.streak=great?D.streak+1:0;if(D.streak>D.bestStreak)D.bestStreak=D.streak;
+ res={j:j,tim:tim,rep:rep,gain:gain,great:great,full:D.meter>=CAPM};st='react';save();render()}
+function next(){if(res&&res.full){D.meter=Math.max(0,Math.min(CAPM-1,D.meter-CAPM));pop={it:pickBag(),taps:0};D.bags++;D.qs=0;D.qn=0;st='bag';bagN=0}else{st='pick';deal()}res=null;render()}
+function tapBag(){if(!pop)return;pop.taps++;if(pop.taps>=3){var it=pop.it,r=rOf(it.id);D.found++;D.byR[r]++;D.pts+=RP[r];D.coins+=COIN[r];pop.coin=COIN[r];D.recentF.unshift(it);D.recentF=D.recentF.slice(0,12);D.best.push(it);D.best.sort(function(a,b){return rOf(b.id)-rOf(a.id)});D.best=D.best.slice(0,24);pop.open=1;addTop();save()}render()}
+function afterBag(){pop=null;st='pick';deal();render()}
+function react(){var r=res;return r.tim===2?'🤣😂🤣😂🤣':r.tim===1?'😂😄😂😄😂':'😐🙂😐🙂😐'}
+function render(){
+ var h='';NAMES.forEach(function(n){h+='<button data-n="'+n+'" class="'+(n===who?'on':'s')+'">'+n+'</button>'});$('who').innerHTML=h;
+ $('mf').style.width=Math.min(100,D.meter/CAPM*100)+'%';$('mt').textContent='😂 Funny meter '+Math.min(CAPM,Math.round(D.meter))+'/'+CAPM;
+ var Q=D.qn?D.qs/D.qn:0;$('mi').textContent='Bag quality: '+(Q>=2.5?'⭐⭐⭐ great':Q>=1.5?'⭐⭐ good':Q>=.7?'⭐ ok':'meh');$('mc').textContent='🪙 '+D.coins;
+ var T=[['show','🎤 Show'],['coll','🧸 Squishies'],['shop','⬆️ Upgrades'],['top','🏆 Top 10']];h='';T.forEach(function(t){h+='<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'s')+'">'+t[1]+'</button>'});$('tabs').innerHTML=h;
+ var x=tab==='show'?vShow():tab==='coll'?vColl():tab==='shop'?vShop():vTop();$('main').innerHTML=x;save()}
+function vShow(){var x='';
+ if(st==='pick'){if(!hand.length)deal();x='<div class="card"><h3>🎤 Pick a joke to tell!</h3><small>Some jokes are funnier than others. Better jokes and perfect timing fill the meter faster and give rarer squishies!</small>';hand.forEach(function(i){x+='<button class="jk" data-a="tell" data-b="'+i+'">'+J[i].s+'</button>'});x+='<div class="row"><button class="s" data-a="swap">🔄 New jokes</button></div></div>'}
+ else if(st==='time'){x='<div class="card"><h3>🎤 '+J[cur].s+'</h3><small>Tap when the white bar is in the green zone for perfect timing!</small><div id="tbar"><div id="tg"></div><div id="tp"></div><div id="tm"></div></div><button class="g" data-a="punch" style="font-size:18px;padding:14px 22px">😂 Say the punchline!</button></div>'}
+ else if(st==='react'){var r=res;x='<div class="card"><small>'+r.j.s+'</small><div class="big">'+r.j.p+'</div><div class="crowd">'+react()+'</div><div class="big">'+TN[r.j.t]+(r.great?' · 🌟 GREAT JOKE!':'')+'</div><div>'+(r.tim===2?'Perfect timing! ':r.tim===1?'Good timing. ':'Bad timing... ')+(r.rep?'(You told this one recently, so it is less funny.) ':'')+'<br><b>+'+r.gain+' funny</b>'+(D.streak>1?' · 🔥 '+D.streak+' great jokes in a row':'')+'</div>'+(r.full?'<div class="big">🎉 Meter full! A blind bag is ready!</div>':'')+'<div class="row"><button data-a="next" class="g">'+(r.full?'🎁 Open my blind bag':'Next joke ▶')+'</button></div></div>'}
+ else if(st==='bag'){if(!pop.open)x='<div class="card"><h3>🎁 Blind bag!</h3><div class="bag" data-a="tapbag">🛍️</div><div class="big">Tap the bag '+(3-pop.taps)+' more time'+(3-pop.taps>1?'s':'')+'!</div></div>';
+  else{var f=info(pop.it);x='<div class="card r'+f.r+'" style="border:3px solid"><h3>It is a '+RN[f.r]+' '+f.k+'!</h3>'+art(f,'sq')+'<div class="big">'+f.nm+'</div><small>#'+pop.it.id.toLocaleString('en-US')+' of 1,000,000,000</small><br><small>'+f.det+'</small><div class="good" style="margin-top:6px">+🪙 '+pop.coin+' · +'+RP[f.r]+' points</div><div class="row"><button data-a="afterbag" class="g">Keep joking ▶</button></div></div>'}}
+ return x}
+function art(f,cl){return '<div class="'+cl+'" style="position:relative;display:inline-block"><span style="display:inline-block;border-radius:50%;padding:8px;background:radial-gradient(circle at 35% 30%,hsl('+f.hue+',85%,75%),hsl('+f.hue+',75%,45%))">'+f.e+'</span>'+(f.acc?'<span style="position:absolute;top:-8px;right:-6px;font-size:.45em">'+f.acc+'</span>':'')+'</div>'}
+function vColl(){var x='<div class="card"><h3>🧸 My collection</h3><div class="big">'+D.found.toLocaleString('en-US')+' found</div><small>Out of 1,000,000,000 squishies and 1,000,000,000 stretchy goos! Score '+D.pts+'</small><div class="row" style="font-size:12px">'+RN.map(function(n,i){return '<span class="cd r'+i+'" style="min-height:0;padding:3px 7px">'+n+' '+D.byR[i]+'</span>'}).join('')+'</div></div>';
+ function grid(t,l){var y='<div class="card"><h3>'+t+'</h3><div class="cg">';l.forEach(function(it){var f=info(it);y+='<div class="cd r'+f.r+'"><div class="e" style="font-size:30px">'+art(f,'').replace('padding:8px','padding:4px')+'</div>'+f.nm+'<br><span style="opacity:.7">#'+it.id.toLocaleString('en-US')+'</span></div>'});return y+'</div></div>'}
+ if(!D.found)return x+'<div class="card">No finds yet. Tell great jokes to fill the meter and open a blind bag!</div>';
+ return x+grid('⭐ My rarest',D.best.slice(0,12))+grid('🕒 Latest finds',D.recentF)}
+function vShop(){var x='<div class="card"><h3>⬆️ Upgrades</h3>';UPS.forEach(function(u){var l=D.up[u[0]],p=Math.round(u[4]*Math.pow(2,l));x+='<div class="row" style="justify-content:space-between;align-items:center;margin:8px 0;text-align:left"><span><b>'+u[1]+'</b> · Level '+l+'/'+u[3]+'<br><small>'+u[2]+'</small></span><button data-a="buyup" data-b="'+u[0]+'" '+(l>=u[3]?'disabled':'')+'>'+(l>=u[3]?'Max':'🪙 '+p)+'</button></div>'});return x+'<small>Earn 🪙 coins every time you open a bag. Rarer finds give more!</small></div><div class="card"><div class="row"><button class="s" data-a="reset">New game</button></div></div>'}
+function vTop(){var t=tops(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],x='<div class="card board"><h3>🏆 Top 10 · collection score</h3>';for(var i=0;i<10;i++){var e=t[i];x+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?e.s:'—')+'</span></div>'}return x+'<small>Points per find: Common 1, Uncommon 3, Rare 10, Epic 40, Legend 150, Mythic 600.</small></div>'}
+var A={tell:function(i){startTiming(+i)},punch:punch,next:next,tapbag:tapBag,afterbag:afterBag,swap:function(){deal();render()},
+ buyup:function(k){var u=UPS.filter(function(x){return x[0]===k})[0],l=D.up[k],p=Math.round(u[4]*Math.pow(2,l));if(l>=u[3]||D.coins<p)return;D.coins-=p;D.up[k]++;render()},
+ reset:function(){if(confirm('Start a new game for '+who+'? Your Top 10 score stays.')){D=fresh();st='pick';pop=null;res=null;deal();save();render()}}};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-n],[data-t],[data-a]');if(!b)return;
+ if(b.dataset.n){who=b.dataset.n;D=load();st='pick';pop=null;res=null;deal();render();return}
+ if(b.dataset.t){tab=b.dataset.t;render();return}
+ var f=A[b.dataset.a];if(f)f(b.dataset.b)});
+D=load();deal();render();
+window.SJ={get D(){return D},A:A,get S(){return{st:st,res:res,pop:pop,hand:hand,cur:cur}},J:J,setMpos:function(v){mpos=v},render:render,pickBag:pickBag,rOf:rOf,info:info};
+})();
+</script></body></html>
