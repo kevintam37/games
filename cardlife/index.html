@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Card Shop Life</title>
+<script src="../cloud-sync.js"></script>
+<script src="../mpe-theme.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#1b2440;color:#fff;padding:8px;-webkit-user-select:none;user-select:none}
+#wrap{max-width:560px;margin:auto}#home{color:#9fd0ff;font-size:14px}h1{font-size:23px;margin:4px 0;text-align:center}
+button{font:inherit;font-weight:800;border:0;border-radius:11px;padding:8px 11px;cursor:pointer;background:#ffd23f;color:#1b2440;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}
+button.s{background:#34406a;color:#fff}button.on{background:#ffd23f;color:#1b2440}button.g{background:#46c37b;color:#0b2a17}button.r{background:#e86a6a;color:#fff}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+#bar{background:#101830;border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;gap:8px;flex-wrap:wrap}
+#en{width:90px;height:10px;background:#34406a;border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle}#en i{display:block;height:100%;background:#46c37b}
+.card{background:#26325a;border-radius:14px;padding:12px;margin-top:10px;text-align:left}.card h3{margin:0 0 6px;font-size:16px;color:#ffd23f}.card small{color:#b9c6ee}
+.news{background:#3a2f6a;border-radius:12px;padding:8px 10px;font-size:14px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tier{background:#1b2440;border-radius:10px;padding:7px;text-align:center;font-size:13px}
+.tier .b{display:flex;gap:4px;justify-content:center;margin-top:4px;flex-wrap:wrap}.tier button{padding:5px 7px;font-size:12px}
+.cg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.cd{border-radius:9px;padding:4px 2px;text-align:center;font-size:10px;line-height:1.15;border:2px solid #34406a;background:#1b2440;position:relative;min-height:62px}
+.cd .e{font-size:20px}.cd.no{opacity:.28}.cd b{position:absolute;top:1px;right:3px;font-size:10px;color:#ffd23f}
+.r0{border-color:#8a93b8}.r1{border-color:#46c37b}.r2{border-color:#4aa8ff}.r3{border-color:#b86bff}.r4{border-color:#ffd23f;background:#3a3410}
+.pack{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px}.pack .cd{width:84px}
+.board div{display:flex;justify-content:space-between;font-weight:800;padding:3px 4px}
+.bad{color:#ff9a9a}.good{color:#7dff9f}
+</style></head><body><div id="wrap">
+<a id="home" href="../">← Games home</a>
+<h1>🏪 Card Shop Life</h1>
+<div class="row" id="who"></div>
+<div id="bar"></div>
+<div class="row" id="tabs"></div>
+<div id="main"></div>
+</div>
+<script>
+(function(){
+var NAMES=['Levin','Ericca','Winston','Evelyn','Haylen','Michael'];
+var CATS=[['monster','🐲','Monster Cards','Collectible monster cards'],['football','🏈','Football Cards','Football player cards'],['sports','🏅','Sports Cards','Basketball, baseball, soccer, hockey and tennis cards']];
+var STORE_COST={monster:200,football:350,sports:500};
+var TIERS=[['Basic pack','🟦',6],['Super pack','🟪',15],['Ultra pack','🟨',40]];
+var ODDS=[[70,22,6,1.8,.2],[45,33,16,5,1],[20,35,30,12,3]];
+var RAR=['Common','Uncommon','Rare','Epic','Legend'],RV=[1,3,12,50,200];
+var GOALS=[500,1000,2500,5000,10000,25000,50000,100000,250000,1000000];
+var who='Levin',D,tab='town',cat='monster',report='',lastPack=null;
+var $=function(i){return document.getElementById(i)};
+/* cards */
+var CARDS={};
+(function(){
+ var a=['Flame','Aqua','Leaf','Volt','Frost','Stone','Wind','Shadow','Sun','Moon','Star','Dust'],bg=['#e8603a','#3a8ae8','#4fb55a','#e8c83a','#7fd0e8','#8a7a6a','#9ad0b0','#5a4a8a','#f0a030','#8a9ae0','#e0b0e8','#b0946a'],b=['pup','fin','claw','wing','horn'],be=['🐶','🐟','🦀','🦅','🦌'];
+ var m=[];for(var i=0;i<60;i++)m.push({n:a[i%12]+b[Math.floor(i/12)],e:be[Math.floor(i/12)],c:bg[i%12]});CARDS.monster=m;
+ var t=['Bay Sharks','Peak Wolves','River Kings','Desert Suns','Pine Rangers','Metro Jets','Lake Eagles','Coast Pirates','Valley Tigers','Iron Bulls','Storm Riders','Gold Miners'],p=['QB','RB','WR','DB','K'],f=[];
+ for(var i=0;i<60;i++)f.push({n:t[i%12]+' '+p[Math.floor(i/12)],e:'🏈',c:'#2f7a46'});CARDS.football=f;
+ var sp=[['🏀','Hoops'],['⚾','Baseball'],['⚽','Soccer'],['🏒','Hockey'],['🎾','Tennis']],tm=['Aces','Blazers','Comets','Dragons','Flyers','Giants','Hornets','Knights','Lions','Ravens','Stars','Titans'],s=[];
+ for(var i=0;i<60;i++){var q=sp[Math.floor(i/12)];s.push({n:tm[i%12]+' '+q[1],e:q[0],c:'#3a5a9a'})}CARDS.sports=s;
+ ['monster','football','sports'].forEach(function(k){CARDS[k].forEach(function(c,i){var r=(i*7)%60;c.r=r<30?0:r<45?1:r<54?2:r<58?3:4})});
+})();
+/* state */
+function fresh(){return{cash:100,day:1,en:100,stores:{monster:null,football:null,sports:null},coll:{monster:{},football:{},sports:{}},set:{},dem:{monster:1,football:1,sports:1},wp:{monster:1,football:1,sports:1},news:'Welcome! Work a shift, save up, then open your first card store.',best:0,sold:0,earned:0}}
+function key(n){return 'cardlife_'+n}
+function load(){var d;try{d=JSON.parse(localStorage.getItem(key(who)))}catch(e){}var f=fresh();if(!d||typeof d!=='object')return f;for(var k in f)if(d[k]==null)d[k]=f[k];return d}
+function save(){try{localStorage.setItem(key(who),JSON.stringify(D))}catch(e){}}
+function tops(){var t;try{t=JSON.parse(localStorage.getItem('cardlife_top'))}catch(e){}return Array.isArray(t)?t:[]}
+function addTop(s){if(s<=0)return;var t=tops().filter(function(e){return e.n!==who});t.push({n:who,s:Math.round(s),t:Date.now()});t.sort(function(a,b){return b.s-a.s});t=t.slice(0,10);try{localStorage.setItem('cardlife_top',JSON.stringify(t))}catch(e){}}
+/* helpers */
+function $$(n){n=Math.round(n);return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US')}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function wh(c,t){return Math.max(1,Math.round(TIERS[t][2]*.6*D.wp[c]*10)/10)}
+function ref(c,t){return TIERS[t][2]*(.8+.2*D.dem[c])}
+function cval(c,id){return RV[CARDS[c][id].r]*D.dem[c]}
+function cap(s){return 60*s.lvl}
+function stockN(s){return s.stock[0]+s.stock[1]+s.stock[2]}
+function collValue(c){var v=0,o=D.coll[c];for(var id in o)v+=cval(c,id)*o[id];return v}
+function worth(){var w=D.cash;CATS.forEach(function(k){var c=k[0],s=D.stores[c];w+=collValue(c)*.7;if(s){w+=s.inv*.6;for(var t=0;t<3;t++)w+=s.stock[t]*wh(c,t);for(var id in s.singles)w+=cval(c,id)*s.singles[id]*.7}});return w}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function pickCard(c,t){var r=Math.random()*100,o=ODDS[t],k=0,acc=0;for(;k<4;k++){acc+=o[k];if(r<acc)break}var l=CARDS[c].map(function(x,i){return[x,i]}).filter(function(p){return p[0].r===k});return l[Math.floor(Math.random()*l.length)][1]}
+function log(m){report=m}
+/* actions */
+var A={
+ work:function(){if(D.en<40)return say('Too tired. Go to bed first.');D.en-=40;D.cash+=30;D.earned+=30;say('You worked a shift at the diner: +$30.')},
+ buystore:function(c){var p=STORE_COST[c];if(D.stores[c])return;if(D.cash<p)return say('Need '+$$(p)+' for this store.');D.cash-=p;D.stores[c]={lvl:1,clerk:false,stock:[0,0,0],price:[7,17,45],rep:20,singles:{},mk:1.15,ad:0,worked:false,inv:p};tab='stores';cat=c;say('🎉 You opened '+name(c)+'!')},
+ buystock:function(c,t,q){var s=D.stores[c];if(!s)return;q=Math.min(+q,cap(s)-stockN(s));if(q<=0)return say('Shelves are full. Upgrade the store for more room.');var cost=wh(c,t)*q;if(D.cash<cost)return say('Need '+$$(cost)+'.');D.cash-=cost;s.stock[t]+=q;say('Stocked '+q+' '+TIERS[t][0]+(q>1?'s':'')+' for '+$$(cost)+'.')},
+ price:function(c,t,d){var s=D.stores[c];s.price[t]=Math.max(1,Math.round((s.price[t]+ +d)*10)/10)},
+ upgrade:function(c){var s=D.stores[c],p=150*s.lvl*s.lvl;if(s.lvl>=5)return;if(D.cash<p)return say('Need '+$$(p)+'.');D.cash-=p;s.inv+=p;s.lvl++;say('Store upgraded to level '+s.lvl+'. More room and more customers!')},
+ clerk:function(c){var s=D.stores[c];if(s.clerk){s.clerk=false;return say('Clerk let go.')}if(D.cash<100)return say('Need $100 to hire a clerk.');D.cash-=100;s.clerk=true;say('Clerk hired ($20 per day). Your store runs fully even when you are away.')},
+ workstore:function(c){var s=D.stores[c];if(s.worked)return say('You already worked here today.');if(D.en<30)return say('Too tired.');D.en-=30;s.worked=true;say('You will work the counter today: +25% customers.')},
+ ad:function(c){var s=D.stores[c],p=25*s.lvl;if(s.ad)return say('Already advertising today.');if(D.cash<p)return say('Need '+$$(p)+'.');if(D.en<10)return say('Too tired.');D.cash-=p;D.en-=10;s.ad=1;say('Posters are up! +30% customers today.')},
+ mk:function(c,v){D.stores[c].mk=+v},
+ list:function(c){var s=D.stores[c],n=0,o=D.coll[c];for(var id in o){if(o[id]>1){var x=o[id]-1;o[id]=1;s.singles[id]=(s.singles[id]||0)+x;n+=x}}say(n?'Put '+n+' extra cards in the singles case.':'You have no extra copies to list.')},
+ open:function(c,t){var p=wh(c,t);if(D.cash<p)return say('Need '+$$(p)+'.');D.cash-=p;var ids=[];for(var i=0;i<5;i++){var id=pickCard(c,t);ids.push(id);D.coll[c][id]=(D.coll[c][id]||0)+1}lastPack={c:c,ids:ids};checkSet(c);say('')},
+ dealer:function(c){var o=D.coll[c],v=0,n=0;for(var id in o)if(o[id]>1){var x=o[id]-1;v+=cval(c,id)*.6*x;n+=x;o[id]=1}D.cash+=v;say(n?'Sold '+n+' extra cards to the dealer for '+$$(v)+'.':'No extra copies to sell.')},
+ sleep:function(){endDay()},
+ reset:function(){if(confirm('Start a new game for '+who+'? Your Top 10 score stays.')){var b=D.best;D=fresh();D.best=b;save();render()}}
+};
+function name(c){return CATS.filter(function(k){return k[0]===c})[0][2]}
+function say(m){D.msg=m;}
+function checkSet(c){if(!D.set[c]&&Object.keys(D.coll[c]).length>=60){D.set[c]=1;D.cash+=1000;D.msg='🏆 Full '+name(c)+' collection! Bonus $1000!'}}
+/* day end */
+function endDay(){var lines=[],dayInc=0,exp=6;D.cash-=0;
+ CATS.forEach(function(k){var c=k[0],s=D.stores[c];if(!s)return;
+  var base=(3+s.lvl*3+s.rep/10)*D.dem[c]*(s.ad?1.3:1)*(s.clerk?1:(s.worked?1.25:.6));
+  var n=Math.max(0,Math.round(base*rnd(.75,1.25))),sold=[0,0,0],inc=0,left=0,sc=0,happy=0;
+  for(var i=0;i<n;i++){var r=Math.random(),t=r<.6?0:r<.9?1:2;if(s.stock[t]<=0){var alt=[0,1,2].filter(function(x){return s.stock[x]>0});if(!alt.length){left++;continue}t=alt[Math.floor(Math.random()*alt.length)]}
+   var rf=ref(c,t),p=s.price[t];if(p>rf*1.25){left++;continue}if(p<rf*.9&&Math.random()<.4){/* bargain: extra buyer */}s.stock[t]--;sold[t]++;inc+=p;happy++}
+  var ns=Math.round(n*.4);for(var j=0;j<ns;j++){var ids=Object.keys(s.singles).filter(function(id){return s.singles[id]>0});if(!ids.length)break;var id=ids[Math.floor(Math.random()*ids.length)],v=cval(c,id);if(s.mk<=1.3&&Math.random()<.8){s.singles[id]--;inc+=v*s.mk;sc++;happy++}}
+  s.rep=clamp(s.rep+happy*.15-left*.25,0,100);
+  var cost=(4*s.lvl)+(s.clerk?20:0);exp+=cost;dayInc+=inc;D.sold+=sold[0]+sold[1]+sold[2]+sc;
+  lines.push(k[1]+' '+k[2]+': '+n+' customers, sold '+(sold[0]+sold[1]+sold[2])+' packs'+(sc?' + '+sc+' singles':'')+' = '+$$(inc)+(left?' ('+left+' left without buying)':''));
+  s.worked=false;s.ad=0});
+ D.cash+=dayInc;var pay=Math.min(D.cash,exp);if(D.cash<exp)lines.push('⚠️ You could not pay all your bills this day.');D.cash-=pay;D.earned+=dayInc;
+ /* market */
+ var evs=[['A famous player won a trophy! Football cards are hot.','football',1.5],['A new monster cartoon came out! Monster cards are hot.','monster',1.5],['The big game is on TV! Sports cards are hot.','sports',1.5],['Rainy day: fewer people in town.',null,.8],['Collector fair in town! More customers.',null,1.2],['Card prices are cooling off a bit.','monster',.8],['The football season ended. Football cards cool down.','football',.8]];
+ var ev=Math.random()<.45?evs[Math.floor(Math.random()*evs.length)]:null;
+ CATS.forEach(function(k){var c=k[0];D.dem[c]=clamp(D.dem[c]*rnd(.9,1.12)+(1-D.dem[c])*.1,.6,2);D.wp[c]=clamp(D.wp[c]*rnd(.92,1.1)+(1-D.wp[c])*.1,.7,1.5);if(ev){if(!ev[1]||ev[1]===c)D.dem[c]=clamp(D.dem[c]*ev[2],.5,2.5)}});
+ D.news=ev?ev[0]:'A normal day in town.';D.day++;D.en=100;
+ var w=worth();if(w>D.best){D.best=w}addTop(D.best);
+ report='☀️ Day '+(D.day-1)+' report: earned '+$$(dayInc)+', bills '+$$(pay)+'. '+lines.join(' · ');D.msg='';save();render()}
+/* render */
+function render(){
+ var h='';NAMES.forEach(function(n){h+='<button data-n="'+n+'" class="'+(n===who?'on':'s')+'">'+n+'</button>'});$('who').innerHTML=h;
+ $('bar').innerHTML='<span>💵 '+$$(D.cash)+'</span><span>📅 Day '+D.day+'</span><span>⚡ <span id="en"><i style="width:'+D.en+'%"></i></span></span><span>💎 '+$$(worth())+'</span>';
+ var T=[['town','🏙️ Town'],['stores','🏪 Stores'],['cards','🃏 Cards'],['market','📈 Market'],['top','🏆 Top 10']];h='';T.forEach(function(t){h+='<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'s')+'">'+t[1]+'</button>'});$('tabs').innerHTML=h;
+ var m=$('main'),x='';if(D.msg)x+='<div class="news">💬 '+D.msg+'</div>';
+ if(tab==='town')x+=vTown();else if(tab==='stores')x+=vStores();else if(tab==='cards')x+=vCards();else if(tab==='market')x+=vMarket();else x+=vTop();
+ m.innerHTML=x;save()}
+function vTown(){var x='<div class="news">📰 '+D.news+'</div>';if(report)x+='<div class="card"><small>'+report+'</small></div>';
+ var g=GOALS.filter(function(v){return v>worth()})[0]||0;
+ x+='<div class="card"><h3>🏙️ Your town</h3><div class="row" style="justify-content:flex-start"><button data-a="work" class="g">🍽️ Work at the diner<br><small style="color:#0b2a17">+$30 · uses 40 ⚡</small></button><button data-a="sleep" class="s">🛏️ Go home and sleep<br><small>Ends the day. Your stores sell.</small></button></div>'+(g?'<small>Next goal: reach a net worth of '+$$(g)+' 💎</small>':'<small>You are a card tycoon! 👑</small>')+'</div>';
+ x+='<div class="card"><h3>🏪 Open a store</h3>';CATS.forEach(function(k){var s=D.stores[k[0]];x+='<div class="row" style="justify-content:space-between;align-items:center;margin:4px 0"><span>'+k[1]+' '+k[2]+'<br><small>'+k[3]+'</small></span>'+(s?'<span class="good">✔ Yours (level '+s.lvl+')</span>':'<button data-a="buystore" data-b="'+k[0]+'">Buy '+$$(STORE_COST[k[0]])+'</button>')+'</div>'});x+='</div>';
+ x+='<div class="card"><small>How it works: buy packs wholesale, set your prices, then sleep. Customers buy while you sleep. Keep your prices fair, grow your reputation, upgrade stores and collect cards!</small><div class="row"><button class="s" data-a="reset">New game</button></div></div>';return x}
+function vStores(){var x='',any=false;CATS.forEach(function(k){var c=k[0],s=D.stores[c];if(!s)return;any=true;
+ x+='<div class="card"><h3>'+k[1]+' '+k[2]+' · Level '+s.lvl+'</h3><small>⭐ Reputation '+Math.round(s.rep)+'/100 · Shelf '+stockN(s)+'/'+cap(s)+'</small><div class="grid" style="margin-top:8px">';
+ for(var t=0;t<3;t++){var rf=ref(c,t),ok=s.price[t]<=rf*1.25;x+='<div class="tier"><b>'+TIERS[t][1]+' '+TIERS[t][0]+'</b><br>In stock: <b>'+s.stock[t]+'</b><br><small>Cost $'+wh(c,t).toFixed(1)+'</small><div class="b"><button class="s" data-a="price" data-b="'+c+'" data-c="'+t+'" data-d="-1">−</button><b style="align-self:center">'+(s.price[t]<10?'$'+s.price[t].toFixed(1):$$(s.price[t]))+'</b><button class="s" data-a="price" data-b="'+c+'" data-c="'+t+'" data-d="1">+</button></div><small class="'+(ok?'good':'bad')+'">'+(ok?'Shoppers like it':'Too pricey!')+' (fair ≈ '+rf.toFixed(1)+')</small><div class="b"><button data-a="buystock" data-b="'+c+'" data-c="'+t+'" data-d="5">+5</button><button data-a="buystock" data-b="'+c+'" data-c="'+t+'" data-d="20">+20</button></div></div>'}
+ var lc=0;for(var id in s.singles)lc+=s.singles[id];
+ x+='</div><div class="row"><button data-a="workstore" data-b="'+c+'" class="'+(s.worked?'s':'g')+'">🧑‍💼 Work the counter (30 ⚡)'+(s.worked?' ✔':'')+'</button><button data-a="ad" data-b="'+c+'" class="'+(s.ad?'s':'g')+'">📣 Ad '+$$(25*s.lvl)+(s.ad?' ✔':'')+'</button><button data-a="clerk" data-b="'+c+'" class="'+(s.clerk?'r':'g')+'">'+(s.clerk?'Fire clerk':'👤 Hire clerk $100')+'</button><button data-a="upgrade" data-b="'+c+'" '+(s.lvl>=5?'disabled':'')+'>⬆️ '+(s.lvl>=5?'Max level':'Upgrade '+$$(150*s.lvl*s.lvl))+'</button></div>'
+ +'<div class="row" style="align-items:center"><small>🃏 Singles case: '+lc+' cards. Markup:</small><select id="mk_'+c+'" data-c="'+c+'">'+[1,1.15,1.3,1.5].map(function(v){return '<option value="'+v+'"'+(s.mk===v?' selected':'')+'>'+Math.round(v*100)+'%</option>'}).join('')+'</select><button class="s" data-a="list" data-b="'+c+'">List my extra cards</button></div></div>'});
+ if(!any)x='<div class="card">You do not own a store yet. Go to Town to open one!</div>';
+ return x+'<div class="card"><small>Fair price changes every day. Priced over about 25% above fair, shoppers walk away. Cheaper than fair brings happy customers and reputation.</small></div>'}
+function cardHTML(c,id,n,show){var o=CARDS[c][id];return '<div class="cd r'+o.r+(n||show?'':' no')+'" style="'+(n||show?'background:linear-gradient(180deg,'+o.c+'55,#1b2440)':'')+'"><div class="e">'+(n||show?o.e:'❔')+'</div>'+(n||show?o.n:'???')+(n>1?'<b>×'+n+'</b>':'')+'</div>'}
+function vCards(){var x='<div class="row">';CATS.forEach(function(k){x+='<button data-c="'+k[0]+'" data-a="cat" class="'+(cat===k[0]?'on':'s')+'">'+k[1]+' '+k[2]+'</button>'});x+='</div>';var o=D.coll[cat],n=Object.keys(o).length;
+ x+='<div class="card"><h3>📦 Open packs for your own collection</h3><div class="row">';for(var t=0;t<3;t++)x+='<button data-a="open" data-b="'+cat+'" data-c="'+t+'">'+TIERS[t][1]+' '+TIERS[t][0]+' '+$$(wh(cat,t))+'</button>';x+='</div>';
+ if(lastPack&&lastPack.c===cat){x+='<div class="pack">';lastPack.ids.forEach(function(id){x+=cardHTML(cat,id,1,1)});x+='</div>'}
+ x+='</div><div class="card"><h3>📚 '+name(cat)+' · '+n+'/60</h3><small>Collection worth '+$$(collValue(cat))+(D.set[cat]?' · 🏆 Complete!':' · Finish all 60 for a $1000 bonus!')+'</small><div class="row"><button class="s" data-a="dealer" data-b="'+cat+'">Sell extra copies to dealer (60%)</button></div><div class="cg">';
+ for(var i=0;i<60;i++)x+=cardHTML(cat,i,o[i]||0);return x+'</div></div>'}
+function vMarket(){var x='<div class="card"><h3>📈 Market today</h3>';CATS.forEach(function(k){var c=k[0],d=D.dem[c],w=D.wp[c];x+='<div style="margin:8px 0"><b>'+k[1]+' '+k[2]+'</b><br><small>Demand: '+(d>1.1?'🔥 hot':d<.9?'🧊 cold':'😐 normal')+' ('+Math.round(d*100)+'%) · Wholesale: '+(w>1.1?'expensive':w<.9?'cheap':'normal')+'</small><br><small>Fair shop prices: '+[0,1,2].map(function(t){return TIERS[t][1]+' '+ref(c,t).toFixed(1)}).join(' · ')+'</small></div>'});return x+'</div><div class="news">📰 '+D.news+'</div>'}
+function vTop(){var t=tops(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],x='<div class="card board"><h3>🏆 Top 10 · best net worth</h3>';for(var i=0;i<10;i++){var e=t[i];x+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?$$(e.s):'—')+'</span></div>'}return x+'<small>Net worth = cash + stock + cards + store value. Your best: '+$$(D.best)+'</small></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.n){who=b.dataset.n;D=load();lastPack=null;report='';render();return}
+ if(b.dataset.t){tab=b.dataset.t;render();return}
+ var a=b.dataset.a;if(!a)return;if(a==='cat'){cat=b.dataset.c;render();return}
+ D.msg='';var f=A[a];if(f)f(b.dataset.b,b.dataset.c,b.dataset.d);if(a==='buystock')f=null;render()});
+document.addEventListener('change',function(e){var s=e.target;if(s.id&&s.id.indexOf('mk_')===0){A.mk(s.dataset.c,s.value);render()}});
+D=load();render();
+window.CL={get D(){return D},A:A,endDay:endDay,worth:worth,wh:wh,ref:ref,render:render,setWho:function(n){who=n;D=load();render()}};
+})();
+</script></body></html>
