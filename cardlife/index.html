@@ -32,7 +32,7 @@ button.s{background:#34406a;color:#fff}button.on{background:#ffd23f;color:#1b244
 (function(){
 var NAMES=['Levin','Ericca','Winston','Evelyn','Haylen','Michael'];
 var CATS=[['monster','🐲','Monster Cards','Collectible monster cards'],['football','🏈','Football Cards','Football player cards'],['sports','🏅','Sports Cards','Basketball, baseball, soccer, hockey and tennis cards']];
-var STORE_COST={monster:200,football:350,sports:500};
+var STORE_COST={monster:100,football:175,sports:250};
 var TIERS=[['Basic pack','🟦',6],['Super pack','🟪',15],['Ultra pack','🟨',40]];
 var ODDS=[[70,22,6,1.8,.2],[45,33,16,5,1],[20,35,30,12,3]];
 var RAR=['Common','Uncommon','Rare','Epic','Legend'],RV=[1,3,12,50,200];
@@ -51,7 +51,7 @@ var CARDS={};
  ['monster','football','sports'].forEach(function(k){CARDS[k].forEach(function(c,i){var r=(i*7)%60;c.r=r<30?0:r<45?1:r<54?2:r<58?3:4})});
 })();
 /* state */
-function fresh(){return{cash:100,day:1,en:100,stores:{monster:null,football:null,sports:null},coll:{monster:{},football:{},sports:{}},set:{},dem:{monster:1,football:1,sports:1},wp:{monster:1,football:1,sports:1},news:'Welcome! Work a shift, save up, then open your first card store.',best:0,sold:0,earned:0}}
+function fresh(){return{cash:500,day:1,en:100,stores:{monster:null,football:null,sports:null},coll:{monster:{},football:{},sports:{}},set:{},dem:{monster:1,football:1,sports:1},wp:{monster:1,football:1,sports:1},news:'Welcome! Work a shift, save up, then open your first card store.',best:0,sold:0,earned:0}}
 function key(n){return 'cardlife_'+n}
 function load(){var d;try{d=JSON.parse(localStorage.getItem(key(who)))}catch(e){}var f=fresh();if(!d||typeof d!=='object')return f;for(var k in f)if(d[k]==null)d[k]=f[k];return d}
 function save(){try{localStorage.setItem(key(who),JSON.stringify(D))}catch(e){}}
@@ -60,7 +60,7 @@ function addTop(s){if(s<=0)return;var t=tops().filter(function(e){return e.n!==w
 /* helpers */
 function $$(n){n=Math.round(n);return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US')}
 function rnd(a,b){return a+Math.random()*(b-a)}
-function wh(c,t){return Math.max(1,Math.round(TIERS[t][2]*.6*D.wp[c]*10)/10)}
+function wh(c,t){return Math.max(1,Math.round(TIERS[t][2]*.5*D.wp[c]*10)/10)}
 function ref(c,t){return TIERS[t][2]*(.8+.2*D.dem[c])}
 function cval(c,id){return RV[CARDS[c][id].r]*D.dem[c]}
 function cap(s){return 60*s.lvl}
@@ -72,44 +72,44 @@ function pickCard(c,t){var r=Math.random()*100,o=ODDS[t],k=0,acc=0;for(;k<4;k++)
 function log(m){report=m}
 /* actions */
 var A={
- work:function(){if(D.en<40)return say('Too tired. Go to bed first.');D.en-=40;D.cash+=30;D.earned+=30;say('You worked a shift at the diner: +$30.')},
+ work:function(){if(D.en<30)return say('Too tired. Go to bed first.');D.en-=30;D.cash+=80;D.earned+=80;say('You worked a shift at the diner: +$80.')},
  buystore:function(c){var p=STORE_COST[c];if(D.stores[c])return;if(D.cash<p)return say('Need '+$$(p)+' for this store.');D.cash-=p;D.stores[c]={lvl:1,clerk:false,stock:[0,0,0],price:[7,17,45],rep:20,singles:{},mk:1.15,ad:0,worked:false,inv:p};tab='stores';cat=c;say('🎉 You opened '+name(c)+'!')},
  buystock:function(c,t,q){var s=D.stores[c];if(!s)return;q=Math.min(+q,cap(s)-stockN(s));if(q<=0)return say('Shelves are full. Upgrade the store for more room.');var cost=wh(c,t)*q;if(D.cash<cost)return say('Need '+$$(cost)+'.');D.cash-=cost;s.stock[t]+=q;say('Stocked '+q+' '+TIERS[t][0]+(q>1?'s':'')+' for '+$$(cost)+'.')},
  price:function(c,t,d){var s=D.stores[c];s.price[t]=Math.max(1,Math.round((s.price[t]+ +d)*10)/10)},
- upgrade:function(c){var s=D.stores[c],p=150*s.lvl*s.lvl;if(s.lvl>=5)return;if(D.cash<p)return say('Need '+$$(p)+'.');D.cash-=p;s.inv+=p;s.lvl++;say('Store upgraded to level '+s.lvl+'. More room and more customers!')},
- clerk:function(c){var s=D.stores[c];if(s.clerk){s.clerk=false;return say('Clerk let go.')}if(D.cash<100)return say('Need $100 to hire a clerk.');D.cash-=100;s.clerk=true;say('Clerk hired ($20 per day). Your store runs fully even when you are away.')},
+ upgrade:function(c){var s=D.stores[c],p=75*s.lvl*s.lvl;if(s.lvl>=5)return;if(D.cash<p)return say('Need '+$$(p)+'.');D.cash-=p;s.inv+=p;s.lvl++;say('Store upgraded to level '+s.lvl+'. More room and more customers!')},
+ clerk:function(c){var s=D.stores[c];if(s.clerk){s.clerk=false;return say('Clerk let go.')}if(D.cash<50)return say('Need $50 to hire a clerk.');D.cash-=50;s.clerk=true;say('Clerk hired ($10 per day). Your store runs fully even when you are away.')},
  workstore:function(c){var s=D.stores[c];if(s.worked)return say('You already worked here today.');if(D.en<30)return say('Too tired.');D.en-=30;s.worked=true;say('You will work the counter today: +25% customers.')},
  ad:function(c){var s=D.stores[c],p=25*s.lvl;if(s.ad)return say('Already advertising today.');if(D.cash<p)return say('Need '+$$(p)+'.');if(D.en<10)return say('Too tired.');D.cash-=p;D.en-=10;s.ad=1;say('Posters are up! +30% customers today.')},
  mk:function(c,v){D.stores[c].mk=+v},
  list:function(c){var s=D.stores[c],n=0,o=D.coll[c];for(var id in o){if(o[id]>1){var x=o[id]-1;o[id]=1;s.singles[id]=(s.singles[id]||0)+x;n+=x}}say(n?'Put '+n+' extra cards in the singles case.':'You have no extra copies to list.')},
  open:function(c,t){var p=wh(c,t);if(D.cash<p)return say('Need '+$$(p)+'.');D.cash-=p;var ids=[];for(var i=0;i<5;i++){var id=pickCard(c,t);ids.push(id);D.coll[c][id]=(D.coll[c][id]||0)+1}lastPack={c:c,ids:ids};checkSet(c);say('')},
- dealer:function(c){var o=D.coll[c],v=0,n=0;for(var id in o)if(o[id]>1){var x=o[id]-1;v+=cval(c,id)*.6*x;n+=x;o[id]=1}D.cash+=v;say(n?'Sold '+n+' extra cards to the dealer for '+$$(v)+'.':'No extra copies to sell.')},
+ dealer:function(c){var o=D.coll[c],v=0,n=0;for(var id in o)if(o[id]>1){var x=o[id]-1;v+=cval(c,id)*.8*x;n+=x;o[id]=1}D.cash+=v;say(n?'Sold '+n+' extra cards to the dealer for '+$$(v)+'.':'No extra copies to sell.')},
  sleep:function(){endDay()},
  reset:function(){if(confirm('Start a new game for '+who+'? Your Top 10 score stays.')){var b=D.best;D=fresh();D.best=b;save();render()}}
 };
 function name(c){return CATS.filter(function(k){return k[0]===c})[0][2]}
 function say(m){D.msg=m;}
-function checkSet(c){if(!D.set[c]&&Object.keys(D.coll[c]).length>=60){D.set[c]=1;D.cash+=1000;D.msg='🏆 Full '+name(c)+' collection! Bonus $1000!'}}
+function checkSet(c){if(!D.set[c]&&Object.keys(D.coll[c]).length>=60){D.set[c]=1;D.cash+=2000;D.msg='🏆 Full '+name(c)+' collection! Bonus $2000!'}}
 /* day end */
-function endDay(){var lines=[],dayInc=0,exp=6;D.cash-=0;
+function endDay(){var lines=[],dayInc=0,exp=3;D.cash-=0;
  CATS.forEach(function(k){var c=k[0],s=D.stores[c];if(!s)return;
-  var base=(3+s.lvl*3+s.rep/10)*D.dem[c]*(s.ad?1.3:1)*(s.clerk?1:(s.worked?1.25:.6));
+  var base=1.5*(3+s.lvl*3+s.rep/10)*D.dem[c]*(s.ad?1.3:1)*(s.clerk?1:(s.worked?1.25:.6));
   var n=Math.max(0,Math.round(base*rnd(.75,1.25))),sold=[0,0,0],inc=0,left=0,sc=0,happy=0;
   for(var i=0;i<n;i++){var r=Math.random(),t=r<.6?0:r<.9?1:2;if(s.stock[t]<=0){var alt=[0,1,2].filter(function(x){return s.stock[x]>0});if(!alt.length){left++;continue}t=alt[Math.floor(Math.random()*alt.length)]}
    var rf=ref(c,t),p=s.price[t];if(p>rf*1.25){left++;continue}if(p<rf*.9&&Math.random()<.4){/* bargain: extra buyer */}s.stock[t]--;sold[t]++;inc+=p;happy++}
   var ns=Math.round(n*.4);for(var j=0;j<ns;j++){var ids=Object.keys(s.singles).filter(function(id){return s.singles[id]>0});if(!ids.length)break;var id=ids[Math.floor(Math.random()*ids.length)],v=cval(c,id);if(s.mk<=1.3&&Math.random()<.8){s.singles[id]--;inc+=v*s.mk;sc++;happy++}}
   s.rep=clamp(s.rep+happy*.15-left*.25,0,100);
-  var cost=(4*s.lvl)+(s.clerk?20:0);exp+=cost;dayInc+=inc;D.sold+=sold[0]+sold[1]+sold[2]+sc;
+  var cost=(2*s.lvl)+(s.clerk?10:0);exp+=cost;dayInc+=inc;D.sold+=sold[0]+sold[1]+sold[2]+sc;
   lines.push(k[1]+' '+k[2]+': '+n+' customers, sold '+(sold[0]+sold[1]+sold[2])+' packs'+(sc?' + '+sc+' singles':'')+' = '+$$(inc)+(left?' ('+left+' left without buying)':''));
   s.worked=false;s.ad=0});
- D.cash+=dayInc;var pay=Math.min(D.cash,exp);if(D.cash<exp)lines.push('⚠️ You could not pay all your bills this day.');D.cash-=pay;D.earned+=dayInc;
+ D.cash+=dayInc+25;var pay=Math.min(D.cash,exp);if(D.cash<exp)lines.push('⚠️ You could not pay all your bills this day.');D.cash-=pay;D.earned+=dayInc;
  /* market */
  var evs=[['A famous player won a trophy! Football cards are hot.','football',1.5],['A new monster cartoon came out! Monster cards are hot.','monster',1.5],['The big game is on TV! Sports cards are hot.','sports',1.5],['Rainy day: fewer people in town.',null,.8],['Collector fair in town! More customers.',null,1.2],['Card prices are cooling off a bit.','monster',.8],['The football season ended. Football cards cool down.','football',.8]];
  var ev=Math.random()<.45?evs[Math.floor(Math.random()*evs.length)]:null;
  CATS.forEach(function(k){var c=k[0];D.dem[c]=clamp(D.dem[c]*rnd(.9,1.12)+(1-D.dem[c])*.1,.6,2);D.wp[c]=clamp(D.wp[c]*rnd(.92,1.1)+(1-D.wp[c])*.1,.7,1.5);if(ev){if(!ev[1]||ev[1]===c)D.dem[c]=clamp(D.dem[c]*ev[2],.5,2.5)}});
  D.news=ev?ev[0]:'A normal day in town.';D.day++;D.en=100;
  var w=worth();if(w>D.best){D.best=w}addTop(D.best);
- report='☀️ Day '+(D.day-1)+' report: earned '+$$(dayInc)+', bills '+$$(pay)+'. '+lines.join(' · ');D.msg='';save();render()}
+ report='☀️ Day '+(D.day-1)+' report: earned '+$$(dayInc)+' (+$25 daily allowance), bills '+$$(pay)+'. '+lines.join(' · ');D.msg='';save();render()}
 /* render */
 function render(){
  var h='';NAMES.forEach(function(n){h+='<button data-n="'+n+'" class="'+(n===who?'on':'s')+'">'+n+'</button>'});$('who').innerHTML=h;
@@ -120,14 +120,14 @@ function render(){
  m.innerHTML=x;save()}
 function vTown(){var x='<div class="news">📰 '+D.news+'</div>';if(report)x+='<div class="card"><small>'+report+'</small></div>';
  var g=GOALS.filter(function(v){return v>worth()})[0]||0;
- x+='<div class="card"><h3>🏙️ Your town</h3><div class="row" style="justify-content:flex-start"><button data-a="work" class="g">🍽️ Work at the diner<br><small style="color:#0b2a17">+$30 · uses 40 ⚡</small></button><button data-a="sleep" class="s">🛏️ Go home and sleep<br><small>Ends the day. Your stores sell.</small></button></div>'+(g?'<small>Next goal: reach a net worth of '+$$(g)+' 💎</small>':'<small>You are a card tycoon! 👑</small>')+'</div>';
+ x+='<div class="card"><h3>🏙️ Your town</h3><div class="row" style="justify-content:flex-start"><button data-a="work" class="g">🍽️ Work at the diner<br><small style="color:#0b2a17">+$80 · uses 30 ⚡</small></button><button data-a="sleep" class="s">🛏️ Go home and sleep<br><small>Ends the day. Your stores sell.</small></button></div>'+(g?'<small>Next goal: reach a net worth of '+$$(g)+' 💎</small>':'<small>You are a card tycoon! 👑</small>')+'</div>';
  x+='<div class="card"><h3>🏪 Open a store</h3>';CATS.forEach(function(k){var s=D.stores[k[0]];x+='<div class="row" style="justify-content:space-between;align-items:center;margin:4px 0"><span>'+k[1]+' '+k[2]+'<br><small>'+k[3]+'</small></span>'+(s?'<span class="good">✔ Yours (level '+s.lvl+')</span>':'<button data-a="buystore" data-b="'+k[0]+'">Buy '+$$(STORE_COST[k[0]])+'</button>')+'</div>'});x+='</div>';
  x+='<div class="card"><small>How it works: buy packs wholesale, set your prices, then sleep. Customers buy while you sleep. Keep your prices fair, grow your reputation, upgrade stores and collect cards!</small><div class="row"><button class="s" data-a="reset">New game</button></div></div>';return x}
 function vStores(){var x='',any=false;CATS.forEach(function(k){var c=k[0],s=D.stores[c];if(!s)return;any=true;
  x+='<div class="card"><h3>'+k[1]+' '+k[2]+' · Level '+s.lvl+'</h3><small>⭐ Reputation '+Math.round(s.rep)+'/100 · Shelf '+stockN(s)+'/'+cap(s)+'</small><div class="grid" style="margin-top:8px">';
  for(var t=0;t<3;t++){var rf=ref(c,t),ok=s.price[t]<=rf*1.25;x+='<div class="tier"><b>'+TIERS[t][1]+' '+TIERS[t][0]+'</b><br>In stock: <b>'+s.stock[t]+'</b><br><small>Cost $'+wh(c,t).toFixed(1)+'</small><div class="b"><button class="s" data-a="price" data-b="'+c+'" data-c="'+t+'" data-d="-1">−</button><b style="align-self:center">'+(s.price[t]<10?'$'+s.price[t].toFixed(1):$$(s.price[t]))+'</b><button class="s" data-a="price" data-b="'+c+'" data-c="'+t+'" data-d="1">+</button></div><small class="'+(ok?'good':'bad')+'">'+(ok?'Shoppers like it':'Too pricey!')+' (fair ≈ '+rf.toFixed(1)+')</small><div class="b"><button data-a="buystock" data-b="'+c+'" data-c="'+t+'" data-d="5">+5</button><button data-a="buystock" data-b="'+c+'" data-c="'+t+'" data-d="20">+20</button></div></div>'}
  var lc=0;for(var id in s.singles)lc+=s.singles[id];
- x+='</div><div class="row"><button data-a="workstore" data-b="'+c+'" class="'+(s.worked?'s':'g')+'">🧑‍💼 Work the counter (30 ⚡)'+(s.worked?' ✔':'')+'</button><button data-a="ad" data-b="'+c+'" class="'+(s.ad?'s':'g')+'">📣 Ad '+$$(25*s.lvl)+(s.ad?' ✔':'')+'</button><button data-a="clerk" data-b="'+c+'" class="'+(s.clerk?'r':'g')+'">'+(s.clerk?'Fire clerk':'👤 Hire clerk $100')+'</button><button data-a="upgrade" data-b="'+c+'" '+(s.lvl>=5?'disabled':'')+'>⬆️ '+(s.lvl>=5?'Max level':'Upgrade '+$$(150*s.lvl*s.lvl))+'</button></div>'
+ x+='</div><div class="row"><button data-a="workstore" data-b="'+c+'" class="'+(s.worked?'s':'g')+'">🧑‍💼 Work the counter (30 ⚡)'+(s.worked?' ✔':'')+'</button><button data-a="ad" data-b="'+c+'" class="'+(s.ad?'s':'g')+'">📣 Ad '+$$(25*s.lvl)+(s.ad?' ✔':'')+'</button><button data-a="clerk" data-b="'+c+'" class="'+(s.clerk?'r':'g')+'">'+(s.clerk?'Fire clerk':'👤 Hire clerk $50')+'</button><button data-a="upgrade" data-b="'+c+'" '+(s.lvl>=5?'disabled':'')+'>⬆️ '+(s.lvl>=5?'Max level':'Upgrade '+$$(75*s.lvl*s.lvl))+'</button></div>'
  +'<div class="row" style="align-items:center"><small>🃏 Singles case: '+lc+' cards. Markup:</small><select id="mk_'+c+'" data-c="'+c+'">'+[1,1.15,1.3,1.5].map(function(v){return '<option value="'+v+'"'+(s.mk===v?' selected':'')+'>'+Math.round(v*100)+'%</option>'}).join('')+'</select><button class="s" data-a="list" data-b="'+c+'">List my extra cards</button></div></div>'});
  if(!any)x='<div class="card">You do not own a store yet. Go to Town to open one!</div>';
  return x+'<div class="card"><small>Fair price changes every day. Priced over about 25% above fair, shoppers walk away. Cheaper than fair brings happy customers and reputation.</small></div>'}
@@ -135,7 +135,7 @@ function cardHTML(c,id,n,show){var o=CARDS[c][id];return '<div class="cd r'+o.r+
 function vCards(){var x='<div class="row">';CATS.forEach(function(k){x+='<button data-c="'+k[0]+'" data-a="cat" class="'+(cat===k[0]?'on':'s')+'">'+k[1]+' '+k[2]+'</button>'});x+='</div>';var o=D.coll[cat],n=Object.keys(o).length;
  x+='<div class="card"><h3>📦 Open packs for your own collection</h3><div class="row">';for(var t=0;t<3;t++)x+='<button data-a="open" data-b="'+cat+'" data-c="'+t+'">'+TIERS[t][1]+' '+TIERS[t][0]+' '+$$(wh(cat,t))+'</button>';x+='</div>';
  if(lastPack&&lastPack.c===cat){x+='<div class="pack">';lastPack.ids.forEach(function(id){x+=cardHTML(cat,id,1,1)});x+='</div>'}
- x+='</div><div class="card"><h3>📚 '+name(cat)+' · '+n+'/60</h3><small>Collection worth '+$$(collValue(cat))+(D.set[cat]?' · 🏆 Complete!':' · Finish all 60 for a $1000 bonus!')+'</small><div class="row"><button class="s" data-a="dealer" data-b="'+cat+'">Sell extra copies to dealer (60%)</button></div><div class="cg">';
+ x+='</div><div class="card"><h3>📚 '+name(cat)+' · '+n+'/60</h3><small>Collection worth '+$$(collValue(cat))+(D.set[cat]?' · 🏆 Complete!':' · Finish all 60 for a $2000 bonus!')+'</small><div class="row"><button class="s" data-a="dealer" data-b="'+cat+'">Sell extra copies to dealer (80%)</button></div><div class="cg">';
  for(var i=0;i<60;i++)x+=cardHTML(cat,i,o[i]||0);return x+'</div></div>'}
 function vMarket(){var x='<div class="card"><h3>📈 Market today</h3>';CATS.forEach(function(k){var c=k[0],d=D.dem[c],w=D.wp[c];x+='<div style="margin:8px 0"><b>'+k[1]+' '+k[2]+'</b><br><small>Demand: '+(d>1.1?'🔥 hot':d<.9?'🧊 cold':'😐 normal')+' ('+Math.round(d*100)+'%) · Wholesale: '+(w>1.1?'expensive':w<.9?'cheap':'normal')+'</small><br><small>Fair shop prices: '+[0,1,2].map(function(t){return TIERS[t][1]+' '+ref(c,t).toFixed(1)}).join(' · ')+'</small></div>'});return x+'</div><div class="news">📰 '+D.news+'</div>'}
 function vTop(){var t=tops(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],x='<div class="card board"><h3>🏆 Top 10 · best net worth</h3>';for(var i=0;i<10;i++){var e=t[i];x+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?$$(e.s):'—')+'</span></div>'}return x+'<small>Net worth = cash + stock + cards + store value. Your best: '+$$(D.best)+'</small></div>'}

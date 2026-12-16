@@ -32,16 +32,16 @@ select{font:inherit;font-weight:700;border-radius:8px;padding:5px}
 var NAMES=['Levin','Ericca','Winston','Evelyn','Haylen','Michael'];
 var SPORTS=[['hoops','🏀','Basketball',['Guard','Forward','Center','Rookie','Captain']],['base','⚾','Baseball',['Pitcher','Catcher','Slugger','Rookie','Captain']],['foot','🏈','Football',['QB','RB','WR','DB','K']],['soc','⚽','Soccer',['Striker','Keeper','Winger','Rookie','Captain']],['hock','🏒','Hockey',['Center','Goalie','Winger','Rookie','Captain']]];
 var TEAMS=['Bay Sharks','Peak Wolves','River Kings','Desert Suns','Pine Rangers','Metro Jets','Lake Eagles','Coast Pirates','Valley Tigers','Iron Bulls','Storm Riders','Gold Miners'];
-var RAR=['Common','Uncommon','Rare','Epic','Legend','Mythic'],BASE=[.2,1,6,35,200,1500];
+var RAR=['Common','Uncommon','Rare','Epic','Legend','Mythic'],BASE=[.3,1.5,9,50,300,2000];
 var GR=[['Worn',.6,35],['Good',1,35],['Near Mint',1.5,22],['Mint',3,8]];
 var PACKS=[['Rookie Pack',5,[82,14,3.5,.45,.05,0],'#3a8ae8'],['Pro Pack',25,[58,28,10,3,.9,.1],'#4fb55a'],['All-Star Pack',100,[40,28,19,9,3.6,.4],'#b86bff'],['Legend Pack',500,[10,20,28,24,15,3],'#e8a03a'],['Hall of Fame Pack',2500,[0,0,8,22,45,25],'#ff5a8a']];
-var UPS=[['luck','🍀 Luck','Better rare chances',5],['sell','💰 Sell bonus','+8% money when you sell',8],['disc','🏷️ Pack discount','−4% pack prices',8]];
-var FREE_MS=45000,CAP=300;
+var UPS=[['luck','🍀 Luck','Better rare chances',5],['sell','💰 Sell bonus','+10% money when you sell',8],['disc','🏷️ Pack discount','−4% pack prices',8]];
+var FREE_MS=15000,CAP=300,NEWB=[1,3,10,40,150,500];
 var who='Levin',D,tab='packs',sport='mix',pulled=null,flip=0,msg='',asort='hoops';
 var $=function(i){return document.getElementById(i)};
 var CARDS={};
 SPORTS.forEach(function(s){var a=[];for(var i=0;i<60;i++){var r=(i*7)%60;a.push({n:TEAMS[i%12]+' '+s[3][Math.floor(i/12)],r:r<28?0:r<42?1:r<52?2:r<57?3:r<59?4:5})}CARDS[s[0]]=a});
-function fresh(){return{cash:20,inv:[],album:{},sets:{},up:{luck:0,sell:0,disc:0},free:0,best:0,opened:0,earned:0,nextFree:0}}
+function fresh(){return{jobs:{},claimed:{},lastCollect:0,trivia:0,bestR:-1,mint:0,cash:100,inv:[],album:{},sets:{},up:{luck:0,sell:0,disc:0},free:0,best:0,opened:0,earned:0,nextFree:0}}
 function key(n){return 'cardpacks_'+n}
 function load(){var d;try{d=JSON.parse(localStorage.getItem(key(who)))}catch(e){}var f=fresh();if(!d||typeof d!=='object')return f;for(var k in f)if(d[k]==null)d[k]=f[k];return d}
 function save(){try{localStorage.setItem(key(who),JSON.stringify(D))}catch(e){}}
@@ -49,7 +49,7 @@ function tops(){var t;try{t=JSON.parse(localStorage.getItem('cardpacks_top'))}ca
 function addTop(s){if(s<=0)return;var t=tops().filter(function(e){return e.n!==who});t.push({n:who,s:Math.round(s),t:Date.now()});t.sort(function(a,b){return b.s-a.s});t=t.slice(0,10);try{localStorage.setItem('cardpacks_top',JSON.stringify(t))}catch(e){}}
 function $$(n){n=Math.round(n*100)/100;var d=n<10&&n%1;return '$'+(d?n.toFixed(2):Math.round(n).toLocaleString('en-US'))}
 function price(p){return Math.max(1,Math.round(PACKS[p][1]*(1-.04*D.up.disc)*100)/100)}
-function sellMul(){return .9*(1+.08*D.up.sell)}
+function sellMul(){return 1*(1+.1*D.up.sell)}
 function val(c){return BASE[CARDS[c.s][c.i].r]*GR[c.g][1]}
 function sellVal(c){return val(c)*sellMul()}
 function pickGrade(){var r=Math.random()*100,a=0;for(var g=0;g<4;g++){a+=GR[g][2];if(r<a)return g}return 1}
@@ -58,32 +58,44 @@ function pickCard(sp,o){var s=sp==='mix'?SPORTS[Math.floor(Math.random()*5)][0]:
 function worth(){var w=D.cash;D.inv.forEach(function(c){w+=sellVal(c)});return w}
 function checkSets(){var m='';SPORTS.forEach(function(s){if(!D.sets[s[0]]&&Object.keys(D.album).filter(function(k){return k.indexOf(s[0]+':')===0}).length>=60){D.sets[s[0]]=1;D.cash+=2500;m+='🏆 Full '+s[2]+' album! Bonus $2,500! '}});return m}
 function freeReady(){return Date.now()>=D.nextFree}
+var JOBS=[['🗞️','Deliver newspapers',15,20],['🚗','Wash cars',40,40],['🍋','Lemonade stand',100,75],['🏟️','Sell snacks at the game',250,120]];
+var QS=[['How many players are on the ice for one hockey team at a time?',['6','9','11'],0],['How many points is a touchdown worth?',['6','3','10'],0],['What shape is a soccer ball made of?',['Pentagons and hexagons','Only squares','Triangles'],0],['How many bases are on a baseball field (including home)?',['4','3','5'],0],['How many players from one basketball team are on the court?',['5','7','9'],0],['In tennis, what is a score of zero called?',['Love','Zero','Nil'],0],['How many innings are in a regular baseball game?',['9','7','12'],0],['What do you call a score of 3 points by kicking in football?',['A field goal','A touchdown','A safety'],0],['A hockey player who guards the net is the...',['Goalie','Striker','Catcher'],0],['How many minutes are in a regular soccer game?',['90','60','45'],0],['What is a basket worth when shot from far away?',['3 points','1 point','5 points'],0],['A baseball hit over the fence is a...',['Home run','Strike','Bunt'],0],['How many players are on a soccer team on the field?',['11','9','15'],0],['What do you use to hit a tennis ball?',['A racket','A bat','A stick'],0],['What is a perfect score in bowling?',['300','100','200'],0],['How many strikes make an out in baseball?',['3','2','4'],0]];
+var triv=null;
+function trivNew(){var i=Math.floor(Math.random()*QS.length),q=QS[i],o=q[1].map(function(t,k){return{t:t,c:k===q[2]}});o.sort(function(){return Math.random()-.5});triv={q:q[0],o:o,res:null}}
+var MIS=[['m1','Open 5 packs',50,function(){return D.opened>=5}],['m2','Open 25 packs',200,function(){return D.opened>=25}],['m3','Open 100 packs',1000,function(){return D.opened>=100}],['m4','Find 20 different cards',100,function(){return Object.keys(D.album).length>=20}],['m5','Find 100 different cards',500,function(){return Object.keys(D.album).length>=100}],['m6','Earn $500 from selling',100,function(){return D.earned>=500}],['m7','Earn $5,000 from selling',750,function(){return D.earned>=5000}],['m8','Find an Epic card',300,function(){return D.bestR>=3}],['m9','Find a Legend card',1000,function(){return D.bestR>=4}],['m10','Find a Mint condition card',200,function(){return D.mint}]];
+function rate(){return Math.max(1,Math.round(Object.keys(D.album).length*.4*10)/10)}
+function pend(){if(!D.lastCollect)D.lastCollect=Date.now();return Math.floor(Math.min(Date.now()-D.lastCollect,1800000)/60000*rate())}
 var A={
- open:function(p,free){p=+p;if(free){if(!freeReady())return;D.nextFree=Date.now()+FREE_MS;p=0}else{var c=price(p);if(D.cash<c){msg='Need '+$$(c)+' for that pack.';return}if(D.inv.length+5>CAP){msg='Your box is full. Sell some cards first!';return}D.cash-=c}
+ open:function(p,free){p=+p;if(free){if(!freeReady())return;D.nextFree=Date.now()+FREE_MS;p=1}else{var c=price(p);if(D.cash<c){msg='Need '+$$(c)+' for that pack.';return}if(D.inv.length+5>CAP){msg='Your box is full. Sell some cards first!';return}D.cash-=c}
   if(D.inv.length+5>CAP){msg='Your box is full. Sell some cards first!';return}
-  var cs=[];for(var k=0;k<5;k++){var c2=pickCard(sport,PACKS[p][2]);cs.push(c2);D.inv.push(c2);var id=c2.s+':'+c2.i,o=D.album[id];if(o==null||c2.g>o)D.album[id]=c2.g}
-  D.opened++;pulled=cs;flip=0;msg=checkSets();var w=worth();if(w>D.best){D.best=w;addTop(w)}},
+  var cs=[],nb=0;for(var k=0;k<5;k++){var c2=pickCard(sport,PACKS[p][2]);cs.push(c2);D.inv.push(c2);var id=c2.s+':'+c2.i,o=D.album[id];if(o==null){var bb=NEWB[CARDS[c2.s][c2.i].r];D.cash+=bb;nb+=bb}if(o==null||c2.g>o)D.album[id]=c2.g;var rr=CARDS[c2.s][c2.i].r;if(rr>D.bestR)D.bestR=rr;if(c2.g===3)D.mint=1}
+  D.opened++;pulled=cs;flip=0;msg=(nb?'🆕 New card bonus: +'+$$(nb)+'! ':'')+checkSets();var w=worth();if(w>D.best){D.best=w;addTop(w)}},
  flip:function(){if(pulled&&flip<5)flip++},
  flipall:function(){if(pulled)flip=5},
  sell:function(idx){var c=D.inv[+idx];if(!c)return;var v=sellVal(c);D.cash+=v;D.earned+=v;D.inv.splice(+idx,1);msg='Sold '+CARDS[c.s][c.i].n+' for '+$$(v)+'.';pulled=null},
  sellpull:function(){if(!pulled)return;var t=0;pulled.forEach(function(c){var j=D.inv.indexOf(c);if(j>=0){t+=sellVal(c);D.inv.splice(j,1)}});D.cash+=t;D.earned+=t;msg='Sold the pack for '+$$(t)+'.';pulled=null},
  sellbelow:function(r){var t=0,n=0;D.inv=D.inv.filter(function(c){if(CARDS[c.s][c.i].r<+r){t+=sellVal(c);n++;return false}return true});D.cash+=t;D.earned+=t;pulled=null;msg=n?'Sold '+n+' cards for '+$$(t)+'.':'No cards to sell.'},
- buyup:function(k){var u=UPS.filter(function(x){return x[0]===k})[0],l=D.up[k];if(l>=u[3])return;var p=Math.round(100*Math.pow(2.2,l));if(D.cash<p){msg='Need '+$$(p)+'.';return}D.cash-=p;D.up[k]++;msg=u[1]+' is now level '+D.up[k]+'!'},
+ buyup:function(k){var u=UPS.filter(function(x){return x[0]===k})[0],l=D.up[k];if(l>=u[3])return;var p=Math.round(50*Math.pow(1.8,l));if(D.cash<p){msg='Need '+$$(p)+'.';return}D.cash-=p;D.up[k]++;msg=u[1]+' is now level '+D.up[k]+'!'},
+ job:function(i){i=+i;var j=JOBS[i];if(Date.now()<(D.jobs[i]||0)){msg='Still resting. Try again soon!';return}D.cash+=j[2];D.earned+=j[2];D.jobs[i]=Date.now()+j[3]*1000;msg=j[0]+' '+j[1]+': +'+$$(j[2])},
+ ans:function(k){if(!triv||triv.res!=null)return;var ok=triv.o[+k].c;triv.res=ok;if(ok){D.cash+=25;D.earned+=25;D.trivia++;msg='✅ Correct! +$25'}else msg='❌ Not quite. Try the next one!'},
+ nextq:function(){trivNew()},
+ claim:function(id){var m=MIS.filter(function(x){return x[0]===id})[0];if(!m||D.claimed[id]||!m[3]())return;D.claimed[id]=1;D.cash+=m[2];msg='🎯 Mission done! +'+$$(m[2])},
+ collect:function(){var n=pend();if(n<=0){msg='Nothing to collect yet.';return}D.cash+=n;D.earned+=n;D.lastCollect=Date.now();msg='🏛️ Collected '+$$(n)+' from your showcase!'},
  reset:function(){if(confirm('Start a new game for '+who+'? Your Top 10 score stays.')){var b=D.best;D=fresh();D.best=b;pulled=null;msg='';save();render()}}
 };
 function cardHTML(s,i,g,show){var o=CARDS[s][i],sp=SPORTS.filter(function(x){return x[0]===s})[0];if(!show)return '<div class="cd no"><div class="e">❔</div>???</div>';return '<div class="cd r'+o.r+'"><div class="e">'+sp[1]+'</div>'+o.n+'<b>'+RAR[o.r]+(g!=null?' · '+GR[g][0]:'')+'</b></div>'}
 function render(){
  var h='';NAMES.forEach(function(n){h+='<button data-n="'+n+'" class="'+(n===who?'on':'s')+'">'+n+'</button>'});$('who').innerHTML=h;
  $('bar').innerHTML='<span>💵 '+$$(D.cash)+'</span><span>🎒 '+D.inv.length+'/'+CAP+'</span><span>💎 '+$$(worth())+'</span>';
- var T=[['packs','📦 Packs'],['box','🎒 My cards'],['album','📚 Album'],['shop','⬆️ Upgrades'],['top','🏆 Top 10']];h='';T.forEach(function(t){h+='<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'s')+'">'+t[1]+'</button>'});$('tabs').innerHTML=h;
+ var T=[['packs','📦 Packs'],['earn','💵 Earn'],['box','🎒 My cards'],['album','📚 Album'],['shop','⬆️ Upgrades'],['top','🏆 Top 10']];h='';T.forEach(function(t){h+='<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'s')+'">'+t[1]+'</button>'});$('tabs').innerHTML=h;
  var x=msg?'<div class="news">💬 '+msg+'</div>':'';
- x+=tab==='packs'?vPacks():tab==='box'?vBox():tab==='album'?vAlbum():tab==='shop'?vShop():vTop();$('main').innerHTML=x;save()}
+ x+=tab==='packs'?vPacks():tab==='earn'?vEarn():tab==='box'?vBox():tab==='album'?vAlbum():tab==='shop'?vShop():vTop();$('main').innerHTML=x;save()}
 function vPacks(){var x='<div class="card"><h3>📦 Open a pack</h3><div class="row" style="align-items:center"><small>Sport:</small><select id="sp"><option value="mix"'+(sport==='mix'?' selected':'')+'>🎲 Mixed</option>'+SPORTS.map(function(s){return '<option value="'+s[0]+'"'+(sport===s[0]?' selected':'')+'>'+s[1]+' '+s[2]+'</option>'}).join('')+'</select></div><div class="packs">';
  PACKS.forEach(function(p,i){x+='<button class="pk" style="background:'+p[3]+'" data-a="open" data-b="'+i+'"><b>'+p[0]+'</b>'+$$(price(i))+'<br><small style="color:#fff">5 cards</small></button>'});
- var rdy=freeReady();x+='<button class="pk" style="background:'+(rdy?'#1fa35a':'#34406a')+'" data-a="open" data-b="0" data-c="1" '+(rdy?'':'disabled')+'><b>🎁 Free Rookie Pack</b><span id="fr">'+(rdy?'Ready! Tap to open':'Next in '+Math.ceil((D.nextFree-Date.now())/1000)+'s')+'</span></button></div></div>';
+ var rdy=freeReady();x+='<button class="pk" style="background:'+(rdy?'#1fa35a':'#34406a')+'" data-a="open" data-b="0" data-c="1" '+(rdy?'':'disabled')+'><b>🎁 Free Pack</b><span id="fr">'+(rdy?'Ready! Tap to open':'Next in '+Math.ceil((D.nextFree-Date.now())/1000)+'s')+'</span></button></div></div>';
  if(pulled){x+='<div class="card"><h3>✨ Your cards</h3><small>Tap a card to flip it.</small><div class="pull">';pulled.forEach(function(c,k){var open=k<flip,nx=k===flip;x+=open?cardHTML(c.s,c.i,c.g,1).replace('class="cd','data-a="flip" class="cd'):'<div class="cd back" data-a="flip">🃏</div>'});x+='</div>';
   if(flip>=5){var t=0;pulled.forEach(function(c){t+=sellVal(c)});x+='<div class="row"><button class="g" data-a="sellpull">Sell all 5 for '+$$(t)+'</button><small style="align-self:center">or keep them in My cards</small></div>'}else x+='<div class="row"><button class="s" data-a="flipall">Flip all</button></div>';x+='</div>'}
- return x+'<div class="card"><small>Open packs, sell the cards for money, then buy fancier packs with better chances. Every 45 seconds you get a free Rookie Pack, so you can never get stuck.</small><div class="row"><button class="s" data-a="reset">New game</button></div></div>'}
+ return x+'<div class="card"><small>Open packs, sell the cards for money, then buy fancier packs with better chances. Every 15 seconds you get a free Pro-odds pack, so you can never get stuck.</small><div class="row"><button class="s" data-a="reset">New game</button></div></div>'}
 function vBox(){var x='<div class="card"><h3>🎒 My cards ('+D.inv.length+')</h3><div class="row"><button class="g" data-a="sellbelow" data-b="1">Sell all Commons</button><button class="g" data-a="sellbelow" data-b="2">Sell below Rare</button></div><small>Tap a card to sell it. Best cards first.</small><div class="cg" style="margin-top:8px">';
  var l=D.inv.map(function(c,i){return{c:c,i:i,v:val(c)}}).sort(function(a,b){return b.v-a.v}).slice(0,100);
  l.forEach(function(o){var c=o.c;x+=cardHTML(c.s,c.i,c.g,1).replace('class="cd','data-a="sell" data-b="'+o.i+'" class="cd').replace('</b></div>','</b>'+$$(sellVal(c))+'</div>')});
@@ -91,7 +103,11 @@ function vBox(){var x='<div class="card"><h3>🎒 My cards ('+D.inv.length+')</h
 function vAlbum(){var x='<div class="row">';SPORTS.forEach(function(s){x+='<button data-a="alb" data-b="'+s[0]+'" class="'+(asort===s[0]?'on':'s')+'">'+s[1]+' '+s[2]+'</button>'});
  var n=0;for(var i=0;i<60;i++)if(D.album[asort+':'+i]!=null)n++;x+='</div><div class="card"><h3>📚 Album '+n+'/60</h3><small>'+(D.sets[asort]?'🏆 Complete!':'Find all 60 for a $2,500 bonus!')+'</small><div class="cg" style="margin-top:8px">';
  for(var i=0;i<60;i++){var g=D.album[asort+':'+i];x+=cardHTML(asort,i,g==null?null:g,g!=null)}return x+'</div></div>'}
-function vShop(){var x='<div class="card"><h3>⬆️ Upgrades</h3>';UPS.forEach(function(u){var l=D.up[u[0]],p=Math.round(100*Math.pow(2.2,l));x+='<div class="row" style="justify-content:space-between;align-items:center;margin:8px 0"><span><b>'+u[1]+'</b> · Level '+l+'/'+u[3]+'<br><small>'+u[2]+'</small></span><button data-a="buyup" data-b="'+u[0]+'" '+(l>=u[3]?'disabled':'')+'>'+(l>=u[3]?'Max':$$(p))+'</button></div>'});return x+'</div>'}
+function vEarn(){var now=Date.now(),x='<div class="card"><h3>🏛️ Card showcase</h3><small>Your album earns money while you wait: '+$$(rate())+' per minute (up to 30 minutes saved). Find more cards to earn faster!</small><div class="row"><button class="g" data-a="collect">Collect '+$$(pend())+'</button></div></div>';
+ x+='<div class="card"><h3>💼 Odd jobs</h3>';JOBS.forEach(function(j,i){var w=Math.ceil(((D.jobs[i]||0)-now)/1000);x+='<div class="row" style="justify-content:space-between;align-items:center;margin:6px 0"><span>'+j[0]+' '+j[1]+'<br><small>+'+$$(j[2])+'</small></span><button data-a="job" data-b="'+i+'" '+(w>0?'class="s" disabled':'class="g"')+'>'+(w>0?w+'s':'Work!')+'</button></div>'});x+='</div>';
+ if(!triv)trivNew();x+='<div class="card"><h3>🧠 Sports trivia · +$25 each</h3><div style="font-weight:700;margin:6px 0">'+triv.q+'</div>';triv.o.forEach(function(o,k){x+='<button class="s" style="display:block;width:100%;margin:5px 0;text-align:left" data-a="ans" data-b="'+k+'" '+(triv.res!=null?'disabled':'')+'>'+o.t+(triv.res!=null&&o.c?' ✅':'')+'</button>'});if(triv.res!=null)x+='<div class="row"><button class="g" data-a="nextq">Next question ▶</button></div>';x+='<small>Correct so far: '+D.trivia+'</small></div>';
+ x+='<div class="card"><h3>🎯 Missions</h3>';MIS.forEach(function(m){var done=!!D.claimed[m[0]],ok=m[3]();x+='<div class="row" style="justify-content:space-between;align-items:center;margin:6px 0"><span>'+m[1]+'<br><small>Reward '+$$(m[2])+'</small></span>'+(done?'<span class="good">✔ Done</span>':'<button data-a="claim" data-b="'+m[0]+'" '+(ok?'class="g"':'class="s" disabled')+'>'+(ok?'Claim!':'Not yet')+'</button>')+'</div>'});return x+'</div>'}
+function vShop(){var x='<div class="card"><h3>⬆️ Upgrades</h3>';UPS.forEach(function(u){var l=D.up[u[0]],p=Math.round(50*Math.pow(1.8,l));x+='<div class="row" style="justify-content:space-between;align-items:center;margin:8px 0"><span><b>'+u[1]+'</b> · Level '+l+'/'+u[3]+'<br><small>'+u[2]+'</small></span><button data-a="buyup" data-b="'+u[0]+'" '+(l>=u[3]?'disabled':'')+'>'+(l>=u[3]?'Max':$$(p))+'</button></div>'});return x+'</div>'}
 function vTop(){var t=tops(),med=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'],x='<div class="card board"><h3>🏆 Top 10 · best net worth</h3>';for(var i=0;i<10;i++){var e=t[i];x+='<div><span>'+med[i]+' '+(e?e.n:'—')+'</span><span>'+(e?$$(e.s):'—')+'</span></div>'}return x+'<small>Net worth = cash + the sell value of your cards. Your best: '+$$(D.best)+'</small></div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-n],[data-t],[data-a]');if(!b)return;
  if(b.dataset.n){who=b.dataset.n;D=load();pulled=null;msg='';render();return}
@@ -99,7 +115,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-n],[
  var a=b.dataset.a;if(b.disabled)return;if(a==='alb'){asort=b.dataset.b;render();return}
  msg='';if(a==='open'){A.open(b.dataset.b,b.dataset.c)}else if(A[a])A[a](b.dataset.b);render()});
 document.addEventListener('change',function(e){if(e.target.id==='sp'){sport=e.target.value}});
-setInterval(function(){var f=$('fr');if(!f)return;if(freeReady()){if(f.textContent.indexOf('Ready')<0)render()}else f.textContent='Next in '+Math.ceil((D.nextFree-Date.now())/1000)+'s'},1000);
+setInterval(function(){var f=$('fr');if(tab==='earn'){render();return}if(!f)return;if(freeReady()){if(f.textContent.indexOf('Ready')<0)render()}else f.textContent='Next in '+Math.ceil((D.nextFree-Date.now())/1000)+'s'},1000);
 D=load();render();
 window.CP={get D(){return D},A:A,render:render,worth:worth,setSport:function(s){sport=s}};
 })();
