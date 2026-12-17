@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ninja Coin Clicker</title><script src="../cloud-sync.js"></script><script src="../mpe-theme.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#1b1b3a,#2d2b55);color:#fff;min-height:100vh}
+header{text-align:center;padding:8px;background:#0006}
+h1{margin:0;font-size:22px}
+.tabs{display:flex;gap:6px;justify-content:center;padding:8px}
+.tabs button{font-size:16px;padding:8px 14px;border:0;border-radius:10px;background:#444a8c;color:#fff}
+.tabs button.on{background:#ffb703;color:#222;font-weight:700}
+.stat{text-align:center;font-size:22px;margin:6px}
+.stat small{display:block;font-size:14px;opacity:.8}
+#coin{display:block;margin:10px auto;width:min(60vw,240px);height:min(60vw,240px);border-radius:50%;border:0;font-size:min(30vw,120px);background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc400 55%,#c98a00);box-shadow:0 8px 0 #8a5a00,0 0 30px #ffc40088;cursor:pointer;transition:transform .05s}
+#coin:active{transform:scale(.93)}
+.pop{position:fixed;pointer-events:none;font-weight:800;color:#ffe066;animation:up .8s forwards;text-shadow:0 2px 0 #000}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.panel{display:none;max-width:640px;margin:0 auto;padding:8px 12px 40px}
+.panel.on{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;background:#ffffff18;border-radius:12px;padding:10px 12px;margin:8px 0}
+.row b{display:block}
+.row button,.big{border:0;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700;background:#06d6a0;color:#052;cursor:pointer}
+.row button:disabled,.big:disabled{background:#667;color:#aab;cursor:not-allowed}
+.big{display:block;margin:12px auto;font-size:20px}
+#pack{display:block;margin:16px auto;width:200px;height:260px;border-radius:14px;background:linear-gradient(135deg,#3a0ca3,#7209b7 50%,#f72585);box-shadow:0 10px 25px #0008;text-align:center;padding-top:60px;font-size:20px;font-weight:800;position:relative;overflow:hidden;cursor:pointer}
+#pack .e{font-size:70px;display:block}
+#pack::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:repeating-linear-gradient(90deg,#fff6 0 8px,#0003 8px 16px)}
+#pack.tear{animation:tear .6s forwards}
+@keyframes tear{50%{transform:rotate(-6deg) translateY(-10px)}100%{transform:translateY(-40px) scale(.6);opacity:0}}
+#cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.card{width:100px;height:140px;border-radius:12px;padding:6px;text-align:center;border:3px solid;background:#12122a;animation:flip .5s both}
+@keyframes flip{from{transform:rotateY(90deg) scale(.6)}to{transform:none}}
+.card .e{font-size:44px;display:block;margin-top:12px}
+.card .n{font-size:13px;font-weight:700}
+.card .r{font-size:11px;margin-top:4px}
+.Common{border-color:#bbb}.Uncommon{border-color:#4ade80}.Rare{border-color:#38bdf8;box-shadow:0 0 12px #38bdf8}.SuperRare{border-color:#f0abfc;box-shadow:0 0 20px #f0abfc,0 0 40px #c026d3;background:#2a0f3a}
+.grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.grid .card{width:86px;height:120px;animation:none}.grid .card .e{font-size:34px;margin-top:8px}
+.locked{filter:grayscale(1) brightness(.4)}
+#msg{text-align:center;min-height:24px;color:#ffe066}
+</style></head><body>
+<header><a id="home" href="../" style="color:#fff;font-size:14px">← Games home</a><h1>🥷 Ninja Coin Clicker</h1></header>
+<div class="tabs"><button class="on" data-t="play">🪙 Click</button><button data-t="up">⬆️ Upgrades</button><button data-t="packs">📦 Packs</button><button data-t="book">📖 My Cards</button></div>
+<div class="stat">🪙 <span id="coins">0</span><small id="rate"></small></div>
+
+<div class="panel on" id="play"><button id="coin" aria-label="coin">🥷</button><div id="msg">Click the coin!</div></div>
+
+<div class="panel" id="up"><div id="ups"></div><p style="text-align:center;opacity:.7">Upgrades never end. Each one costs more! ♾️</p></div>
+
+<div class="panel" id="packs">
+ <div class="stat"><small>Ninja Pack: 5 cards</small></div>
+ <div id="pack"><span class="e">🥷</span>NINJA PACK<br><small>tap to tear open</small></div>
+ <button class="big" id="buy">Buy pack</button>
+ <div id="cards"></div>
+ <button class="big" id="again" style="display:none">Open another</button>
+</div>
+
+<div class="panel" id="book"><div class="stat"><small id="count"></small></div><div class="grid" id="grid"></div></div>
+
+<script>
+var KEY="ninja_coin_clicker";
+var NAMES=[["Shadow","🥷"],["Flash","⚡"],["Sushi","🍣"],["Ember","🔥"],["Frost","❄️"],["Leaf","🍃"],["Stone","🪨"],["Storm","🌩️"],["Moon","🌙"],["Star","⭐"],["Tiger","🐯"],["Panda","🐼"],["Fox","🦊"],["Wolf","🐺"],["Hawk","🦅"],["Snake","🐍"],["Shark","🦈"],["Turtle","🐢"],["Bunny","🐰"],["Monkey","🐵"],["Dragon","🐉"],["Phoenix","🔥"],["Unicorn","🦄"],["Robot","🤖"],["Ghost","👻"],["Samurai","⚔️"],["Wizard","🧙"],["Pirate","🏴‍☠️"],["Alien","👽"],["Titan","🗿"]];
+var R=[["Common",0,"Common"],["Uncommon",1,"Uncommon"],["Rare",2,"Rare"],["Super Rare",3,"SuperRare"]];
+// 30 cards: 12 common, 9 uncommon, 6 rare, 3 super rare
+var CARDS=NAMES.map(function(n,i){var r=i<12?0:i<21?1:i<27?2:3;return{id:i,name:n[0]+" Ninja",e:n[1],r:r}});
+var S=load();
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v)return s}catch(e){}return{v:1,coins:0,cp:1,ps:0,lv:{click:0,helper:0,dojo:0,master:0},packs:0,pend:0,own:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString();var u=["","K","M","B","T","Qa","Qi"],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toFixed(n<10?2:n<100?1:0)+u[i]}
+var UPS=[
+ {k:"click",n:"🥷 Stronger Click",d:"+1 coin per click",base:15,g:1.35,fx:function(){S.cp+=1}},
+ {k:"helper",n:"👥 Ninja Helper",d:"+1 coin per second",base:50,g:1.3,fx:function(){S.ps+=1}},
+ {k:"dojo",n:"🏯 Dojo",d:"+10 coins per second",base:600,g:1.35,fx:function(){S.ps+=10}},
+ {k:"master",n:"🧙 Master Ninja",d:"+25 per click, +100 per second",base:12000,g:1.45,fx:function(){S.cp+=25;S.ps+=100}}];
+function cost(u){return Math.floor(u.base*Math.pow(u.g,S.lv[u.k]))}
+function packCost(){return Math.floor(200*Math.pow(1.12,S.packs))}
+function draw(){$("coins").textContent=fmt(S.coins);$("rate").textContent="+"+fmt(S.cp)+" per click  •  +"+fmt(S.ps)+" per second";
+ var h="";UPS.forEach(function(u,i){var c=cost(u);h+='<div class="row"><div><b>'+u.n+' <small>Lv '+S.lv[u.k]+'</small></b><small>'+u.d+'</small></div><button data-u="'+i+'" '+(S.coins<c?"disabled":"")+'>🪙 '+fmt(c)+'</button></div>'});
+ if($("ups").dataset.h!==h){$("ups").innerHTML=h;$("ups").dataset.h=h}
+ $("buy").textContent="Buy pack  🪙 "+fmt(packCost());$("buy").disabled=S.coins<packCost()&&!pending;
+ var got=0;CARDS.forEach(function(c){if(S.own[c.id])got++});$("count").textContent="You have "+got+" of "+CARDS.length+" ninja cards";
+ var g="";CARDS.forEach(function(c){var o=S.own[c.id];g+='<div class="card '+R[c.r][2]+(o?"":" locked")+'"><span class="e">'+(o?c.e:"❓")+'</span><div class="n">'+(o?c.name:"???")+'</div><div class="r">'+(o?R[c.r][0]+(o>1?" x"+o:""):"")+'</div></div>'});
+ if($("grid").dataset.h!==g){$("grid").innerHTML=g;$("grid").dataset.h=g}}
+function pop(x,y,t){var p=document.createElement("div");p.className="pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";document.body.appendChild(p);setTimeout(function(){p.remove()},800)}
+$("coin").onclick=function(e){S.coins+=S.cp;pop(e.clientX||200,e.clientY||300,"+"+fmt(S.cp));draw()};
+$("ups").onclick=function(e){var b=e.target.closest("button");if(!b)return;var u=UPS[+b.dataset.u],c=cost(u);if(S.coins>=c){S.coins-=c;S.lv[u.k]++;u.fx();save();draw()}};
+document.querySelector(".tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b===e.target)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id===t)});draw()};
+var pending=false;
+function roll(){var x=Math.random()*100,r=x<60?0:x<85?1:x<96?2:3;var pool=CARDS.filter(function(c){return c.r===r});return pool[Math.floor(Math.random()*pool.length)]}
+function buy(){if(pending||S.coins<packCost())return;S.coins-=packCost();S.packs++;pending=true;S.pend=1;$("pack").style.display="block";$("pack").className="";$("cards").innerHTML="";$("again").style.display="none";$("buy").style.display="none";save();draw();$("pack").querySelector("small").textContent="tap to tear open"}
+$("buy").onclick=buy;
+$("again").onclick=function(){$("again").style.display="none";$("buy").style.display="block";$("cards").innerHTML="";$("pack").style.display="block";$("pack").className="";draw()};
+$("pack").onclick=function(){if(!pending)return;pending=false;S.pend=0;save();$("pack").className="tear";setTimeout(function(){$("pack").style.display="none";var got=[];for(var i=0;i<5;i++)got.push(roll());var h="",best=0;got.forEach(function(c,i){S.own[c.id]=(S.own[c.id]||0)+1;best=Math.max(best,c.r);h+='<div class="card '+R[c.r][2]+'" style="animation-delay:'+i*.25+'s"><span class="e">'+c.e+'</span><div class="n">'+c.name+'</div><div class="r">'+R[c.r][0]+'</div></div>'});$("cards").innerHTML=h;$("again").style.display="block";$("buy").style.display="none";$("msg").textContent=best==3?"🌟 SUPER RARE!!!":"";save();draw()},600)};
+// start with the pack hidden until bought
+if(S.pend){pending=true;$("pack").style.display="block";$("buy").style.display="none"}else{$("pack").style.display="none"}
+setInterval(function(){if(S.ps>0){S.coins+=S.ps/10;draw();}},100);
+setInterval(save,5000);
+draw();
+</script></body></html>
