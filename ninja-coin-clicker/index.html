@@ -39,13 +39,14 @@ h1{margin:0;font-size:22px}
 .locked{filter:grayscale(1) brightness(.4)}
 #msg{text-align:center;min-height:24px;color:#ffe066}
 </style></head><body>
-<header><a id="home" href="../" style="color:#fff;font-size:14px">← Games home</a><h1>🥷 Ninja Coin Clicker</h1></header>
+<div id="who" style="position:fixed;inset:0;z-index:9;background:#1b1b3a;text-align:center;padding-top:50px;overflow:auto"><h1>🥷 Who's playing?</h1><div id="names"></div></div>
+<header><a id="home" href="../" style="color:#fff;font-size:14px">← Games home</a><h1>🥷 Ninja Coin Clicker</h1><div style="font-size:14px">Playing: <b id="me"></b> · <a href="#" id="sw" style="color:#ffe066">Switch player</a></div></header>
 <div class="tabs"><button class="on" data-t="play">🪙 Click</button><button data-t="up">⬆️ Upgrades</button><button data-t="packs">📦 Packs</button><button data-t="book">📖 My Cards</button></div>
 <div class="stat">🪙 <span id="coins">0</span><small id="rate"></small></div>
 
 <div class="panel on" id="play"><button id="coin" aria-label="coin">🥷</button><div id="msg">Click the coin!</div></div>
 
-<div class="panel" id="up"><div id="ups"></div><p style="text-align:center;opacity:.7">Upgrades never end. Each one costs more! ♾️</p></div>
+<div class="panel" id="up"><div id="ups"></div><p style="text-align:center;opacity:.7">Upgrades never end, and their prices never change! ♾️</p></div>
 
 <div class="panel" id="packs">
  <div class="stat"><small>Ninja Pack: 5 cards</small></div>
@@ -58,14 +59,14 @@ h1{margin:0;font-size:22px}
 <div class="panel" id="book"><div class="stat"><small id="count"></small></div><div class="grid" id="grid"></div></div>
 
 <script>
-var KEY="ninja_coin_clicker";
+var OLD="ninja_coin_clicker",KEY=null,who=null,PLAYERS=["Kevin","Elaine","Levin","Winston","Evelyn","Haylen"];
 var NAMES=[["Shadow","🥷"],["Flash","⚡"],["Sushi","🍣"],["Ember","🔥"],["Frost","❄️"],["Leaf","🍃"],["Stone","🪨"],["Storm","🌩️"],["Moon","🌙"],["Star","⭐"],["Tiger","🐯"],["Panda","🐼"],["Fox","🦊"],["Wolf","🐺"],["Hawk","🦅"],["Snake","🐍"],["Shark","🦈"],["Turtle","🐢"],["Bunny","🐰"],["Monkey","🐵"],["Dragon","🐉"],["Phoenix","🔥"],["Unicorn","🦄"],["Robot","🤖"],["Ghost","👻"],["Samurai","⚔️"],["Wizard","🧙"],["Pirate","🏴‍☠️"],["Alien","👽"],["Titan","🗿"]];
 var R=[["Common",0,"Common"],["Uncommon",1,"Uncommon"],["Rare",2,"Rare"],["Super Rare",3,"SuperRare"]];
 // 30 cards: 12 common, 9 uncommon, 6 rare, 3 super rare
 var CARDS=NAMES.map(function(n,i){var r=i<12?0:i<21?1:i<27?2:3;return{id:i,name:n[0]+" Ninja",e:n[1],r:r}});
-var S=load();
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v)return s}catch(e){}return{v:1,coins:0,cp:1,ps:0,lv:{click:0,helper:0,dojo:0,master:0},packs:0,pend:0,own:{}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var S=null;
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v)return s;if(who==="Winston"){var o=JSON.parse(localStorage.getItem(OLD));if(o&&o.v)return o}}catch(e){}return{v:1,coins:0,cp:1,ps:0,lv:{click:0,helper:0,dojo:0,master:0},packs:0,pend:0,own:{}}}
+function save(){if(!S||!KEY)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString();var u=["","K","M","B","T","Qa","Qi"],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toFixed(n<10?2:n<100?1:0)+u[i]}
 var UPS=[
@@ -73,9 +74,9 @@ var UPS=[
  {k:"helper",n:"👥 Ninja Helper",d:"+1 coin per second",base:50,g:1.3,fx:function(){S.ps+=1}},
  {k:"dojo",n:"🏯 Dojo",d:"+10 coins per second",base:600,g:1.35,fx:function(){S.ps+=10}},
  {k:"master",n:"🧙 Master Ninja",d:"+25 per click, +100 per second",base:12000,g:1.45,fx:function(){S.cp+=25;S.ps+=100}}];
-function cost(u){return Math.floor(u.base*Math.pow(u.g,S.lv[u.k]))}
-function packCost(){return Math.floor(200*Math.pow(1.12,S.packs))}
-function draw(){$("coins").textContent=fmt(S.coins);$("rate").textContent="+"+fmt(S.cp)+" per click  •  +"+fmt(S.ps)+" per second";
+function cost(u){return u.base}
+function packCost(){return 200}
+function draw(){if(!S)return;$("coins").textContent=fmt(S.coins);$("rate").textContent="+"+fmt(S.cp)+" per click  •  +"+fmt(S.ps)+" per second";
  var h="";UPS.forEach(function(u,i){var c=cost(u);h+='<div class="row"><div><b>'+u.n+' <small>Lv '+S.lv[u.k]+'</small></b><small>'+u.d+'</small></div><button data-u="'+i+'" '+(S.coins<c?"disabled":"")+'>🪙 '+fmt(c)+'</button></div>'});
  if($("ups").dataset.h!==h){$("ups").innerHTML=h;$("ups").dataset.h=h}
  $("buy").textContent="Buy pack  🪙 "+fmt(packCost());$("buy").disabled=S.coins<packCost()&&!pending;
@@ -87,14 +88,18 @@ $("coin").onclick=function(e){S.coins+=S.cp;pop(e.clientX||200,e.clientY||300,"+
 $("ups").onclick=function(e){var b=e.target.closest("button");if(!b)return;var u=UPS[+b.dataset.u],c=cost(u);if(S.coins>=c){S.coins-=c;S.lv[u.k]++;u.fx();save();draw()}};
 document.querySelector(".tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b===e.target)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id===t)});draw()};
 var pending=false;
+function start(n){who=n;KEY=OLD+"_"+n;S=load();try{localStorage.setItem(OLD+"_who",n)}catch(e){}$("me").textContent=n;pending=!!S.pend;$("cards").innerHTML="";$("again").style.display="none";$("pack").className="";$("pack").style.display=pending?"block":"none";$("buy").style.display=pending?"none":"block";$("msg").textContent="Click the coin!";$("who").style.display="none";save();draw()}
+var last="";try{last=localStorage.getItem(OLD+"_who")||""}catch(e){}
+$("names").innerHTML=PLAYERS.map(function(n){return '<button class="big" data-n="'+n+'" style="min-width:200px;'+(n===last?"outline:4px solid #ffe066":"")+'">'+n+'</button>'}).join("");
+$("names").onclick=function(e){var n=e.target.dataset.n;if(n)start(n)};
+$("sw").onclick=function(e){e.preventDefault();save();S=null;KEY=null;who=null;$("who").style.display="block"};
 function roll(){var x=Math.random()*100,r=x<60?0:x<85?1:x<96?2:3;var pool=CARDS.filter(function(c){return c.r===r});return pool[Math.floor(Math.random()*pool.length)]}
 function buy(){if(pending||S.coins<packCost())return;S.coins-=packCost();S.packs++;pending=true;S.pend=1;$("pack").style.display="block";$("pack").className="";$("cards").innerHTML="";$("again").style.display="none";$("buy").style.display="none";save();draw();$("pack").querySelector("small").textContent="tap to tear open"}
 $("buy").onclick=buy;
 $("again").onclick=function(){$("again").style.display="none";$("buy").style.display="block";$("cards").innerHTML="";$("pack").style.display="block";$("pack").className="";draw()};
 $("pack").onclick=function(){if(!pending)return;pending=false;S.pend=0;save();$("pack").className="tear";setTimeout(function(){$("pack").style.display="none";var got=[];for(var i=0;i<5;i++)got.push(roll());var h="",best=0;got.forEach(function(c,i){S.own[c.id]=(S.own[c.id]||0)+1;best=Math.max(best,c.r);h+='<div class="card '+R[c.r][2]+'" style="animation-delay:'+i*.25+'s"><span class="e">'+c.e+'</span><div class="n">'+c.name+'</div><div class="r">'+R[c.r][0]+'</div></div>'});$("cards").innerHTML=h;$("again").style.display="block";$("buy").style.display="none";$("msg").textContent=best==3?"🌟 SUPER RARE!!!":"";save();draw()},600)};
 // start with the pack hidden until bought
-if(S.pend){pending=true;$("pack").style.display="block";$("buy").style.display="none"}else{$("pack").style.display="none"}
-setInterval(function(){if(S.ps>0){S.coins+=S.ps/10;draw();}},100);
+setInterval(function(){if(S&&S.ps>0){S.coins+=S.ps/10;draw();}},100);
 setInterval(save,5000);
 draw();
 </script></body></html>
