@@ -81,7 +81,7 @@ var CARDS=[],BYR=[[],[],[],[],[],[]];
 var S=null;
 function oldRar(i){return i<12?0:i<21?1:i<27?2:3}
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(!s&&who==="Winston"){var o=JSON.parse(localStorage.getItem(OLD));if(o&&o.v)s=o}
- if(s&&s.v){if(s.v===1){var n={};for(var id in s.own){var r=oldRar(+id),L=BYR[r];var c=L[(+id)%L.length];n[c.id]=(n[c.id]||0)+s.own[id]}s.own=n;s.v=2}return s}}catch(e){}return{v:2,coins:0,cp:1,ps:0,lv:{click:0,helper:0,dojo:0,master:0},packs:0,pend:0,own:{}}}
+ if(s&&s.v){s.lv=s.lv||{};UPS.forEach(function(u){s.lv[u.k]=s.lv[u.k]||0});if(s.v===1){var n={};for(var id in s.own){var r=oldRar(+id),L=BYR[r];var c=L[(+id)%L.length];n[c.id]=(n[c.id]||0)+s.own[id]}s.own=n;s.v=2}return s}}catch(e){}return{v:2,coins:0,cp:1,ps:0,lv:{},packs:0,pend:0,own:{}}}
 function save(){if(!S||!KEY)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString();var u=["","K","M","B","T","Qa","Qi"],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toFixed(n<10?2:n<100?1:0)+u[i]}
@@ -89,7 +89,16 @@ var UPS=[
  {k:"click",n:"🥷 Stronger Click",d:"+1 coin per click",base:15,fx:function(){S.cp+=1}},
  {k:"helper",n:"👥 Ninja Helper",d:"+1 coin per second",base:50,fx:function(){S.ps+=1}},
  {k:"dojo",n:"🏯 Dojo",d:"+10 coins per second",base:600,fx:function(){S.ps+=10}},
- {k:"master",n:"🧙 Master Ninja",d:"+25 per click, +100 per second",base:12000,fx:function(){S.cp+=25;S.ps+=100}}];
+ {k:"master",n:"🧙 Master Ninja",d:"+25 per click, +100 per second",base:12000,fx:function(){S.cp+=25;S.ps+=100}},
+ {k:"gloves",n:"🧤 Golden Gloves",d:"+5 coins per click",base:2500,fx:function(){S.cp+=5}},
+ {k:"fist",n:"⚡ Lightning Fist",d:"+50 coins per click",base:40000,fx:function(){S.cp+=50}},
+ {k:"strike",n:"🌟 Star Strike",d:"+500 coins per click",base:600000,fx:function(){S.cp+=500}},
+ {k:"punch",n:"🔥 Dragon Punch",d:"+5,000 coins per click",base:8000000,fx:function(){S.cp+=5000}},
+ {k:"clan",n:"🥷 Ninja Clan",d:"+50 coins per second",base:4000,fx:function(){S.ps+=50}},
+ {k:"army",n:"🌑 Shadow Army",d:"+500 coins per second",base:60000,fx:function(){S.ps+=500}},
+ {k:"riders",n:"🐉 Dragon Riders",d:"+5,000 coins per second",base:900000,fx:function(){S.ps+=5000}},
+ {k:"cosmic",n:"🌌 Cosmic Dojo",d:"+50,000 coins per second",base:12000000,fx:function(){S.ps+=50000}}];
+UPS.sort(function(a,b){return a.base-b.base});
 function cost(u){return u.base}
 function packCost(){return 200}
 function cardHTML(c,extra,n){var rr=R[c.r];return '<div class="card '+rr[1]+'" style="background:hsl('+c.h+',45%,18%);'+(extra||"")+'"><span class="e2">'+c.e2+'</span><span class="e">'+c.e+'</span><div class="n">'+c.name+'</div><div class="r">'+rr[0]+(n>1?" x"+n:"")+'</div></div>'}
