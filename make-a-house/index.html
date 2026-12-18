@@ -14,7 +14,7 @@ header a{color:#fff;font-size:14px}h1{margin:2px 0;font-size:22px;text-shadow:0 
 .panel{display:none;max-width:760px;margin:0 auto;padding:6px 10px 40px}.panel.on{display:block}
 #board{display:grid;margin:8px auto;border:4px solid #5b3a1a;border-radius:8px;background:#7bd36b;width:max-content;max-width:100%}
 .c{width:var(--s);height:var(--s);font-size:calc(var(--s)*.72);line-height:var(--s);text-align:center;cursor:pointer;border:1px solid #0000000d;overflow:hidden}
-.c.g{background:#7bd36b}.c.f{background:#e0a96d}.c.w{background:#b5651d}.c.n{background:#9fd8ff}.c.d{background:#e0a96d}.c.r{background:repeating-linear-gradient(45deg,#c0392b 0 6px,#a93226 6px 12px)}
+.c.g{background:#7bd36b}.c.f{background:var(--fc,#e0a96d)}.c.w{background:#b5651d}.c.n{background:#9fd8ff}.c.d{background:var(--fc,#e0a96d)}.c.r{background:repeating-linear-gradient(45deg,var(--r1,#c0392b) 0 6px,var(--r2,#a93226) 6px 12px)}
 .pal{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
 .pal button{border:3px solid transparent;border-radius:10px;background:#fff;padding:5px 8px;font-size:22px;box-shadow:0 2px 0 #0003;min-width:64px}
 .pal button small{display:block;font-size:11px;color:#444}
@@ -32,7 +32,7 @@ header a{color:#fff;font-size:14px}h1{margin:2px 0;font-size:22px;text-shadow:0 
 </style></head><body>
 <div id="who" style="position:fixed;inset:0;z-index:9;background:#8fd3ff;text-align:center;padding-top:50px;overflow:auto"><h1>🏠 Who's playing?</h1><div id="names"></div></div>
 <header><a id="home" href="../">← Games home</a><h1>🏠 Make a House</h1><div style="font-size:14px">Playing: <b id="me"></b> · <a href="#" id="sw">Switch player</a></div></header>
-<div class="tabs"><button class="on" data-t="build">🔨 Build</button><button data-t="deco">🛋️ Decorate</button><button data-t="earn">💰 Earn</button><button data-t="shop">🏡 Bigger house</button></div>
+<div class="tabs"><button class="on" data-t="build">🔨 Build</button><button data-t="deco">🛋️ Decorate</button><button data-t="earn">💰 Earn</button><button data-t="shop">🏡 Bigger house</button><button data-t="up">⬆️ Upgrades</button></div>
 <div class="stat">🪙 <span id="coins">0</span><small id="rate"></small></div>
 <div id="msg"></div>
 <div id="boardwrap" style="text-align:center"><div id="board"></div></div>
@@ -40,6 +40,7 @@ header a{color:#fff;font-size:14px}h1{margin:2px 0;font-size:22px;text-shadow:0 
 <div class="panel" id="deco"><div class="pal" id="dpal"></div><small style="display:block;text-align:center">Furniture goes inside on floors. Trees and cars go outside on grass. Every item earns coins!</small></div>
 <div class="panel" id="earn"><button id="work">🧹</button><div class="stat"><small id="job">Tap to do a job!</small></div></div>
 <div class="panel" id="shop"><div id="lots"></div><h3 style="text-align:center">🎨 Wall styles</h3><div id="walls"></div></div>
+<div class="panel" id="up"><h3 style="text-align:center">🧹 Better tools (more coins per job)</h3><div id="tools"></div><h3 style="text-align:center">✨ Furniture boosts (more coins per second)</h3><div id="boost"></div><h3 style="text-align:center">🟫 Fancier floors</h3><div id="floors"></div><h3 style="text-align:center">🏠 Fancier roofs</h3><div id="roofs"></div></div>
 <div id="saved">💾 Saved</div>
 <script>
 var OLD="make_a_house",KEY=null,PLAYERS=["Kevin","Elaine","Levin","Winston","Evelyn","Haylen"];
@@ -49,23 +50,40 @@ var BUILD=[["g","🧽","Erase",0],["f","🟫","Floor",5],["w","🧱","Wall",10],
 var FURN=[["bed","🛏️","Bed",30,1],["sofa","🛋️","Sofa",40,1],["chair","🪑","Chair",15,1],["tv","📺","TV",60,1],["plant","🪴","Plant",10,1],["lamp","💡","Lamp",12,1],["books","📚","Books",20,1],["art","🖼️","Painting",25,1],["fridge","🧊","Fridge",50,1],["toilet","🚽","Toilet",40,1],["bath","🛁","Bathtub",70,1],["clock","🕰️","Clock",35,1],["game","🎮","Games",80,1],["pc","🖥️","Computer",90,1],["fire","🔥","Fireplace",120,1],["piano","🎹","Piano",150,1],["cup","🏆","Trophy",200,1],
  ["tree","🌳","Tree",20,0],["flower","🌷","Flowers",5,0],["mail","📮","Mailbox",25,0],["dog","🐶","Dog house",60,0],["swing","🎠","Playground",120,0],["car","🚗","Car",300,0]];
 var FB={};FURN.forEach(function(f){FB[f[0]]=f});var BB={};BUILD.forEach(function(b){BB[b[0]]=b});
+var TOOLS=[["🧹 Broom",1,100],["🧽 Mop",2,600],["🧺 Vacuum",4,3000],["🤖 Robot helper",8,15000],["🚀 Super robot",16,80000]];
+var BOOST=[["✨ Shiny polish",1.25,400],["🛋️ Cozy covers",1.5,2500],["💡 Smart home",2,12000],["📡 Super smart home",3,60000],["🌈 Magic house",5,300000]];
+var FLOORS=[["🟫 Plain","#e0a96d",0],["🪵 Wood","#c68642",100],["⬜ Tile","#cfe3ea",800],["🤍 Marble","#f4f1ec",6000],["🟨 Gold","#f4c95d",40000]];
+var ROOFS=[["🟥 Red","#c0392b","#a93226",0],["🟦 Blue","#2e86de","#1f6dbd",100],["🟩 Green","#27ae60","#1e8449",800],["🟪 Purple","#8e44ad","#6c3483",6000],["🟨 Gold","#f4c95d","#d4a017",40000]];
+function jobGain(){var t=1+S.lot;for(var i=0;i<S.tool;i++)t+=TOOLS[i][1];return t}
+function boostMul(){return S.boost?BOOST[S.boost-1][1]:1}
 var S=null,tool="f",kind="b",pending=false;
 function $(i){return document.getElementById(i)}
 function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString();var u=["","K","M","B"],i=0;while(n>=1000&&i<3){n/=1000;i++}return n.toFixed(n<10?2:n<100?1:0)+u[i]}
-function fresh(){return{v:1,coins:100,lot:0,wall:0,cells:{},furn:{},jobs:0}}
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v)return s}catch(e){}return fresh()}
+function fresh(){return{v:1,coins:100,lot:0,wall:0,cells:{},furn:{},jobs:0,tool:0,boost:0,floor:0,roof:0,floorTop:0,roofTop:0}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v){s.tool=s.tool||0;s.boost=s.boost||0;s.floor=s.floor||0;s.roof=s.roof||0;s.floorTop=Math.max(s.floorTop||0,s.floor);s.roofTop=Math.max(s.roofTop||0,s.roof);return s}}catch(e){}return fresh()}
 var flash=0;function save(){if(!S||!KEY)return;try{localStorage.setItem(KEY,JSON.stringify(S));$("saved").style.opacity=1;clearTimeout(flash);flash=setTimeout(function(){$("saved").style.opacity=0},900)}catch(e){}}
-function income(){var t=0;for(var k in S.furn){t+=FB[S.furn[k]][3]/100}return t}
+function income(){var t=0;for(var k in S.furn){t+=FB[S.furn[k]][3]/100}return t*boostMul()}
 function pop(x,y,t){var p=document.createElement("div");p.className="pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";document.body.appendChild(p);setTimeout(function(){p.remove()},800)}
 function msg(t){$("msg").textContent=t}
 function cellEmoji(x,y){var k=x+","+y,f=S.furn[k];if(f)return FB[f][1];var t=S.cells[k]||"g";if(t=="w")return WALLS[S.wall][0];if(t=="n")return"🪟";if(t=="d")return"🚪";return""}
-function drawBoard(){var L=LOTS[S.lot],cols=L[1],rows=L[2],sz=Math.floor(Math.min(46,(Math.min(window.innerWidth,760)-30)/cols));$("board").style.gridTemplateColumns="repeat("+cols+","+sz+"px)";$("board").style.setProperty("--s",sz+"px");var h="";for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){var t=S.cells[x+","+y]||"g";h+='<div class="c '+t+'" data-x="'+x+'" data-y="'+y+'">'+cellEmoji(x,y)+'</div>'}$("board").innerHTML=h}
+function drawBoard(){$("board").style.setProperty("--fc",FLOORS[S.floor][1]);$("board").style.setProperty("--r1",ROOFS[S.roof][1]);$("board").style.setProperty("--r2",ROOFS[S.roof][2]);var L=LOTS[S.lot],cols=L[1],rows=L[2],sz=Math.floor(Math.min(46,(Math.min(window.innerWidth,760)-30)/cols));$("board").style.gridTemplateColumns="repeat("+cols+","+sz+"px)";$("board").style.setProperty("--s",sz+"px");var h="";for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){var t=S.cells[x+","+y]||"g";h+='<div class="c '+t+'" data-x="'+x+'" data-y="'+y+'">'+cellEmoji(x,y)+'</div>'}$("board").innerHTML=h}
 function drawPal(){var h="";BUILD.forEach(function(b){h+='<button data-k="b" data-i="'+b[0]+'" class="'+(kind=="b"&&tool==b[0]?"on":"")+'">'+(b[0]=="w"?WALLS[S.wall][0]:b[1])+'<small>'+b[2]+(b[3]?" · "+b[3]:"")+'</small></button>'});$("bpal").innerHTML=h;
  h="";FURN.forEach(function(f){h+='<button data-k="f" data-i="'+f[0]+'" class="'+(kind=="f"&&tool==f[0]?"on":"")+'">'+f[1]+'<small>'+f[2]+' · '+f[3]+'</small></button>'});$("dpal").innerHTML=h}
-function drawStat(){$("coins").textContent=fmt(S.coins);$("rate").textContent="+"+(1+S.lot).toFixed(0)+" per job · +"+income().toFixed(1)+" per second from your house"}
+function drawStat(){$("coins").textContent=fmt(S.coins);$("rate").textContent="+"+jobGain()+" per job · +"+income().toFixed(1)+" per second from your house"}
 function drawShop(){var h="";LOTS.forEach(function(l,i){var own=i<=S.lot,next=i==S.lot+1;h+='<div class="row"><div><b>'+l[0]+'</b><small>'+l[1]+' × '+l[2]+' squares · +'+(1+i)+' per job</small></div>'+(own?'<span>✅ '+(i==S.lot?"Yours":"Had it")+'</span>':'<button data-l="'+i+'" '+(S.coins<l[3]||!next?"disabled":"")+'>'+(next?"🪙 "+fmt(l[3]):"🔒 "+fmt(l[3]))+'</button>')+'</div>'});$("lots").innerHTML=h;
  h="";WALLS.forEach(function(w,i){var own=i<=S.wall;h+='<div class="row"><div><b>'+w[0]+' '+w[1]+' walls</b></div>'+(own?'<button data-w="'+i+'" '+(S.wall==i?"disabled":"")+'>'+(S.wall==i?"✅ Using":"Use")+'</button>':'<button data-w="'+i+'" '+(S.coins<w[2]?"disabled":"")+'>🪙 '+fmt(w[2])+'</button>')+'</div>'});$("walls").innerHTML=h}
-function refresh(){if(!S)return;drawBoard();drawPal();drawStat();drawShop()}
+function drawUp(){var h="";
+ TOOLS.forEach(function(t,i){var own=i<S.tool,next=i==S.tool;h+='<div class="row"><div><b>'+t[0]+'</b><small>+'+t[1]+' per job</small></div>'+(own?'<span>✅ Got it</span>':'<button data-u="tool" data-i="'+i+'" '+(!next||S.coins<t[2]?"disabled":"")+'>'+(next?"🪙 ":"🔒 ")+fmt(t[2])+'</button>')+'</div>'});$("tools").innerHTML=h;
+ h="";BOOST.forEach(function(t,i){var own=i<S.boost,next=i==S.boost;h+='<div class="row"><div><b>'+t[0]+'</b><small>All furniture earns ×'+t[1]+'</small></div>'+(own?'<span>✅ Got it</span>':'<button data-u="boost" data-i="'+i+'" '+(!next||S.coins<t[2]?"disabled":"")+'>'+(next?"🪙 ":"🔒 ")+fmt(t[2])+'</button>')+'</div>'});$("boost").innerHTML=h;
+ h="";FLOORS.forEach(function(t,i){h+=styleRow("floor",t[0],i,t[2])});$("floors").innerHTML=h;
+ h="";ROOFS.forEach(function(t,i){h+=styleRow("roof",t[0],i,t[3])});$("roofs").innerHTML=h}
+function styleRow(k,name,i,price){var top=S[k+"Top"],own=i<=top;return '<div class="row"><div><b>'+name+'</b></div>'+(own?'<button data-u="'+k+'" data-i="'+i+'" '+(S[k]==i?"disabled":"")+'>'+(S[k]==i?"✅ Using":"Use")+'</button>':'<button data-u="'+k+'" data-i="'+i+'" '+(S.coins<price?"disabled":"")+'>🪙 '+fmt(price)+'</button>')+'</div>'}
+$("up").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var k=b.dataset.u,i=+b.dataset.i;
+ if(k=="tool"){var t=TOOLS[i];if(i!=S.tool||S.coins<t[2])return;S.coins-=t[2];S.tool++;msg("🎉 You got a "+t[0]+"!")}
+ else if(k=="boost"){var t2=BOOST[i];if(i!=S.boost||S.coins<t2[2])return;S.coins-=t2[2];S.boost++;msg("🎉 "+t2[0]+"!")}
+ else{var p=k=="floor"?FLOORS[i][2]:ROOFS[i][3];if(i>S[k+"Top"]){if(S.coins<p)return;S.coins-=p;S[k+"Top"]=i}S[k]=i}
+ save();refresh()};
+function refresh(){if(!S)return;drawBoard();drawPal();drawStat();drawShop();drawUp()}
 function clickCell(x,y){var k=x+","+y,t=S.cells[k]||"g";
  if(kind=="b"){
   if(tool=="g"){ if(S.furn[k]){var f=FB[S.furn[k]];S.coins+=Math.floor(f[3]/2);delete S.furn[k];msg("Removed "+f[2]+", got "+Math.floor(f[3]/2)+" coins back")}else if(t!="g"){S.coins+=Math.floor(BB[t][3]/2);delete S.cells[k]}
@@ -84,7 +102,7 @@ function pick(e){var b=e.target.closest("button");if(!b)return;kind=b.dataset.k;
 $("bpal").onclick=pick;$("dpal").onclick=pick;
 document.querySelector(".tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b===e.target)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id===t)});$("boardwrap").style.display=(t=="build"||t=="deco")?"block":"none";if(t=="build"){kind="b";if(!BB[tool])tool="f"}if(t=="deco"){kind="f";if(!FB[tool])tool="bed"}msg("");refresh()};
 var JOBS=["🧹 Sweep the porch","🌿 Mow the lawn","🍕 Deliver pizza","🔨 Fix a fence","🚿 Wash a car","📦 Carry boxes"],JE=["🧹","🌿","🍕","🔨","🚿","📦"];
-$("work").onclick=function(e){var g=1+S.lot;S.coins+=g;S.jobs++;var j=Math.floor(S.jobs/10)%JOBS.length;$("work").textContent=JE[j];$("job").textContent=JOBS[j];pop(e.clientX||200,e.clientY||300,"+"+g);drawStat();if(S.jobs%10==0)save()};
+$("work").onclick=function(e){var g=jobGain();S.coins+=g;S.jobs++;var j=Math.floor(S.jobs/10)%JOBS.length;$("work").textContent=JE[j];$("job").textContent=JOBS[j];pop(e.clientX||200,e.clientY||300,"+"+g);drawStat();if(S.jobs%10==0)save()};
 $("lots").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var i=+b.dataset.l,l=LOTS[i];if(S.coins>=l[3]&&i==S.lot+1){S.coins-=l[3];S.lot=i;save();msg("🎉 You got a "+l[0]+"!");refresh()}};
 $("walls").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var i=+b.dataset.w;if(i<=S.wall||S.coins>=WALLS[i][2]){if(i>S.wall)S.coins-=WALLS[i][2];S.wall=i;save();refresh()}else return;};
 function start(n){KEY=OLD+"_"+n;S=load();try{localStorage.setItem(OLD+"_who",n)}catch(e){}$("me").textContent=n;$("who").style.display="none";var cur=document.querySelector(".tabs .on").dataset.t;$("boardwrap").style.display=(cur=="build"||cur=="deco")?"block":"none";save();refresh()}
