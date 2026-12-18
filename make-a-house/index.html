@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../cloud-sync.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a House</title><script src="../mpe-theme.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#8fd3ff,#d9f2ff 40%,#bfe8a8);color:#222;min-height:100vh}
+header{text-align:center;padding:8px;background:#0000002a;color:#fff}
+header a{color:#fff;font-size:14px}h1{margin:2px 0;font-size:22px;text-shadow:0 2px 0 #0004}
+.tabs{display:flex;gap:6px;justify-content:center;padding:8px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:8px 12px;border:0;border-radius:10px;background:#fff;color:#235;box-shadow:0 2px 0 #0003}
+.tabs button.on{background:#ffb703;font-weight:700}
+.stat{text-align:center;font-size:22px;margin:4px;font-weight:700}
+.stat small{display:block;font-size:13px;font-weight:400;opacity:.75}
+.panel{display:none;max-width:760px;margin:0 auto;padding:6px 10px 40px}.panel.on{display:block}
+#board{display:grid;margin:8px auto;border:4px solid #5b3a1a;border-radius:8px;background:#7bd36b;width:max-content;max-width:100%}
+.c{width:var(--s);height:var(--s);font-size:calc(var(--s)*.72);line-height:var(--s);text-align:center;cursor:pointer;border:1px solid #0000000d;overflow:hidden}
+.c.g{background:#7bd36b}.c.f{background:#e0a96d}.c.w{background:#b5651d}.c.n{background:#9fd8ff}.c.d{background:#e0a96d}.c.r{background:repeating-linear-gradient(45deg,#c0392b 0 6px,#a93226 6px 12px)}
+.pal{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.pal button{border:3px solid transparent;border-radius:10px;background:#fff;padding:5px 8px;font-size:22px;box-shadow:0 2px 0 #0003;min-width:64px}
+.pal button small{display:block;font-size:11px;color:#444}
+.pal button.on{border-color:#ff7b00;background:#fff3d6}.pal button:disabled{opacity:.45}
+.row{display:flex;justify-content:space-between;align-items:center;background:#fffc;border-radius:12px;padding:10px 12px;margin:8px 0}
+.row b{display:block}
+.btn,.row button{border:0;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700;background:#06d6a0;color:#052;cursor:pointer}
+.btn:disabled,.row button:disabled{background:#9aa;color:#eee;cursor:not-allowed}
+#work{display:block;margin:14px auto;width:min(62vw,230px);height:min(62vw,230px);border-radius:50%;border:0;font-size:min(30vw,110px);background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc400 55%,#c98a00);box-shadow:0 8px 0 #8a5a00;cursor:pointer}
+#work:active{transform:scale(.94)}
+.pop{position:fixed;pointer-events:none;font-weight:800;color:#b06d00;animation:up .8s forwards;text-shadow:0 1px 0 #fff}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+#msg{text-align:center;min-height:22px;font-weight:700;color:#7a4300}
+#saved{position:fixed;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;opacity:0;transition:opacity .4s}
+</style></head><body>
+<div id="who" style="position:fixed;inset:0;z-index:9;background:#8fd3ff;text-align:center;padding-top:50px;overflow:auto"><h1>🏠 Who's playing?</h1><div id="names"></div></div>
+<header><a id="home" href="../">← Games home</a><h1>🏠 Make a House</h1><div style="font-size:14px">Playing: <b id="me"></b> · <a href="#" id="sw">Switch player</a></div></header>
+<div class="tabs"><button class="on" data-t="build">🔨 Build</button><button data-t="deco">🛋️ Decorate</button><button data-t="earn">💰 Earn</button><button data-t="shop">🏡 Bigger house</button></div>
+<div class="stat">🪙 <span id="coins">0</span><small id="rate"></small></div>
+<div id="msg"></div>
+<div id="boardwrap" style="text-align:center"><div id="board"></div></div>
+<div class="panel on" id="build"><div class="pal" id="bpal"></div><small style="display:block;text-align:center">Tap a piece, then tap the grid. Use 🧽 to erase and get half your coins back.</small></div>
+<div class="panel" id="deco"><div class="pal" id="dpal"></div><small style="display:block;text-align:center">Furniture goes inside on floors. Trees and cars go outside on grass. Every item earns coins!</small></div>
+<div class="panel" id="earn"><button id="work">🧹</button><div class="stat"><small id="job">Tap to do a job!</small></div></div>
+<div class="panel" id="shop"><div id="lots"></div><h3 style="text-align:center">🎨 Wall styles</h3><div id="walls"></div></div>
+<div id="saved">💾 Saved</div>
+<script>
+var OLD="make_a_house",KEY=null,PLAYERS=["Kevin","Elaine","Levin","Winston","Evelyn","Haylen"];
+var LOTS=[["🛖 Tiny Cabin",6,4,0],["🏠 Small House",8,5,500],["🏡 Medium House",10,6,3000],["🏘️ Big House",12,7,15000],["🏰 Mansion",14,8,80000],["🏯 Castle",16,9,400000]];
+var WALLS=[["🧱","Brick",0],["🪵","Wood",50],["🪨","Stone",500],["🟨","Gold",5000]];
+var BUILD=[["g","🧽","Erase",0],["f","🟫","Floor",5],["w","🧱","Wall",10],["n","🪟","Window",15],["d","🚪","Door",20],["r","🟥","Roof",8]];
+var FURN=[["bed","🛏️","Bed",30,1],["sofa","🛋️","Sofa",40,1],["chair","🪑","Chair",15,1],["tv","📺","TV",60,1],["plant","🪴","Plant",10,1],["lamp","💡","Lamp",12,1],["books","📚","Books",20,1],["art","🖼️","Painting",25,1],["fridge","🧊","Fridge",50,1],["toilet","🚽","Toilet",40,1],["bath","🛁","Bathtub",70,1],["clock","🕰️","Clock",35,1],["game","🎮","Games",80,1],["pc","🖥️","Computer",90,1],["fire","🔥","Fireplace",120,1],["piano","🎹","Piano",150,1],["cup","🏆","Trophy",200,1],
+ ["tree","🌳","Tree",20,0],["flower","🌷","Flowers",5,0],["mail","📮","Mailbox",25,0],["dog","🐶","Dog house",60,0],["swing","🎠","Playground",120,0],["car","🚗","Car",300,0]];
+var FB={};FURN.forEach(function(f){FB[f[0]]=f});var BB={};BUILD.forEach(function(b){BB[b[0]]=b});
+var S=null,tool="f",kind="b",pending=false;
+function $(i){return document.getElementById(i)}
+function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString();var u=["","K","M","B"],i=0;while(n>=1000&&i<3){n/=1000;i++}return n.toFixed(n<10?2:n<100?1:0)+u[i]}
+function fresh(){return{v:1,coins:100,lot:0,wall:0,cells:{},furn:{},jobs:0}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v)return s}catch(e){}return fresh()}
+var flash=0;function save(){if(!S||!KEY)return;try{localStorage.setItem(KEY,JSON.stringify(S));$("saved").style.opacity=1;clearTimeout(flash);flash=setTimeout(function(){$("saved").style.opacity=0},900)}catch(e){}}
+function income(){var t=0;for(var k in S.furn){t+=FB[S.furn[k]][3]/100}return t}
+function pop(x,y,t){var p=document.createElement("div");p.className="pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";document.body.appendChild(p);setTimeout(function(){p.remove()},800)}
+function msg(t){$("msg").textContent=t}
+function cellEmoji(x,y){var k=x+","+y,f=S.furn[k];if(f)return FB[f][1];var t=S.cells[k]||"g";if(t=="w")return WALLS[S.wall][0];if(t=="n")return"🪟";if(t=="d")return"🚪";return""}
+function drawBoard(){var L=LOTS[S.lot],cols=L[1],rows=L[2],sz=Math.floor(Math.min(46,(Math.min(window.innerWidth,760)-30)/cols));$("board").style.gridTemplateColumns="repeat("+cols+","+sz+"px)";$("board").style.setProperty("--s",sz+"px");var h="";for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){var t=S.cells[x+","+y]||"g";h+='<div class="c '+t+'" data-x="'+x+'" data-y="'+y+'">'+cellEmoji(x,y)+'</div>'}$("board").innerHTML=h}
+function drawPal(){var h="";BUILD.forEach(function(b){h+='<button data-k="b" data-i="'+b[0]+'" class="'+(kind=="b"&&tool==b[0]?"on":"")+'">'+(b[0]=="w"?WALLS[S.wall][0]:b[1])+'<small>'+b[2]+(b[3]?" · "+b[3]:"")+'</small></button>'});$("bpal").innerHTML=h;
+ h="";FURN.forEach(function(f){h+='<button data-k="f" data-i="'+f[0]+'" class="'+(kind=="f"&&tool==f[0]?"on":"")+'">'+f[1]+'<small>'+f[2]+' · '+f[3]+'</small></button>'});$("dpal").innerHTML=h}
+function drawStat(){$("coins").textContent=fmt(S.coins);$("rate").textContent="+"+(1+S.lot).toFixed(0)+" per job · +"+income().toFixed(1)+" per second from your house"}
+function drawShop(){var h="";LOTS.forEach(function(l,i){var own=i<=S.lot,next=i==S.lot+1;h+='<div class="row"><div><b>'+l[0]+'</b><small>'+l[1]+' × '+l[2]+' squares · +'+(1+i)+' per job</small></div>'+(own?'<span>✅ '+(i==S.lot?"Yours":"Had it")+'</span>':'<button data-l="'+i+'" '+(S.coins<l[3]||!next?"disabled":"")+'>'+(next?"🪙 "+fmt(l[3]):"🔒 "+fmt(l[3]))+'</button>')+'</div>'});$("lots").innerHTML=h;
+ h="";WALLS.forEach(function(w,i){var own=i<=S.wall;h+='<div class="row"><div><b>'+w[0]+' '+w[1]+' walls</b></div>'+(own?'<button data-w="'+i+'" '+(S.wall==i?"disabled":"")+'>'+(S.wall==i?"✅ Using":"Use")+'</button>':'<button data-w="'+i+'" '+(S.coins<w[2]?"disabled":"")+'>🪙 '+fmt(w[2])+'</button>')+'</div>'});$("walls").innerHTML=h}
+function refresh(){if(!S)return;drawBoard();drawPal();drawStat();drawShop()}
+function clickCell(x,y){var k=x+","+y,t=S.cells[k]||"g";
+ if(kind=="b"){
+  if(tool=="g"){ if(S.furn[k]){var f=FB[S.furn[k]];S.coins+=Math.floor(f[3]/2);delete S.furn[k];msg("Removed "+f[2]+", got "+Math.floor(f[3]/2)+" coins back")}else if(t!="g"){S.coins+=Math.floor(BB[t][3]/2);delete S.cells[k]}
+  }else{var b=BB[tool];if(t==tool&&!S.furn[k])return;if(S.coins<b[3]){msg("Not enough coins yet. Go to Earn! 💰");return}
+   if(S.furn[k]){var f2=FB[S.furn[k]];S.coins+=Math.floor(f2[3]/2);delete S.furn[k]}
+   if(t!="g")S.coins+=Math.floor(BB[t][3]/2);S.coins-=b[3];S.cells[k]=tool;msg("")}
+ }else{var f=FB[tool];
+  if(S.furn[k]){msg("Something is already here. Use 🧽 in Build to remove it.");return}
+  if(f[4]&&t!="f"){msg("Inside things go on a floor 🟫");return}
+  if(!f[4]&&t!="g"){msg("Outside things go on grass 🌱");return}
+  if(S.coins<f[3]){msg("Not enough coins yet. Go to Earn! 💰");return}
+  S.coins-=f[3];S.furn[k]=tool;msg("")}
+ save();drawBoard();drawStat();drawShop()}
+$("board").onclick=function(e){var c=e.target.closest(".c");if(c)clickCell(+c.dataset.x,+c.dataset.y)};
+function pick(e){var b=e.target.closest("button");if(!b)return;kind=b.dataset.k;tool=b.dataset.i;drawPal()}
+$("bpal").onclick=pick;$("dpal").onclick=pick;
+document.querySelector(".tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b===e.target)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id===t)});$("boardwrap").style.display=(t=="build"||t=="deco")?"block":"none";if(t=="build"){kind="b";if(!BB[tool])tool="f"}if(t=="deco"){kind="f";if(!FB[tool])tool="bed"}msg("");refresh()};
+var JOBS=["🧹 Sweep the porch","🌿 Mow the lawn","🍕 Deliver pizza","🔨 Fix a fence","🚿 Wash a car","📦 Carry boxes"],JE=["🧹","🌿","🍕","🔨","🚿","📦"];
+$("work").onclick=function(e){var g=1+S.lot;S.coins+=g;S.jobs++;var j=Math.floor(S.jobs/10)%JOBS.length;$("work").textContent=JE[j];$("job").textContent=JOBS[j];pop(e.clientX||200,e.clientY||300,"+"+g);drawStat();if(S.jobs%10==0)save()};
+$("lots").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var i=+b.dataset.l,l=LOTS[i];if(S.coins>=l[3]&&i==S.lot+1){S.coins-=l[3];S.lot=i;save();msg("🎉 You got a "+l[0]+"!");refresh()}};
+$("walls").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var i=+b.dataset.w;if(i<=S.wall||S.coins>=WALLS[i][2]){if(i>S.wall)S.coins-=WALLS[i][2];S.wall=i;save();refresh()}else return;};
+function start(n){KEY=OLD+"_"+n;S=load();try{localStorage.setItem(OLD+"_who",n)}catch(e){}$("me").textContent=n;$("who").style.display="none";var cur=document.querySelector(".tabs .on").dataset.t;$("boardwrap").style.display=(cur=="build"||cur=="deco")?"block":"none";save();refresh()}
+var last="";try{last=localStorage.getItem(OLD+"_who")||""}catch(e){}
+$("names").innerHTML=PLAYERS.map(function(n){return '<button class="btn" data-n="'+n+'" style="display:block;margin:12px auto;min-width:200px;font-size:20px;'+(n===last?"outline:4px solid #ffb703":"")+'">'+n+'</button>'}).join("");
+$("names").onclick=function(e){var n=e.target.dataset.n;if(n)start(n)};
+$("sw").onclick=function(e){e.preventDefault();save();S=null;KEY=null;$("who").style.display="block"};
+setInterval(function(){if(S){var i=income();if(i>0){S.coins+=i/10;drawStat()}}},100);
+setInterval(save,5000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)save()});window.addEventListener("pagehide",save);window.addEventListener("resize",function(){if(S)drawBoard()});
+</script></body></html>
