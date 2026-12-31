@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../cloud-sync.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dragon Egg Farm</title><script src="../mpe-theme.js"></script>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#e6d7ff,#d7f0ff 45%,#fff0c9);color:#2a2340;min-height:100vh}
+header{text-align:center;padding:8px;background:linear-gradient(90deg,#8a4fff,#ff7a4f,#ffcf33);color:#fff}
+header a{color:#fff;font-size:14px}h1{margin:2px 0;font-size:24px;text-shadow:0 2px 0 #0004}
+.tabs{display:flex;gap:6px;justify-content:center;padding:8px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:8px 11px;border:0;border-radius:12px;background:#fff;color:#352a63;box-shadow:0 3px 0 #0002;font-weight:600}
+.tabs button.on{background:#ffcf33;font-weight:800}
+.stat{text-align:center;font-size:24px;margin:4px;font-weight:800}
+.stat small{display:block;font-size:13px;font-weight:500;opacity:.75}
+.panel{display:none;max-width:760px;margin:0 auto;padding:6px 10px 50px}.panel.on{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chips button{border:3px solid transparent;border-radius:12px;background:#fff;padding:6px 9px;font-size:13px;box-shadow:0 2px 0 #0002;font-weight:700}
+.chips button b{display:block;font-size:24px}
+.chips button.on{border-color:#ff5aa5;background:#fff0f8}.chips button:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;background:#fffc;border-radius:14px;padding:10px 12px;margin:8px 0;gap:8px}
+.row b{display:block}.row small{opacity:.75}
+.btn,.row button,.bt{border:0;border-radius:11px;padding:10px 13px;font-size:15px;font-weight:800;background:#27c59a;color:#043;cursor:pointer;white-space:nowrap}
+.btn:disabled,.row button:disabled,.bt:disabled{background:#a9a9bb;color:#eee;cursor:not-allowed}
+h3{text-align:center;margin:12px 0 4px}
+.pop{position:fixed;pointer-events:none;font-weight:900;color:#c1006b;animation:up .9s forwards;text-shadow:0 1px 0 #fff;z-index:5}
+@keyframes up{to{transform:translateY(-80px);opacity:0}}
+@keyframes pp{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+#msg{text-align:center;min-height:22px;font-weight:800;color:#a0125f}
+#saved{position:fixed;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;opacity:0;transition:opacity .4s}
+.board{background:#fffc;border-radius:14px;padding:10px 14px;margin:8px 0}.board div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #0001}
+.bar{height:10px;border-radius:6px;background:#0002;overflow:hidden}.bar i{display:block;height:100%;background:#27c59a}
+@keyframes wob{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}</style></head><body>
+<div id="who" style="position:fixed;inset:0;z-index:9;background:linear-gradient(#e6d7ff,#d7f0ff 45%,#fff0c9);text-align:center;padding-top:50px;overflow:auto"><h1 style="color:#a0125f;text-shadow:none">🐉 Who's playing?</h1><div id="names"></div></div>
+<header><a id="home" href="../">← Games home</a><h1>🐉 Dragon Egg Farm</h1><div style="font-size:14px">Playing: <b id="me"></b> · <a href="#" id="sw">Switch player</a></div></header>
+<div class="tabs"><button class="on" data-t="nest">🥚 Nest</button><button data-t="dragons">🐉 Dragons</button><button data-t="race">🏁 Race</button><button data-t="shop">🛒 Shop</button><button data-t="top">🏆 Top 10</button></div>
+<div class="stat">🪙 <span id="coins">0</span><small id="rate"></small></div>
+<div id="msg"></div>
+<div class="panel on" id="nest"></div><div class="panel" id="dragons"></div><div class="panel" id="race"></div><div class="panel" id="shop"></div><div class="panel" id="top"></div>
+<div id="saved">💾 Saved</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var OLD="dragonfarm",PLAYERS=["Winston","Levin","Evelyn","Haylen","Michael","Elaine","Kevin"],KEY=null,S=null;
+var RN=["Common","Uncommon","Rare","Epic","Legendary"],RC=["#9aa0b0","#2fb344","#2f7be5","#9b3fd6","#f5b400"];
+function fmt(n){n=Math.floor(n);if(n<1e4)return String(n);var u=["K","M","B","T"],i=-1,x=n;while(x>=1000&&i<3){x/=1000;i++}return (x<100?x.toFixed(1):Math.floor(x))+u[i]}
+function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}var f=fresh();if(!d||typeof d!=="object"||Array.isArray(d))return f;["coins","total","t"].forEach(function(k){if(typeof d[k]!=="number"||d[k]!==d[k])d[k]=f[k]});return fix(d,f)}
+function tops(){var t=null;try{t=JSON.parse(localStorage.getItem(OLD+"_top"))}catch(e){}return Array.isArray(t)?t:[]}
+function saveTop(){var sc=score(),t=tops(),me=KEY.slice(OLD.length+1),o=null;t=t.filter(function(e){if(e.n===me){o=e;return false}return true});if(o&&o.s>sc)sc=o.s;t.push({n:me,s:sc,x:detail()});t.sort(function(a,b){return b.s-a.s});try{localStorage.setItem(OLD+"_top",JSON.stringify(t.slice(0,10)))}catch(e){}}
+function save(){if(!S||!KEY)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));saveTop();var s=$("saved");s.style.opacity=1;setTimeout(function(){s.style.opacity=0},700)}catch(e){}}
+function msg(t){$("msg").textContent=t}
+function pop(x,y,t){var d=document.createElement("div");d.className="pop";d.style.left=x+"px";d.style.top=y+"px";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},900)}
+function drawTop(){var t=tops(),med=["🥇","🥈","🥉","4.","5.","6.","7.","8.","9.","10."],h='<div class="board"><h3 style="margin:2px">🏆 Top 10</h3>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:"—")+'</span><span>'+(e?(e.x?e.x+" · ":"")+fmt(e.s):"—")+'</span></div>'}$("top").innerHTML=h+'<small>'+SCORETXT+'</small></div>'}
+function curTab(){return document.querySelector(".tabs .on").dataset.t}
+function refresh(){if(!S)return;drawStat();var t=curTab();if(t=="top")drawTop();else if(DRAW[t])DRAW[t]()}
+function drawStat(){$("coins").textContent=fmt(S.coins);$("rate").textContent=statLine()}
+document.querySelector(".tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b===e.target)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id===t)});msg("");refresh()};
+document.addEventListener("click",function(e){if(!S)return;var b=e.target.closest("[data-a]");if(b&&!b.disabled)ACT(b.dataset.a,b.dataset.v,b,e)});
+function start(n){KEY=OLD+"_"+n;S=load();try{localStorage.setItem(OLD+"_who",n)}catch(e){}$("me").textContent=n;$("who").style.display="none";var dt=Math.min(28800,Math.max(0,(Date.now()-S.t)/1000));msg("");if(typeof onStart==="function")onStart(dt);save();refresh()}
+var last="";try{last=localStorage.getItem(OLD+"_who")||""}catch(e){}
+$("names").innerHTML=PLAYERS.map(function(n){return '<button class="btn" data-n="'+n+'" style="display:block;margin:12px auto;min-width:200px;font-size:20px;'+(n===last?"outline:4px solid #ffcf33":"")+'">'+n+'</button>'}).join("");
+$("names").onclick=function(e){var n=e.target.dataset.n;if(n)start(n)};
+$("sw").onclick=function(e){e.preventDefault();save();S=null;KEY=null;$("who").style.display="block"};
+setInterval(function(){if(!S)return;if(typeof tick==="function")tick(.1);drawStat()},100);
+setInterval(save,5000);document.addEventListener("visibilitychange",function(){if(document.hidden)save()});window.addEventListener("pagehide",save);
+
+
+var ET=[["🔥","Fire",100,3,1],["💧","Water",300,5,1.5],["🌿","Forest",900,8,2],["☁️","Sky",2500,12,2.5],["🌈","Rainbow",10000,18,4]];
+var SP=[[["🐲","Ember"],["🦎","Sparky"],["🐉","Blaze"],["🦖","Magma Rex"],["🔥","Phoenix Drake"]],
+[["🐊","Splash"],["🐢","Bubbles"],["🐍","Tide Serpent"],["🦕","Lagoon Giant"],["🐉","Storm Wyrm"]],
+[["🦎","Leafy"],["🐢","Moss Back"],["🦕","Tall Tree"],["🐲","Vine Dragon"],["🐉","Elder Grove"]],
+[["🐲","Puff"],["🦅","Gale"],["🦉","Night Wing"],["🐉","Thunder Wyrm"],["⛈️","Storm King"]],
+[["🦄","Sparkle"],["🐲","Prism"],["🐉","Aurora"],["🦕","Candy Giant"],["🌈","Rainbow King"]]];
+var BP=[10,25,60,150,400],TR=[["🌼","Meadow Dash",30,60],["🌲","Forest Run",120,220],["🏜️","Canyon Sprint",400,800],["☁️","Sky Loop",1200,2800],["🌋","Volcano Cup",4000,9500]];
+var UP=[["cave","🏔️ Bigger Cave","+10 dragon spaces",200,2.4,10],["inc","🥚 More Nests","One more egg nest",500,3.2,5],["warm","🔥 Warm Nest","Eggs hatch 10% faster",300,2.3,10],["farm","🌾 Dragon Farm","+20% coins from dragons",250,2.3,20],["luck","🍀 Lucky Eggs","Better chance for rare dragons",400,2.5,15]];
+var racing=false;
+function fresh(){return{coins:200,total:0,eggs:[null],dr:[],seen:{},up:{cave:0,inc:0,warm:0,farm:0,luck:0},races:0,last:null,t:Date.now()}}
+function fix(d,f){if(!Array.isArray(d.eggs))d.eggs=[null];if(!Array.isArray(d.dr))d.dr=[];d.dr=d.dr.filter(function(x){return x&&typeof x.t=="number"&&typeof x.i=="number"&&ET[x.t]&&x.i>=0&&x.i<5});d.dr.forEach(function(x){if(typeof x.l!="number")x.l=0;if(typeof x.h!="number")x.h=0});if(!d.seen||typeof d.seen!=="object")d.seen={};if(!d.up||typeof d.up!=="object")d.up={};for(var k in f.up)if(typeof d.up[k]!=="number")d.up[k]=0;if(typeof d.races!=="number")d.races=0;while(d.eggs.length<1+d.up.inc)d.eggs.push(null);d.eggs=d.eggs.map(function(e){return e&&typeof e.t=="number"&&ET[e.t]&&typeof e.left=="number"?e:null});d.last=null;return d}
+function pw(d){return Math.round(BP[d.i]*ET[d.t][4]*(1+.2*d.l))}
+function cap(){return 20+10*S.up.cave}
+function income(){var s=0;S.dr.forEach(function(d){s+=pw(d)});return s*.1*(1+.2*S.up.farm)}
+function score(){var s=0;S.dr.forEach(function(d){s+=pw(d)});return Math.floor(s/10)+Object.keys(S.seen).length*100}
+function detail(){return S.dr.length+" dragons · "+Object.keys(S.seen).length+"/25 kinds"}
+var SCORETXT="Score = team power ÷ 10 + 100 for every different dragon kind";
+function statLine(){return "Dragons earn 🪙 "+income().toFixed(1)+" every second · "+S.dr.length+"/"+cap()+" dragons"}
+function dHTML(d,sz){var s=SP[d.t][d.i];return '<span style="font-size:'+sz+'px;display:inline-block;filter:hue-rotate('+d.h+'deg) saturate(1.2)">'+s[0]+'</span>'}
+function roll(){var w=[50,30,14,5,1].map(function(x,r){return r?x*(1+.2*S.up.luck*r):x}),t=0;w.forEach(function(x){t+=x});var q=Math.random()*t,r=0;while(r<4&&q>=w[r]){q-=w[r];r++}return r}
+function hatch(e){var d={t:e.t,i:roll(),h:Math.floor(Math.random()*360),l:0};S.dr.push(d);S.seen[d.t*5+d.i]=1;S.last=d;var s=SP[d.t][d.i];msg("🐣 "+s[1]+" hatched! "+RN[d.i]);if(d.i>=3)msg("🌟 WOW! A "+RN[d.i]+" "+s[1]+"!")}
+function onStart(dt){if(dt<30)return;var got=income()*dt,n=0;S.coins+=got;S.total+=got;S.eggs.forEach(function(e,k){if(!e)return;e.left-=dt*(1+.1*S.up.warm);if(e.left<=0&&S.dr.length<cap()){hatch(e);S.eggs[k]=null;n++}else if(e.left<0)e.left=0});msg("👋 Welcome back! Your dragons earned 🪙 "+fmt(got)+(n?" and "+n+" egg"+(n>1?"s":"")+" hatched!":"."))}
+function tick(dt){var i=income();S.coins+=i*dt;S.total+=i*dt;var ch=false;S.eggs.forEach(function(e,k){if(!e)return;e.left-=dt*(1+.1*S.up.warm);if(e.left<=0){if(S.dr.length<cap()){hatch(e);S.eggs[k]=null;ch=true}else{e.left=0;msg("Your cave is full! Sell a dragon or buy a Bigger Cave.")}}});if(ch&&(curTab()=="nest"||curTab()=="dragons"))refresh();else if(curTab()=="nest")drawNestBars()}
+function drawNestBars(){S.eggs.forEach(function(e,k){var b=$("eb"+k);if(b&&e)b.style.width=Math.max(0,100-e.left/ET[e.t][3]*100)+"%"})}
+var DRAW={nest:function(){var h='<h3>🥚 Nests</h3><div class="chips">';S.eggs.forEach(function(e,k){h+=e?'<button data-a="tap" data-v="'+k+'" style="min-width:96px"><b style="font-size:42px;animation:wob .5s infinite alternate">🥚</b>'+ET[e.t][1]+'<div class="bar"><i id="eb'+k+'" style="width:'+(100-e.left/ET[e.t][3]*100)+'%"></i></div><small>Tap to hurry!</small></button>':'<button disabled style="min-width:96px"><b style="font-size:42px;opacity:.4">🪹</b>Empty nest</button>'});h+='</div><h3>🛒 Buy an egg</h3><div class="chips">';var free=S.eggs.indexOf(null)>=0;ET.forEach(function(e,i){h+='<button data-a="buy" data-v="'+i+'" '+(!free||S.coins<e[2]?"disabled":"")+'><b>'+e[0]+'</b>'+e[1]+' egg<br>🪙 '+fmt(e[2])+'</button>'});h+='</div>';if(S.last){var d=S.last,s=SP[d.t][d.i];h+='<div style="text-align:center;margin-top:10px"><div style="display:inline-block;border:5px solid '+RC[d.i]+';border-radius:18px;background:#fff;padding:8px 24px;box-shadow:0 0 18px '+RC[d.i]+';animation:pp .45s">'+dHTML(d,64)+'<b style="display:block">'+s[1]+'</b><small style="color:'+RC[d.i]+';font-weight:800">'+RN[d.i]+' · power '+pw(d)+'</small></div></div>'}$("nest").innerHTML=h},
+dragons:function(){var a=S.dr.map(function(d,k){return{d:d,k:k}}).sort(function(x,y){return pw(y.d)-pw(x.d)});var h='<h3>🐉 My dragons ('+S.dr.length+'/'+cap()+')</h3>';if(!a.length)h+='<p style="text-align:center">No dragons yet. Hatch an egg!</p>';a.forEach(function(o,n){var d=o.d,s=SP[d.t][d.i],fc=Math.round(pw(d)*.8*(d.l+1));h+='<div class="row" style="border-left:6px solid '+RC[d.i]+'"><div>'+dHTML(d,34)+' <b style="display:inline">'+s[1]+'</b> '+(n<3?"⭐":"")+'<small>'+RN[d.i]+' · Lv '+d.l+' · power '+pw(d)+'</small></div><div><button data-a="feed" data-v="'+o.k+'" '+(d.l>=20||S.coins<fc?"disabled":"")+'>🍖 '+(d.l>=20?"MAX":fc)+'</button> <button data-a="sell" data-v="'+o.k+'" style="background:#ffb3b3" '+(S.dr.length<2?"disabled":"")+'>💰 '+fmt(pw(d)*4)+'</button></div></div>'});h+='<small style="display:block;text-align:center">⭐ = your race team (3 strongest dragons). 🍖 feed to level up. 💰 sell.</small>';$("dragons").innerHTML=h},
+race:function(){var tm=S.dr.map(pw).sort(function(a,b){return b-a}).slice(0,3),mine=tm.reduce(function(a,b){return a+b},0);var h='<h3>🏁 Dragon races</h3><div style="text-align:center;font-weight:800">Your team power: '+mine+'</div><div id="rc" style="margin:8px 0;min-height:70px"></div>';TR.forEach(function(t,i){var c=Math.min(99,Math.round(mine/(mine+t[2])*100));h+='<div class="row"><div><b>'+t[0]+' '+t[1]+'</b><small>Rival power '+t[2]+' · win '+fmt(t[3])+' 🪙 · about '+c+'% to win</small></div><button data-a="race" data-v="'+i+'" '+(racing||!S.dr.length?"disabled":"")+'>🏁 Race!</button></div>'});$("race").innerHTML=h},
+shop:function(){$("shop").innerHTML='<h3>⬆️ Upgrades</h3>'+UP.map(function(u){var l=S.up[u[0]],c=Math.round(u[3]*Math.pow(u[4],l)),mx=l>=u[5];return '<div class="row"><div><b>'+u[1]+' · level '+l+'</b><small>'+u[2]+'</small></div><button data-a="up" data-v="'+u[0]+'" '+(mx||S.coins<c?"disabled":"")+'>'+(mx?"MAX":"🪙 "+fmt(c))+'</button></div>'}).join("")+'<h3>📖 Dragon book</h3>'+SP.map(function(sp,t){return '<div class="row"><b>'+ET[t][0]+' '+ET[t][1]+'</b><div>'+sp.map(function(s,i){return S.seen[t*5+i]?'<span title="'+s[1]+'" style="font-size:26px">'+s[0]+'</span>':'<span style="font-size:26px;filter:grayscale(1) brightness(.3)">❓</span>'}).join(" ")+'</div></div>'}).join("")}};
+function ACT(a,v,b,e){var x=e.clientX||200,y=e.clientY||300;
+ if(a=="tap"){var g=S.eggs[+v];if(g){g.left-=1.5;pop(x,y,"🥚")}}
+ else if(a=="buy"){var t=ET[+v],k=S.eggs.indexOf(null);if(k>=0&&S.coins>=t[2]){S.coins-=t[2];S.eggs[k]={t:+v,left:t[3]};save();refresh()}}
+ else if(a=="feed"){var d=S.dr[+v],c=Math.round(pw(d)*.8*(d.l+1));if(d.l<20&&S.coins>=c){S.coins-=c;d.l++;pop(x,y,"⬆️ Lv "+d.l);save();refresh()}}
+ else if(a=="sell"){if(S.dr.length>1){var d2=S.dr.splice(+v,1)[0];S.coins+=pw(d2)*4;msg("Sold "+SP[d2.t][d2.i][1]+" for 🪙 "+fmt(pw(d2)*4));save();refresh()}}
+ else if(a=="up"){var u=UP.filter(function(q){return q[0]==v})[0],l=S.up[v],c2=Math.round(u[3]*Math.pow(u[4],l));if(l<u[5]&&S.coins>=c2){S.coins-=c2;S.up[v]++;if(v=="inc")S.eggs.push(null);save();refresh()}}
+ else if(a=="race"&&!racing){var tr=TR[+v],tm=S.dr.map(pw).sort(function(p,q){return q-p}).slice(0,3),mine=tm.reduce(function(p,q){return p+q},0),win=mine*(.6+.8*Math.random())>tr[2]*(.6+.8*Math.random());racing=true;$("rc").innerHTML='<div style="font-size:13px">You 🐉</div><div class="bar" style="height:18px"><i id="r1" style="width:0;transition:width 2.4s linear;background:#ff5aa5"></i></div><div style="font-size:13px">Rival '+tr[0]+'</div><div class="bar" style="height:18px"><i id="r2" style="width:0;transition:width 2.4s linear;background:#6a8cff"></i></div>';setTimeout(function(){$("r1").style.width=win?"100%":"80%";$("r2").style.width=win?"80%":"100%"},50);document.querySelectorAll("#race .row button").forEach(function(q){q.disabled=true});setTimeout(function(){racing=false;S.races++;if(win){S.coins+=tr[3];S.total+=tr[3];msg("🏆 You won! +🪙 "+fmt(tr[3]))}else{var c3=Math.round(tr[3]*.1);S.coins+=c3;msg("😢 You lost... +🪙 "+c3+" for trying. Feed your dragons!")}save();if(curTab()=="race")refresh()},2600)}}
+
+</script></body></html>
