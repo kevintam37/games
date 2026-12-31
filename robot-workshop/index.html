@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../cloud-sync.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Workshop</title><script src="../mpe-theme.js"></script>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#d4f5e6,#d6ecff 50%,#f0e0ff);color:#2a2340;min-height:100vh}
+header{text-align:center;padding:8px;background:linear-gradient(90deg,#16b5b5,#6a8cff,#8e44d6);color:#fff}
+header a{color:#fff;font-size:14px}h1{margin:2px 0;font-size:24px;text-shadow:0 2px 0 #0004}
+.tabs{display:flex;gap:6px;justify-content:center;padding:8px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:8px 11px;border:0;border-radius:12px;background:#fff;color:#352a63;box-shadow:0 3px 0 #0002;font-weight:600}
+.tabs button.on{background:#7ee8c8;font-weight:800}
+.stat{text-align:center;font-size:24px;margin:4px;font-weight:800}
+.stat small{display:block;font-size:13px;font-weight:500;opacity:.75}
+.panel{display:none;max-width:760px;margin:0 auto;padding:6px 10px 50px}.panel.on{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chips button{border:3px solid transparent;border-radius:12px;background:#fff;padding:6px 9px;font-size:13px;box-shadow:0 2px 0 #0002;font-weight:700}
+.chips button b{display:block;font-size:24px}
+.chips button.on{border-color:#ff5aa5;background:#fff0f8}.chips button:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;background:#fffc;border-radius:14px;padding:10px 12px;margin:8px 0;gap:8px}
+.row b{display:block}.row small{opacity:.75}
+.btn,.row button,.bt{border:0;border-radius:11px;padding:10px 13px;font-size:15px;font-weight:800;background:#27c59a;color:#043;cursor:pointer;white-space:nowrap}
+.btn:disabled,.row button:disabled,.bt:disabled{background:#a9a9bb;color:#eee;cursor:not-allowed}
+h3{text-align:center;margin:12px 0 4px}
+.pop{position:fixed;pointer-events:none;font-weight:900;color:#c1006b;animation:up .9s forwards;text-shadow:0 1px 0 #fff;z-index:5}
+@keyframes up{to{transform:translateY(-80px);opacity:0}}
+@keyframes pp{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+#msg{text-align:center;min-height:22px;font-weight:800;color:#a0125f}
+#saved{position:fixed;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;opacity:0;transition:opacity .4s}
+.board{background:#fffc;border-radius:14px;padding:10px 14px;margin:8px 0}.board div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #0001}
+.bar{height:10px;border-radius:6px;background:#0002;overflow:hidden}.bar i{display:block;height:100%;background:#27c59a}
+</style></head><body>
+<div id="who" style="position:fixed;inset:0;z-index:9;background:linear-gradient(#d4f5e6,#d6ecff 50%,#f0e0ff);text-align:center;padding-top:50px;overflow:auto"><h1 style="color:#a0125f;text-shadow:none">🤖 Who's playing?</h1><div id="names"></div></div>
+<header><a id="home" href="../">← Games home</a><h1>🤖 Robot Workshop</h1><div style="font-size:14px">Playing: <b id="me"></b> · <a href="#" id="sw">Switch player</a></div></header>
+<div class="tabs"><button class="on" data-t="build">🔧 Build</button><button data-t="miss">🚀 Missions</button><button data-t="crates">📦 Crates</button><button data-t="shop">🛒 Shop</button><button data-t="top">🏆 Top 10</button></div>
+<div class="stat">🪙 <span id="coins">0</span><small id="rate"></small></div>
+<div id="msg"></div>
+<div class="panel on" id="build"></div><div class="panel" id="miss"></div><div class="panel" id="crates"></div><div class="panel" id="shop"></div><div class="panel" id="top"></div>
+<div id="saved">💾 Saved</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var OLD="robotworkshop",PLAYERS=["Winston","Levin","Evelyn","Haylen","Michael","Elaine","Kevin"],KEY=null,S=null;
+var RN=["Common","Uncommon","Rare","Epic","Legendary"],RC=["#9aa0b0","#2fb344","#2f7be5","#9b3fd6","#f5b400"];
+function fmt(n){n=Math.floor(n);if(n<1e4)return String(n);var u=["K","M","B","T"],i=-1,x=n;while(x>=1000&&i<3){x/=1000;i++}return (x<100?x.toFixed(1):Math.floor(x))+u[i]}
+function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}var f=fresh();if(!d||typeof d!=="object"||Array.isArray(d))return f;["coins","total","t"].forEach(function(k){if(typeof d[k]!=="number"||d[k]!==d[k])d[k]=f[k]});return fix(d,f)}
+function tops(){var t=null;try{t=JSON.parse(localStorage.getItem(OLD+"_top"))}catch(e){}return Array.isArray(t)?t:[]}
+function saveTop(){var sc=score(),t=tops(),me=KEY.slice(OLD.length+1),o=null;t=t.filter(function(e){if(e.n===me){o=e;return false}return true});if(o&&o.s>sc)sc=o.s;t.push({n:me,s:sc,x:detail()});t.sort(function(a,b){return b.s-a.s});try{localStorage.setItem(OLD+"_top",JSON.stringify(t.slice(0,10)))}catch(e){}}
+function save(){if(!S||!KEY)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));saveTop();var s=$("saved");s.style.opacity=1;setTimeout(function(){s.style.opacity=0},700)}catch(e){}}
+function msg(t){$("msg").textContent=t}
+function pop(x,y,t){var d=document.createElement("div");d.className="pop";d.style.left=x+"px";d.style.top=y+"px";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},900)}
+function drawTop(){var t=tops(),med=["🥇","🥈","🥉","4.","5.","6.","7.","8.","9.","10."],h='<div class="board"><h3 style="margin:2px">🏆 Top 10</h3>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:"—")+'</span><span>'+(e?(e.x?e.x+" · ":"")+fmt(e.s):"—")+'</span></div>'}$("top").innerHTML=h+'<small>'+SCORETXT+'</small></div>'}
+function curTab(){return document.querySelector(".tabs .on").dataset.t}
+function refresh(){if(!S)return;drawStat();var t=curTab();if(t=="top")drawTop();else if(DRAW[t])DRAW[t]()}
+function drawStat(){$("coins").textContent=fmt(S.coins);$("rate").textContent=statLine()}
+document.querySelector(".tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b===e.target)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id===t)});msg("");refresh()};
+document.addEventListener("click",function(e){if(!S)return;var b=e.target.closest("[data-a]");if(b&&!b.disabled)ACT(b.dataset.a,b.dataset.v,b,e)});
+function start(n){KEY=OLD+"_"+n;S=load();try{localStorage.setItem(OLD+"_who",n)}catch(e){}$("me").textContent=n;$("who").style.display="none";var dt=Math.min(28800,Math.max(0,(Date.now()-S.t)/1000));msg("");if(typeof onStart==="function")onStart(dt);save();refresh()}
+var last="";try{last=localStorage.getItem(OLD+"_who")||""}catch(e){}
+$("names").innerHTML=PLAYERS.map(function(n){return '<button class="btn" data-n="'+n+'" style="display:block;margin:12px auto;min-width:200px;font-size:20px;'+(n===last?"outline:4px solid #ffcf33":"")+'">'+n+'</button>'}).join("");
+$("names").onclick=function(e){var n=e.target.dataset.n;if(n)start(n)};
+$("sw").onclick=function(e){e.preventDefault();save();S=null;KEY=null;$("who").style.display="block"};
+setInterval(function(){if(!S)return;if(typeof tick==="function")tick(.1);drawStat()},100);
+setInterval(save,5000);document.addEventListener("visibilitychange",function(){if(document.hidden)save()});window.addEventListener("pagehide",save);
+
+
+var SL=[["Head","🤖",[["🤖","Basic Head"],["👾","Pixel Head"],["😎","Cool Head"],["🧿","Eye Head"],["🎃","Pumpkin Head"],["🛸","Saucer Head"],["🔮","Crystal Head"],["👑","Royal Head"]],{s:.3,p:0,b:1}],
+["Body","📦",[["📦","Box Body"],["🔋","Battery Body"],["🧰","Tool Body"],["🚗","Car Body"],["🎮","Game Body"],["💎","Gem Body"],["🌈","Rainbow Body"],["⚡","Storm Body"]],{s:0,p:1,b:.3}],
+["Arms","🦾",[["🦾","Metal Arms"],["🔧","Wrench Arms"],["🧲","Magnet Arms"],["🔨","Hammer Arms"],["🪚","Saw Arms"],["🥊","Boxer Arms"],["🔦","Light Arms"],["🪄","Magic Arms"]],{s:.4,p:.8,b:0}],
+["Legs","🦿",[["🦿","Metal Legs"],["🛼","Roller Legs"],["👢","Boot Legs"],["🐾","Paw Legs"],["🦘","Spring Legs"],["🚀","Rocket Legs"],["🌀","Spin Legs"],["🪽","Wing Legs"]],{s:1,p:.3,b:0}],
+["Core","🔋",[["🔋","Basic Core"],["🔌","Plug Core"],["💡","Bright Core"],["🧪","Lab Core"],["⚛️","Atom Core"],["🌟","Star Core"],["☀️","Sun Core"],["🌌","Galaxy Core"]],{s:.6,p:.6,b:.6}]];
+var RB=[3,8,20,50,120],RIDX=[[0,1,2],[3,4],[5],[6],[7]],RAR=[0,0,0,1,1,2,3,4];
+var CR=[["📦","Basic Crate",100,[60,28,9,2.5,.5]],["🎁","Super Crate",600,[30,35,23,9,3]],["💎","Mega Crate",3000,[10,25,35,20,10]]];
+var MS=[["🧸","Pick up Toys",8,3,3,3,15],["🌻","Water the Garden",10,6,5,5,40],["🍕","Pizza Delivery",15,12,10,10,90],["🚗","Wash Cars",20,24,20,20,200],["🏡","Build a Tree House",25,45,50,35,400],["🌙","Moon Mining",30,80,85,60,900],["🌊","Deep Sea Dive",40,140,130,130,2000],["🌋","Volcano Rescue",50,240,250,200,4500],["👽","Alien Contact",60,400,360,430,10000],["🦖","Dino Park Guard",70,650,720,560,22000],["⏳","Time Tunnel",80,900,850,950,50000],["🌌","Galaxy Defense",90,1200,1200,1100,120000]];
+var UP=[["tune","🔧 Tune-up","+10% to all robot stats",400,2.6,5],["gar","🏠 More Robots","Build one more robot",500,3.5,4],["luck","🍀 Lucky Crates","Better chance for rare parts",300,2.4,10],["fast","⏩ Speed Boost","Missions take 6% less time",300,2.4,10]];
+function fresh(){var o={};for(var i=0;i<5;i++)o[i*8]=0;return{coins:60,total:0,own:o,rb:[{p:[0,0,0,0,0],m:-1,left:0,auto:true}],up:{tune:0,gar:0,luck:0,fast:0},done:0,last:null,t:Date.now()}}
+function fix(d,f){if(!d.own||typeof d.own!=="object"||Array.isArray(d.own))d.own={};for(var k in f.own)if(typeof d.own[k]!=="number")d.own[k]=0;for(var q in d.own)if(typeof d.own[q]!=="number"||d.own[q]<0||d.own[q]>10)d.own[q]=0;if(!d.up||typeof d.up!=="object")d.up={};for(var u in f.up)if(typeof d.up[u]!=="number")d.up[u]=0;if(typeof d.done!=="number")d.done=0;if(!Array.isArray(d.rb)||!d.rb.length)d.rb=f.rb;d.rb=d.rb.map(function(r){r=r&&typeof r==="object"?r:{};if(!Array.isArray(r.p)||r.p.length!==5)r.p=[0,0,0,0,0];r.p=r.p.map(function(x,s){x=typeof x==="number"&&x>=0&&x<8?x:0;return d.own[s*8+x]!==undefined?x:0});if(typeof r.m!=="number"||r.m>=MS.length)r.m=-1;if(typeof r.left!=="number")r.left=0;r.auto=r.auto!==false;return r});while(d.rb.length<1+d.up.gar)d.rb.push({p:[0,0,0,0,0],m:-1,left:0,auto:true});d.last=null;return d}
+function lvl(s,i){var v=S.own[s*8+i];return v===undefined?-1:v}
+function pst(s,i){var l=lvl(s,i);if(l<0)return{s:0,p:0,b:0};var b=RB[RAR[i]]*(1+.25*l),v=SL[s][3];return{s:b*v.s,p:b*v.p,b:b*v.b}}
+function stats(r){var t={s:0,p:0,b:0};r.p.forEach(function(i,s){var x=pst(s,i);t.s+=x.s;t.p+=x.p;t.b+=x.b});var m=1+.1*S.up.tune;return{s:Math.round(t.s*m),p:Math.round(t.p*m),b:Math.round(t.b*m)}}
+function rate(r,mi){var m=MS[mi],st=stats(r);return Math.min(1,st.s/m[3],st.p/m[4],st.b/m[5])}
+function mtime(mi){return Math.max(2,MS[mi][2]*.35*Math.pow(.94,S.up.fast))}
+function owned(){return Object.keys(S.own).length}
+function score(){var l=0;for(var k in S.own)l+=S.own[k];return owned()*100+l*10+S.done}
+function detail(){return owned()+"/40 parts · "+S.done+" missions"}
+var SCORETXT="Score = 100 for each part you own + 10 for each part level + 1 for each mission done";
+function statLine(){var b=0;S.rb.forEach(function(r){if(r.m>=0)b++});return S.rb.length+" robot"+(S.rb.length>1?"s":"")+" · "+b+" on missions · "+owned()+"/40 parts"}
+function roll(){var w=CR[S.crate||0][3].map(function(x,r){return r?x*(1+.25*S.up.luck*r):x}),t=0;w.forEach(function(x){t+=x});var q=Math.random()*t,r=0;while(r<4&&q>=w[r]){q-=w[r];r++}return r}
+function givePart(ci){S.crate=ci;var r=roll(),s=Math.floor(Math.random()*5),i=RIDX[r][Math.floor(Math.random()*RIDX[r].length)],k=s*8+i,res={s:s,i:i,r:r,nw:false,up:false,coin:0};
+ if(S.own[k]===undefined){S.own[k]=0;res.nw=true}else if(S.own[k]<10){S.own[k]++;res.up=true}else{res.coin=RB[r]*20;S.coins+=res.coin}return res}
+function finish(r,sim){var mi=r.m,m=MS[mi],ok=Math.random()<Math.pow(rate(r,mi),1.5),g=ok?m[6]:Math.round(m[6]*.1);if(sim)g=Math.round(g*.5);S.coins+=g;S.total+=g;if(ok){S.done++;if(Math.random()<.15){var p=givePart(0);if(!sim)S.last=p}}if(!sim)msg((ok?"✅ ":"😢 ")+m[1]+(ok?" done! +🪙 ":" failed... +🪙 ")+fmt(g));r.m=r.auto?mi:-1;r.left=r.auto?mtime(mi):0;return g}
+function onStart(dt){if(dt<30)return;var got=0,n=0;S.rb.forEach(function(r){if(r.m<0)return;var t=dt;while(t>0&&r.m>=0&&n<3000){if(r.left>t){r.left-=t;t=0}else{t-=r.left;got+=finish(r,true);n++;if(!r.auto)break}}});if(n)msg("👋 Welcome back! Your robots finished "+n+" mission"+(n>1?"s":"")+" and earned 🪙 "+fmt(got)+"!")}
+function tick(dt){var ch=false;S.rb.forEach(function(r){if(r.m<0)return;r.left-=dt;if(r.left<=0){finish(r,false);ch=true}});if(ch&&(curTab()=="miss"||curTab()=="build"||curTab()=="crates"))refresh();else if(curTab()=="miss")drawBars()}
+function drawBars(){S.rb.forEach(function(r,k){var b=$("mb"+k);if(b&&r.m>=0)b.style.width=Math.max(0,100-r.left/mtime(r.m)*100)+"%"})}
+var sel=0;
+function figure(r,sz){var p=r.p;return '<div style="text-align:center;line-height:1.05;font-size:'+sz+'px"><div>'+SL[0][2][p[0]][0]+'</div><div>'+SL[2][2][p[2]][0]+SL[1][2][p[1]][0]+SL[2][2][p[2]][0]+'</div><div style="font-size:'+sz*.6+'px">'+SL[3][2][p[3]][0]+SL[3][2][p[3]][0]+' '+SL[4][2][p[4]][0]+'</div></div>'}
+function pHTML(s,i,k){var l=lvl(s,i),x=pst(s,i);return '<div style="background:#fff;border-radius:12px;padding:5px;text-align:center;border:3px solid '+RC[RAR[i]]+';'+(l<0?"filter:grayscale(1) brightness(.5);opacity:.6":"")+'"><div style="font-size:28px">'+(l<0?"❓":SL[s][2][i][0])+'</div><div style="font-size:10px;font-weight:700">'+(l<0?RN[RAR[i]]:SL[s][2][i][1])+'</div>'+(l>=0?'<div style="font-size:10px">Lv '+l+(l>=10?" MAX":"")+'</div>':"")+'</div>'}
+var DRAW={build:function(){var r=S.rb[sel],st=stats(r),h='<div class="chips">'+S.rb.map(function(x,i){return '<button data-a="rb" data-v="'+i+'" class="'+(sel===i?"on":"")+'"><b>🤖</b>Robot '+(i+1)+'</button>'}).join("")+'</div><div style="text-align:center;background:#ffffffaa;border-radius:16px;padding:8px">'+figure(r,60)+'<div style="font-weight:800;margin-top:4px">⚡ Speed '+st.s+' · 💪 Power '+st.p+' · 🧠 Brain '+st.b+'</div></div><div style="text-align:center;margin:8px"><button class="bt" data-a="best">✨ Auto-build my best robot</button></div>';SL.forEach(function(sl,s){var i=r.p[s],x=pst(s,i);h+='<div class="row"><button data-a="prev" data-v="'+s+'">◀</button><div style="text-align:center;flex:1"><b>'+sl[1]+' '+sl[2][i][0]+' '+sl[2][i][1]+'</b><small style="color:'+RC[RAR[i]]+';font-weight:800">'+RN[RAR[i]]+' · Lv '+lvl(s,i)+' · ⚡'+Math.round(x.s)+' 💪'+Math.round(x.p)+' 🧠'+Math.round(x.b)+'</small></div><button data-a="next" data-v="'+s+'">▶</button></div>'});$("build").innerHTML=h},
+miss:function(){var h='<h3>🚀 Missions</h3><small style="display:block;text-align:center">Your robots repeat their mission by themselves, even when you are away!</small>';S.rb.forEach(function(r,k){h+='<div class="row" style="flex-wrap:wrap"><div style="font-size:26px">'+figure({p:r.p},22)+'</div><div style="flex:1;min-width:150px"><b>Robot '+(k+1)+(r.m>=0?" · "+MS[r.m][0]+" "+MS[r.m][1]:" · resting")+'</b>'+(r.m>=0?'<div class="bar"><i id="mb'+k+'" style="width:'+(100-r.left/mtime(r.m)*100)+'%"></i></div>':'<small>Pick a mission below</small>')+'</div>'+(r.m>=0?'<button data-a="stop" data-v="'+k+'" style="background:#ffb3b3">⏹</button>':"")+'</div>'});h+='<div class="chips"><b>Send</b>'+S.rb.map(function(r,k){return '<button data-a="pick" data-v="'+k+'" class="'+(sel===k?"on":"")+'">Robot '+(k+1)+'</button>'}).join("")+'</div>';var r2=S.rb[sel];MS.forEach(function(m,i){var rt=rate(r2,i),pc=Math.round(Math.pow(rt,1.5)*100);h+='<div class="row"><div><b>'+m[0]+' '+m[1]+'</b><small>'+Math.round(mtime(i))+'s · needs ⚡'+m[3]+' 💪'+m[4]+' 🧠'+m[5]+' · win '+fmt(m[6])+' 🪙 · '+pc+'% sure</small></div><button data-a="go" data-v="'+i+'" '+(rt<.4?"disabled":"")+'>'+(rt<.4?"🔒 Too hard":"▶ Go")+'</button></div>'});$("miss").innerHTML=h},
+crates:function(){var h='<h3>📦 Part crates</h3><div class="chips">'+CR.map(function(c,i){return '<button data-a="crate" data-v="'+i+'" '+(S.coins<c[2]?"disabled":"")+'><b>'+c[0]+'</b>'+c[1]+'<br>🪙 '+fmt(c[2])+'</button>'}).join("")+'</div>';if(S.last){var p=S.last,n=SL[p.s][2][p.i];h+='<div style="text-align:center"><div style="display:inline-block;border:5px solid '+RC[p.r]+';border-radius:18px;background:#fff;padding:8px 24px;box-shadow:0 0 18px '+RC[p.r]+';animation:pp .45s"><div style="font-size:56px">'+n[0]+'</div><b>'+n[1]+'</b><small style="display:block;color:'+RC[p.r]+';font-weight:800">'+RN[p.r]+(p.nw?" · ✨ NEW!":p.up?" · Level up!":" · maxed → +🪙 "+fmt(p.coin))+'</small></div></div>'}h+='<small style="display:block;text-align:center;margin-top:6px">Getting a part you already own makes it stronger (up to level 10).</small>';SL.forEach(function(sl,s){h+='<h3>'+sl[1]+' '+sl[0]+'s</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';for(var i=0;i<8;i++)h+=pHTML(s,i);h+='</div>'});$("crates").innerHTML=h},
+shop:function(){$("shop").innerHTML='<h3>⬆️ Upgrades</h3>'+UP.map(function(u){var l=S.up[u[0]],c=Math.round(u[3]*Math.pow(u[4],l)),mx=l>=u[5];return '<div class="row"><div><b>'+u[1]+' · level '+l+'</b><small>'+u[2]+'</small></div><button data-a="up" data-v="'+u[0]+'" '+(mx||S.coins<c?"disabled":"")+'>'+(mx?"MAX":"🪙 "+fmt(c))+'</button></div>'}).join("")}};
+function cyc(s,d){var r=S.rb[sel],i=r.p[s];for(var n=0;n<8;n++){i=(i+d+8)%8;if(S.own[s*8+i]!==undefined){r.p[s]=i;return}}}
+function ACT(a,v,b,e){
+ if(a=="rb"){sel=+v;drawBuild()}
+ else if(a=="prev"||a=="next"){cyc(+v,a=="next"?1:-1);save();refresh()}
+ else if(a=="best"){var r=S.rb[sel];for(var s=0;s<5;s++){var bi=0,bv=-1;for(var i=0;i<8;i++){if(S.own[s*8+i]===undefined)continue;var x=pst(s,i),t=x.s+x.p+x.b;if(t>bv){bv=t;bi=i}}r.p[s]=bi}save();refresh()}
+ else if(a=="pick"){sel=+v;refresh()}
+ else if(a=="go"){var r2=S.rb[sel],mi=+v;if(rate(r2,mi)>=.4){r2.m=mi;r2.left=mtime(mi);r2.auto=true;save();msg("🚀 Robot "+(sel+1)+" is off to "+MS[mi][1]+"!");refresh()}}
+ else if(a=="stop"){var r3=S.rb[+v];r3.m=-1;r3.auto=false;save();refresh()}
+ else if(a=="crate"){var c=CR[+v];if(S.coins>=c[2]){S.coins-=c[2];S.last=givePart(+v);var p=S.last;if(p.r>=3&&p.nw)msg(p.r==4?"🌟 LEGENDARY part!":"💜 Epic part!");save();refresh()}}
+ else if(a=="up"){var u=UP.filter(function(q){return q[0]==v})[0],l=S.up[v],c2=Math.round(u[3]*Math.pow(u[4],l));if(l<u[5]&&S.coins>=c2){S.coins-=c2;S.up[v]++;if(v=="gar")S.rb.push({p:[0,0,0,0,0],m:-1,left:0,auto:true});save();refresh()}}}
+function drawBuild(){DRAW.build()}
+
+</script></body></html>

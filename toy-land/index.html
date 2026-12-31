@@ -131,12 +131,12 @@ $("zones").onclick=function(e){var b=e.target.closest("button");if(!b||b.disable
 $("ups").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var u=UP.filter(function(x){return x[0]==b.dataset.up})[0],l=S.up[u[0]],c=Math.round(u[3]*Math.pow(u[4],l));if(S.coins>=c&&l<u[5]){S.coins-=c;S.up[u[0]]++;save();refresh()}};
 $("decs").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var i=+b.dataset.d;if(S.coins>=DC[i][2]&&S.dec.indexOf(i)<0){S.coins-=DC[i][2];S.dec.push(i);save();refresh()}};
 function start(n){KEY=OLD+"_"+n;S=load();try{localStorage.setItem(OLD+"_who",n)}catch(e){}$("me").textContent=n;$("who").style.display="none";
- var dt=Math.min(1800,Math.max(0,(Date.now()-S.t)/1000)),away=income()*dt;if(dt>60&&away>=1){S.coins+=away;S.total+=away;msg("👋 Welcome back! Visitors paid you 🪙 "+fmt(away)+" while you were away.")}else msg("");save();refresh()}
+ var dt=Math.min(28800,Math.max(0,(Date.now()-S.t)/1000)),away=income()*dt;if(dt>60&&away>=1){S.coins+=away;S.total+=away;var nm=Math.min(300,Math.floor(dt/Math.max(.25,1*Math.pow(.85,S.up.auto)))),nw=0,b4=Object.keys(S.toys).length;for(var q=0;q<nm;q++)makeOne(S.sel);nw=Object.keys(S.toys).length-b4;msg("👋 Welcome back! Visitors paid you 🪙 "+fmt(away)+" and the machine made "+nm+" toys"+(nw?" ("+nw+" new!)":"")+" while you were away.")}else msg("");save();refresh()}
 var last="";try{last=localStorage.getItem(OLD+"_who")||""}catch(e){}
 $("names").innerHTML=PLAYERS.map(function(n){return '<button class="btn" data-n="'+n+'" style="display:block;margin:12px auto;min-width:200px;font-size:20px;'+(n===last?"outline:4px solid #ffcf33":"")+'">'+n+'</button>'}).join("");
 $("names").onclick=function(e){var n=e.target.dataset.n;if(n)start(n)};
 $("sw").onclick=function(e){e.preventDefault();save();S=null;KEY=null;$("who").style.display="block"};
-var acc=0;setInterval(function(){if(!S)return;var i=income();if(i>0){S.coins+=i/10;S.total+=i/10}acc+=.1;var iv=Math.max(.25,3*Math.pow(.85,S.up.auto));if(acc>=iv){acc=0;make(false)}$("coins").textContent=fmt(S.coins);$("rate").textContent="Visitors pay 🪙 "+i.toFixed(1)+" every second · "+Object.keys(S.toys).length+"/96 toys"},100);
+var acc=0;setInterval(function(){if(!S)return;var i=income();if(i>0){S.coins+=i/10;S.total+=i/10}acc+=.1;var iv=Math.max(.25,1*Math.pow(.85,S.up.auto));if(acc>=iv){acc=0;make(false)}$("coins").textContent=fmt(S.coins);$("rate").textContent="Visitors pay 🪙 "+i.toFixed(1)+" every second · "+Object.keys(S.toys).length+"/96 toys"},100);
 setInterval(save,5000);setInterval(function(){if(S){var t=document.querySelector(".tabs .on").dataset.t;if(t=="shop"||t=="land")refresh()}},1500);
 document.addEventListener("visibilitychange",function(){if(document.hidden)save()});window.addEventListener("pagehide",save);
 window.TL={get S(){return S},make:make,start:start,income:income,load:function(){return load()},val:val};
