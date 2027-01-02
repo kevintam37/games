@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../cloud-sync.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnet Tiles</title><script src="../mpe-theme.js"></script>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#e6f4ff,#f3e8ff 60%,#fff6c9);color:#2a2340;min-height:100vh}
+header{text-align:center;padding:8px;background:linear-gradient(90deg,#2a7de1,#8e44ad,#e63946);color:#fff}
+header a{color:#fff;font-size:14px}h1{margin:2px 0;font-size:24px;text-shadow:0 2px 0 #0004}
+.tabs{display:flex;gap:6px;justify-content:center;padding:8px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:8px 11px;border:0;border-radius:12px;background:#fff;color:#352a63;box-shadow:0 3px 0 #0002;font-weight:600}
+.tabs button.on{background:#ffd23f;font-weight:800}
+.stat{text-align:center;font-size:24px;margin:4px;font-weight:800}
+.stat small{display:block;font-size:13px;font-weight:500;opacity:.75}
+.panel{display:none;max-width:760px;margin:0 auto;padding:6px 10px 50px}.panel.on{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;background:#fffc;border-radius:14px;padding:10px 12px;margin:8px 0;gap:8px}
+.row b{display:block}.row small{opacity:.75}
+.btn,.row button,.bt{border:0;border-radius:11px;padding:10px 13px;font-size:15px;font-weight:800;background:#27c59a;color:#043;cursor:pointer;white-space:nowrap}
+.btn:disabled,.row button:disabled,.bt:disabled{background:#a9a9bb;color:#eee;cursor:not-allowed}
+h3{text-align:center;margin:12px 0 4px}
+#msg{text-align:center;min-height:22px;font-weight:800;color:#a0125f}
+#saved{position:fixed;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;opacity:0;transition:opacity .4s}
+.board{background:#fffc;border-radius:14px;padding:10px 14px;margin:8px 0}.board div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #0001}
+canvas{display:block;margin:6px auto;width:100%;max-width:420px;border-radius:14px;box-shadow:0 4px 0 #0003;touch-action:none}
+.hud{display:flex;justify-content:space-around;font-weight:800;max-width:420px;margin:0 auto}
+.bt{margin:2px;padding:8px 10px;font-size:14px}.tools{text-align:center;margin:6px 0}
+</style></head><body>
+<div id="who" style="position:fixed;inset:0;z-index:9;background:linear-gradient(#e6f4ff,#f3e8ff 60%,#fff6c9);text-align:center;padding-top:50px;overflow:auto"><h1 style="color:#a0125f;text-shadow:none">🧲 Who's playing?</h1><div id="names"></div></div>
+<header><a id="home" href="../">← Games home</a><h1>🧲 Magnet Tiles</h1><div style="font-size:14px">Playing: <b id="me"></b> · <a href="#" id="sw">Switch player</a></div></header>
+<div class="tabs"><button class="on" data-t="play">🎮 Play</button><button data-t="shop">🛒 Shop</button><button data-t="top">🏆 Top 10</button></div>
+<div class="stat">🪙 <span id="coins">0</span><small id="rate"></small></div>
+<div id="msg"></div>
+<div class="panel on" id="play"><div class="hud" id="hud" style="font-size:13px"></div><canvas id="cv" width="360" height="420"></canvas>
+<div class="tools" id="shapes"></div><div class="tools" id="colors"></div>
+<div class="tools"><button class="bt" data-a="rot">🔄 Turn</button> <button class="bt" data-a="undo">↩️ Undo</button> <button class="bt" id="modeb" data-a="mode">🧽 Erase mode</button> <button class="bt" data-a="clr">🗑️ Clear</button></div>
+<div class="tools" id="slots"></div>
+<div style="text-align:center;font-size:13px;opacity:.7">Pick a tile and a color, then tap the board. Tiles that touch snap together 🧲 and earn an extra coin. Coins keep coming while you're away!</div></div><div class="panel" id="shop"></div><div class="panel" id="top"></div>
+<div id="saved">💾 Saved</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var OLD="magnettiles",PLAYERS=["Winston","Levin","Evelyn","Haylen","Michael","Elaine","Kevin"],KEY=null,S=null;
+function fmt(n){n=Math.floor(n);if(n<1e4)return String(n);var u=["K","M","B","T"],i=-1,x=n;while(x>=1000&&i<3){x/=1000;i++}return (x<100?x.toFixed(1):Math.floor(x))+u[i]}
+function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}var f=fresh();if(!d||typeof d!=="object"||Array.isArray(d))return f;["coins","total","best","hi","t"].forEach(function(k){if(typeof d[k]!=="number"||d[k]!==d[k])d[k]=f[k]});if(!d.up||typeof d.up!=="object")d.up={};for(var k in f.up)if(typeof d.up[k]!=="number")d.up[k]=0;return d}
+function tops(){var t=null;try{t=JSON.parse(localStorage.getItem(OLD+"_top"))}catch(e){}return Array.isArray(t)?t:[]}
+function saveTop(){var sc=score(),t=tops(),me=KEY.slice(OLD.length+1),o=null;t=t.filter(function(e){if(e.n===me){o=e;return false}return true});if(o&&o.s>sc)sc=o.s;t.push({n:me,s:sc,x:detail()});t.sort(function(a,b){return b.s-a.s});try{localStorage.setItem(OLD+"_top",JSON.stringify(t.slice(0,10)))}catch(e){}}
+function save(){if(!S||!KEY)return;if(typeof snap==="function")snap();S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));saveTop();var s=$("saved");s.style.opacity=1;setTimeout(function(){s.style.opacity=0},700)}catch(e){}}
+function msg(t){$("msg").textContent=t}
+function drawTop(){var t=tops(),med=["🥇","🥈","🥉","4.","5.","6.","7.","8.","9.","10."],h='<div class="board"><h3 style="margin:2px">🏆 Top 10</h3>';for(var i=0;i<10;i++){var e=t[i];h+='<div><span>'+med[i]+' '+(e?e.n:"—")+'</span><span>'+(e?(e.x?e.x+" · ":"")+fmt(e.s):"—")+'</span></div>'}$("top").innerHTML=h+'<small>'+SCORETXT+'</small></div>'}
+function curTab(){return document.querySelector(".tabs .on").dataset.t}
+function refresh(){if(!S)return;drawStat();var t=curTab();if(t=="top")drawTop();else if(t=="shop")drawShop()}
+function drawStat(){$("coins").textContent=fmt(S.coins);$("rate").textContent=statLine()}
+function drawShop(){$("shop").innerHTML='<h3>⬆️ Upgrades</h3>'+UP.map(function(u){var l=S.up[u[0]],mx=l>=u[4];return '<div class="row"><div><b>'+u[1]+' · level '+l+(u[4]<1e9?' / '+u[4]:' ♾️')+'</b><small>'+u[2]+'</small></div><button data-a="up" data-v="'+u[0]+'" '+(mx||S.coins<u[3]?"disabled":"")+'>'+(mx?"MAX":"🪙 "+fmt(u[3]))+'</button></div>'}).join("")}
+document.querySelector(".tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b===e.target)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id===t)});msg("");refresh()};
+document.addEventListener("click",function(e){if(!S)return;var b=e.target.closest("[data-a]");if(b&&!b.disabled){var a=b.dataset.a,v=b.dataset.v;if(a=="up"){var u=UP.filter(function(q){return q[0]==v})[0];if(u&&S.up[v]<u[4]&&S.coins>=u[3]){S.coins-=u[3];S.up[v]++;save();refresh()}}else if(typeof ACT==="function")ACT(a,v,b,e)}});
+function start(n){KEY=OLD+"_"+n;S=load();try{localStorage.setItem(OLD+"_who",n)}catch(e){}$("me").textContent=n;$("who").style.display="none";msg("");if(typeof onStart==="function")onStart();save();refresh()}
+var last="";try{last=localStorage.getItem(OLD+"_who")||""}catch(e){}
+$("names").innerHTML=PLAYERS.map(function(n){return '<button class="btn" data-n="'+n+'" style="display:block;margin:12px auto;min-width:200px;font-size:20px;'+(n===last?"outline:4px solid #ffcf33":"")+'">'+n+'</button>'}).join("");
+$("names").onclick=function(e){var n=e.target.dataset.n;if(n)start(n)};
+$("sw").onclick=function(e){e.preventDefault();if(typeof onLeave==="function")onLeave();save();S=null;KEY=null;$("who").style.display="block"};
+setInterval(save,5000);document.addEventListener("visibilitychange",function(){if(document.hidden){if(typeof onLeave==="function")onLeave();save()}});window.addEventListener("pagehide",function(){if(typeof onLeave==="function")onLeave();save()});
+
+var SCORETXT="Score = the biggest build you ever made (build value). Bigger tiles and gold are worth more!";
+var UP=[["mag","🧲 Strong Magnets","+1 coin every time you place a tile. Buy again and again!",200,1e9],
+["bot","🤖 Builder Bots","+10% coins while you build and while you're away. Buy again and again!",500,1e9],
+["cap","⬜ More Tiles","+10 tiles on your board. Buy again and again!",300,1e9],
+["big","📐 Big Tiles","Unlocks long tiles and big square tiles",500,1],
+["col","🌈 Color Packs","3 new colors each time",400,3],
+["gold","🌟 Gold Tiles","Unlocks shiny gold tiles worth 5x",2500,1]];
+var CL=["#e63946","#2a7de1","#2fbf71","#ffd23f","#8e44ad","#ff8c1a","#ff5fa2","#1abc9c","#9be22b","#8d5a2b","#f5f5f5","#222222","#aab4c0","#7fd6ff","#ffc400"];
+var SH={sq:{w:40,h:40,v:1,n:"⬛ Square"},tri:{w:40,h:40,v:1,n:"🔺 Triangle"},rect:{w:80,h:40,v:2,n:"▬ Long"},big:{w:80,h:80,v:4,n:"⬜ Big"}};
+function fresh(){return{coins:0,total:0,best:0,hi:0,up:{mag:0,bot:0,cap:0,big:0,col:0,gold:0},b:[],slots:[null,null,null],sel:"sq",col:0,rot:0,t:Date.now()}}
+function score(){return S.hi}
+function detail(){return S.b.length+" tiles"}
+function statLine(){return "🪙 "+rate().toFixed(1)+" per second · "+S.b.length+"/"+cap()+" tiles"}
+var W=360,H=420,cv=$("cv"),cx=cv.getContext("2d"),pops=[];
+function cap(){return 30+10*S.up.cap}
+function ncol(){return Math.min(14,5+3*S.up.col)+(S.up.gold?1:0)}
+function colList(){var a=[],n=Math.min(14,5+3*S.up.col);for(var i=0;i<n;i++)a.push(i);if(S.up.gold)a.push(14);return a}
+function dim(t){var s=SH[t[0]],r=t[3];if(t[0]=="rect"&&r%2)return[s.h,s.w];return[s.w,s.h]}
+function val(t){return SH[t[0]].v*(t[4]==14?5:1)}
+function buildVal(){var v=0;S.b.forEach(function(t){v+=val(t)});return v}
+function rate(){return buildVal()*0.2*(1+0.1*S.up.bot)}
+function tileOk(t){return SH[t[0]]&&t[1]===t[1]&&t[2]===t[2]&&t[4]>=0&&t[4]<15}
+function boxes(){return S.b.map(function(t){var d=dim(t);return{x:t[1],y:t[2],w:d[0],h:d[1]}})}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function touch(a,b){var vx=a.x<b.x+b.w&&a.x+a.w>b.x,vy=a.y<b.y+b.h&&a.y+a.h>b.y;return (vy&&(a.x+a.w==b.x||b.x+b.w==a.x))||(vx&&(a.y+a.h==b.y||b.y+b.h==a.y))}
+function place(px,py){var t=S.sel;if((t=="rect"||t=="big")&&!S.up.big){S.sel="sq";t="sq"}var r=S.rot,col=S.col;if(colList().indexOf(col)<0)col=S.col=0;var n=[t,0,0,r,col],d=dim(n);
+ var x=Math.round((px-d[0]/2)/20)*20,y=Math.round((py-d[1]/2)/20)*20;x=Math.max(0,Math.min(W-d[0],x));y=Math.max(0,Math.min(H-d[1],y));
+ if(S.b.length>=cap()){msg("Board is full! Buy ⬜ More Tiles in the shop.");return}
+ var nb={x:x,y:y,w:d[0],h:d[1]},bs=boxes();for(var i=0;i<bs.length;i++)if(hit(nb,bs[i])){msg("That spot is taken!");return}
+ var snap=bs.some(function(b){return touch(nb,b)});n[1]=x;n[2]=y;S.b.push(n);var g=1+S.up.mag+(snap?1:0);S.coins+=g;S.total+=g;pops.push({x:x+d[0]/2,y:y,t:0,s:"+"+g+(snap?" 🧲":"")});
+ var bv=buildVal();if(bv>S.hi)S.hi=bv;msg(snap?"🧲 Snap!":"");refresh()}
+function erase(px,py){for(var i=S.b.length-1;i>=0;i--){var t=S.b[i],d=dim(t);if(px>=t[1]&&px<t[1]+d[0]&&py>=t[2]&&py<t[2]+d[1]){S.b.splice(i,1);refresh();return}}}
+var mode="build";
+function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.addEventListener("pointerdown",function(e){e.preventDefault();if(!S)return;var p=pos(e);if(mode=="erase")erase(p[0],p[1]);else place(p[0],p[1])});
+function earn(sec){var g=rate()*sec;S.coins+=g;S.total+=g;return g}
+function draw(){cx.fillStyle="#f4f1ff";cx.fillRect(0,0,W,H);cx.strokeStyle="#0000000f";cx.lineWidth=1;for(var i=0;i<=W;i+=20){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,H);cx.stroke()}for(var j=0;j<=H;j+=20){cx.beginPath();cx.moveTo(0,j);cx.lineTo(W,j);cx.stroke()}
+ if(!S)return;S.b.forEach(function(t){var d=dim(t),x=t[1],y=t[2],w=d[0],h=d[1];cx.fillStyle=CL[t[4]];cx.strokeStyle="#0008";cx.lineWidth=2;cx.beginPath();
+  if(t[0]=="tri"){var P=[[0,0],[w,h],[0,h]];for(var k=0;k<t[3];k++)P=P.map(function(q){return[w-q[1],q[0]]});cx.moveTo(x+P[0][0],y+P[0][1]);cx.lineTo(x+P[1][0],y+P[1][1]);cx.lineTo(x+P[2][0],y+P[2][1]);cx.closePath()}else cx.rect(x+1,y+1,w-2,h-2);
+  cx.globalAlpha=.88;cx.fill();cx.globalAlpha=1;cx.stroke();if(t[0]!="tri"){cx.fillStyle="#fff6";cx.fillRect(x+5,y+5,w-10,5);cx.fillStyle="#0005";[[w/2,2],[w/2,h-2],[2,h/2],[w-2,h/2]].forEach(function(q){cx.beginPath();cx.arc(x+q[0],y+q[1],2.5,0,7);cx.fill()})}
+  if(t[4]==14){cx.fillStyle="#fff9";cx.font="14px system-ui";cx.textAlign="center";cx.fillText("★",x+w/2,y+h/2+5)}});
+ pops=pops.filter(function(p){return p.t<1});pops.forEach(function(p){p.t+=.03;cx.fillStyle="rgba(160,18,95,"+(1-p.t)+")";cx.font="bold 15px system-ui";cx.textAlign="center";cx.fillText(p.s,p.x,p.y-p.t*30)});
+ $("hud").textContent="Tiles "+S.b.length+"/"+cap()+" · Build value "+fmt(buildVal())+" · 🪙 +"+rate().toFixed(1)+"/s"}
+function drawPal(){if(!S)return;var h="";["sq","tri","rect","big"].forEach(function(k){var lock=(k=="rect"||k=="big")&&!S.up.big;h+='<button class="bt" data-a="sel" data-v="'+k+'" '+(lock?'disabled ':'')+'style="'+(S.sel==k?'outline:3px solid #333;':'')+'">'+(lock?"🔒 ":"")+SH[k].n+'</button> '});$("shapes").innerHTML=h;
+ h="";colList().forEach(function(i){h+='<button data-a="col" data-v="'+i+'" style="width:34px;height:34px;border-radius:50%;border:3px solid '+(S.col==i?'#222':'#fff')+';background:'+CL[i]+';margin:2px;cursor:pointer"></button>'});$("colors").innerHTML=h;
+ $("modeb").textContent=mode=="erase"?"✏️ Build mode":"🧽 Erase mode";$("modeb").style.outline=mode=="erase"?"3px solid #e63946":"none";
+ var sl="";for(var i=0;i<3;i++)sl+='<span style="display:inline-block;margin:3px"><button class="bt" data-a="sv" data-v="'+i+'">💾 Save '+(i+1)+'</button> <button class="bt" data-a="ld" data-v="'+i+'" '+(S.slots[i]?'':'disabled')+'>📂 Load '+(i+1)+(S.slots[i]?' ('+S.slots[i].length+')':'')+'</button></span>';$("slots").innerHTML=sl}
+var ACTS={sel:function(v){S.sel=v;if(v!="tri"&&v!="rect")S.rot=0},col:function(v){S.col=+v},
+ rot:function(){S.rot=(S.rot+1)%4;msg("Turned! "+["→","↓","←","↑"][S.rot])},undo:function(){S.b.pop()},
+ mode:function(){mode=mode=="erase"?"build":"erase"},
+ clr:function(){if(!S.b.length)return;if(!window.clrAsk||Date.now()-window.clrAsk>4000){window.clrAsk=Date.now();msg("Tap 🗑️ Clear again to erase everything (save it to a slot first!)");return}window.clrAsk=0;S.b=[];msg("Board cleared!")},
+ sv:function(v){if(!S.b.length){msg("Build something first!");return}S.slots[+v]=JSON.parse(JSON.stringify(S.b));msg("💾 Saved to slot "+(+v+1)+"!")},
+ ld:function(v){var s=S.slots[+v];if(!s)return;S.b=JSON.parse(JSON.stringify(s)).slice(0,cap());msg("📂 Loaded slot "+(+v+1)+"!")}};
+function ACT(a,v){if(ACTS[a]){ACTS[a](v);drawPal();refresh()}}
+function refreshPal(){drawPal()}
+var lt=Date.now();
+function loop(){var n=Date.now(),g=(n-lt)/1000;lt=n;if(S){if(g>5){var a=Math.min(g,28800),c=earn(a);if(c>=1)msg("👋 Welcome back! You earned "+fmt(c)+" 🪙 while you were away!");refresh()}else if(g>0)earn(Math.min(g,.2));if(S.b.length)drawStatOnly()}draw();requestAnimationFrame(loop)}
+var ds=0;function drawStatOnly(){if(++ds%15==0)drawStat()}
+function onStart(){if(!Array.isArray(S.b))S.b=[];S.b=S.b.filter(tileOk);if(!Array.isArray(S.slots)||S.slots.length!=3)S.slots=[null,null,null];S.slots=S.slots.map(function(s){return Array.isArray(s)?s.filter(tileOk):null});if(!SH[S.sel])S.sel="sq";if(typeof S.col!=="number")S.col=0;if(typeof S.rot!=="number")S.rot=0;if(colList().indexOf(S.col)<0)S.col=0;mode="build";
+ var el=(Date.now()-(S.t||Date.now()))/1000;if(el>60){var c=earn(Math.min(el,28800));if(c>=1)msg("👋 Welcome back! You earned "+fmt(c)+" 🪙 while you were away!")}lt=Date.now();drawPal()}
+var _refresh=refresh;refresh=function(){if(S&&KEY&&curTab()=="top"){var bv=buildVal();if(bv>S.hi)S.hi=bv;saveTop()}_refresh();drawPal()};
+loop();
+/* come back as the same player, no name screen */
+if(last&&PLAYERS.indexOf(last)>=0)start(last);
+
+</script></body></html>
